@@ -2,8 +2,9 @@
 // One WFS request for two short columns (no geometry), kept for the session: the layer has ~19,800 plots.
 import { LAYOUT_FIELDS } from '../config/layoutFields.js'
 import { buildCatalog } from './vrindavan.js'
+import { WMS_URL } from './paths.js'
 
-const wmsUrl = import.meta.env.VITE_GEOSERVER_WMS_URL?.trim() || '/geoserver/wms'
+const wmsUrl = WMS_URL
 const wfsUrl = wmsUrl.replace(/\/wms(?=\?|$)/i, '/wfs')
 
 const cache = new Map()

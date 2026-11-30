@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { isSignedIn, signIn } from "./auth/authClient";
 
-const ASSETS = "/assets";
+const ASSETS = `${import.meta.env.BASE_URL}assets`;
 
 // Background video: two encodings of the same clip. Both are H.264 with the index at the front of the file ("fast start"),
 // so the browser starts playing after the first packets and keeps streaming the rest (HTTP range requests) - it never has
@@ -29,7 +29,7 @@ function pickVideoSource() {
 const UP_SEAL_URL =
   "https://upload.wikimedia.org/wikipedia/commons/f/fa/Seal_of_Uttar_Pradesh.svg";
 
-const REDIRECT_URL = import.meta.env.VITE_DASHBOARD_PATH || "/AwasVikas/";
+const DASHBOARD_URL = `${import.meta.env.BASE_URL}dashboard/`;
 
 function Icon({ name, size = 19, ...props }) {
   const paths = {
@@ -191,7 +191,8 @@ export default function App() {
   // Already signed in (for example a second tab): go straight to the dashboard
   useEffect(() => {
     isSignedIn().then((yes) => {
-      if (yes) window.location.replace(REDIRECT_URL);
+      // the query is kept so that old bookmarks such as ?city=... still open the right place
+      if (yes) window.location.replace(DASHBOARD_URL + window.location.search);
     });
   }, []);
 
@@ -231,8 +232,8 @@ export default function App() {
     // Successful login
     setPassword("");
 
-    // Redirect to the dashboard (served by the same nginx at /AwasVikas/)
-    window.location.assign(REDIRECT_URL);
+    // Redirect to the dashboard (served by the same nginx)
+    window.location.assign(DASHBOARD_URL + window.location.search);
   }
 
   // Forgot password
@@ -351,7 +352,7 @@ export default function App() {
   {/* Login Header Image */}
   <div className="login-header-image">
     <img
-      src="/assets/upavp_logo.png"
+      src={`${ASSETS}/upavp_logo.png`}
       alt="UPAVP Login"
     />
   </div>

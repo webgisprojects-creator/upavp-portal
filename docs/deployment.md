@@ -38,7 +38,7 @@ How the portal gets from a pull request to the pre-production server, and how to
 | `/etc/sudoers.d/upavp-deploy` | The deploy user's entire sudo allowance (see below) |
 
 The server has **no source code, no `node_modules`, no git** for the portal - only built files. Check what is live:
-`curl http://27.100.38.131:8070/revision.json` -> commit, branch, build time, who built it.
+`curl https://27.100.38.133/AwasVikas/revision.json` -> commit, branch, build time, who built it.
 
 ## 3. What a deployment does (`infra/deploy/`)
 
@@ -91,7 +91,7 @@ Set once (see [github-setup.md](github-setup.md)):
 | `DEPLOY_SSH_KEY` | secret | private key allowed to log in to the server |
 | `DEPLOY_HOST`, `DEPLOY_USER` | variable | `27.100.38.131`, `upavp-deploy` (restricted user, **not** root) |
 | `DEPLOY_KNOWN_HOSTS` | variable | `ssh-keyscan -H 27.100.38.131` output (pins the server identity) |
-| `PUBLIC_URL` | variable | `http://27.100.38.131:8070` (used by the smoke test and shown on the deployment) |
+| `PUBLIC_URL` | variable | `https://27.100.38.133` (used by the smoke test and shown on the deployment) |
 
 ## 7. The nginx site
 
@@ -100,8 +100,8 @@ Set once (see [github-setup.md](github-setup.md)):
 | Location | Behaviour |
 |---|---|
 | `/` | login page (`no-cache`) |
-| `/AwasVikas/` | dashboard single-page app (fallback to its `index.html`) |
-| `/assets/`, `/AwasVikas/assets/` | hashed build files, cached for a year |
+| `/AwasVikas/dashboard/` | dashboard single-page app (fallback to its `index.html`); login page at `/AwasVikas/` |
+| `/AwasVikas/assets/`, `/AwasVikas/dashboard/assets/` | hashed build files, cached for a year |
 | `/geoserver/<ws>/(wms\|wfs\|ows)` | proxy to GeoServer, GET/HEAD/OPTIONS only; everything else under `/geoserver/` is 404 |
 | tile caching | `GetMap` image responses only; `X-Edge-Cache: HIT/MISS/BYPASS` shows the result; errors are never cached |
 

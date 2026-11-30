@@ -3,16 +3,17 @@ import { buildLayoutChartClasses } from '../lib/layoutChart.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
 import { getArea } from 'ol/sphere.js'
 import { LAYOUT_FIELDS, findSchemeField, normalizeFieldName } from '../config/layoutFields.js'
+import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverWmsUrl =
-  import.meta.env.VITE_GEOSERVER_WMS_URL?.trim() || '/geoserver/wms'
+  WMS_URL
 const geoserverWfsUrl = geoserverWmsUrl.replace(/\/wms(?=\?|$)/i, '/wfs')
 
 // Finished chart data, kept for the session: going back to a city (or re-opening a layer) is instant instead of a new download.
 const CHART_CACHE_TTL_MS = 10 * 60 * 1000
 const chartCache = new Map()
 const layoutSummaryCache = new Map()
-const apiBaseUrl = (import.meta.env.VITE_API_URL?.trim() || '/api').replace(/\/$/, '')
+const apiBaseUrl = API_BASE
 
 const cityNames = {
   katra: 'Katra, Pratapgarh',

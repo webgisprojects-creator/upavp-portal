@@ -5,8 +5,8 @@ Day-to-day operations and what to do when something is wrong. Commands assume th
 ## Quick checks
 
 ```bash
-curl -s http://27.100.38.131:8070/revision.json                 # which commit is live, who built it
-bash infra/deploy/smoke-test.sh http://27.100.38.131:8070       # full health check
+curl -s https://27.100.38.133/AwasVikas/revision.json                 # which commit is live, who built it
+bash infra/deploy/smoke-test.sh https://27.100.38.133       # full health check
 bash infra/deploy/rollback.sh --list                            # releases on the server
 ssh pre-prod 'df -h / | tail -1; du -sh /var/cache/nginx/upavp_tiles; systemctl is-active nginx'
 ```
@@ -24,7 +24,7 @@ ssh pre-prod 'df -h / | tail -1; du -sh /var/cache/nginx/upavp_tiles; systemctl 
 
 ## Incident checklist: "the site is down / broken"
 
-1. **Is it really down?** `curl -I http://27.100.38.131:8070/` from two places.
+1. **Is it really down?** `curl -I https://27.100.38.133/AwasVikas/` from two places.
 2. **Was there a deployment just now?** `curl .../revision.json`; check the CD run. If yes -> **roll back first, investigate after.**
 3. **Server side:** `ssh pre-prod 'systemctl status nginx --no-pager | head; nginx -t'`. If `nginx -t` fails, restore the last good config with `sudo /opt/upavp/bin/install-nginx-conf restore` (backups are in `/var/backups/upavp/`) and `sudo systemctl reload nginx`.
 4. **Only the map is broken?** Probably GeoServer, not the portal (see below). The login and the dashboard shell keep working.
@@ -58,7 +58,7 @@ Why: on 12 Nov 2026 the shared GeoServer was handling ~2,500-3,000 requests/min 
 red "failed to load" banner. The same 1331x975 Vrindavan view takes 0.3-0.5 s on the dedicated server and 4.5 s on the shared one.
 
 After the PR is merged and CD has deployed it:
-1. Check one small image through the portal: `curl -s -o /dev/null -w '%{http_code} %{content_type}\n' 'http://27.100.38.131:8070/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image/png&LAYERS=Planning:vrindavan_layout&STYLES=&WIDTH=64&HEIGHT=64&SRS=EPSG:3857&BBOX=9012015,3093779,9013415,3095179'`
+1. Check one small image through the portal: `curl -s -o /dev/null -w '%{http_code} %{content_type}\n' 'https://27.100.38.133/AwasVikas/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image/png&LAYERS=Planning:vrindavan_layout&STYLES=&WIDTH=64&HEIGHT=64&SRS=EPSG:3857&BBOX=9012015,3093779,9013415,3095179'`
 2. Mark the cut-over so the sync script can never overwrite layers published on the dedicated server: `ssh db-primary 'sudo touch /var/lib/geoserver-upavp/CUTOVER_DONE'`
 3. From now on publish layers and edit styles on the DEDICATED GeoServer (it listens on 127.0.0.1 and the portal servers only; use an SSH tunnel: `ssh -L 8081:127.0.0.1:8081 db-primary`, then http://localhost:8081/geoserver/web/; admin password: `/root/upavp_geo_setup/geoserver_admin.txt` on db-primary, root only). Changes made on the shared GeoServer no longer reach the portal.
 4. Roll back = revert the PR (nginx points at the shared GeoServer again).
@@ -76,7 +76,7 @@ service on `127.0.0.1:3001` (systemd unit `upavp-api`). It reads the database wi
 | Code | `apps/server` - shipped inside every release as `api/` (with production dependencies); the deploy restarts the service |
 | Settings + DB password | `/etc/upavp/api.env` on pre-production (root-only, never in git) |
 | Logs | `journalctl -u upavp-api -n 100` |
-| Health | `curl http://127.0.0.1:8070/api/health` -> `{"status":"ok","database":"connected"}` |
+| Health | `curl http://127.0.0.1:8070/AwasVikas/api/health` -> `{"status":"ok","database":"connected"}` |
 | Restart | `sudo systemctl restart upavp-api` |
 | One-time setup | `infra/server/setup-api.sh install` (root) + `infra/server/db-api-role.sql` (postgres) |
 

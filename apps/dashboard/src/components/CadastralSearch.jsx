@@ -6,8 +6,9 @@ import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
 import VectorSource from 'ol/source/Vector.js'
 import '../style/CadastralSearch.css'
+import { API_BASE } from '../lib/paths.js'
 
-const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || '/api'
+const apiBaseUrl = API_BASE
 
 async function fetchApi(path, parameters, signal) {
   const params = new URLSearchParams(parameters)
