@@ -38,6 +38,8 @@ cannot create users or change passwords or roles. GeoServer has no access to sch
 ## Local development
 * Maps: sign in once with `npm run dev:login`; the cookie for `localhost` is also sent by the dashboard dev server.
 * Search/chart API on your PC: set `AUTH_DISABLED=true` in `apps/server/.env` (ignored with the server's database login).
+  Village and gata search also needs the `GEOSERVER_WFS_URL` from `.env.example` and your sign-in from the step above:
+  the local API passes your session to the portal. No GeoServer password is needed.
 
 ## Public address and HTTPS
 Users open **https://27.100.38.133/AwasVikas/**. Load balancer 2 ends HTTPS (its certificate renews automatically with
