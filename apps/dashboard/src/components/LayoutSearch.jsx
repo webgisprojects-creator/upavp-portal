@@ -6,8 +6,9 @@ import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
 import VectorSource from 'ol/source/Vector.js'
 import '../style/CadastralSearch.css'
+import { API_BASE } from '../lib/paths.js'
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL?.trim() || '/api').replace(/\/$/, '')
+const apiBaseUrl = API_BASE
 
 async function fetchLayout(path, parameters, signal) {
   const response = await fetch(`${apiBaseUrl}/layout/${path}?${new URLSearchParams(parameters)}`, { signal })

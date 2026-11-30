@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open the address printed by Vite (usually `http://localhost:5173`).
+Open the address printed by Vite (usually `http://localhost:5173/AwasVikas/`).
 
 ## Immediate preview without npm
 

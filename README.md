@@ -7,7 +7,7 @@ Geo-enabled portal for **Awas Vikas Parishad (U.P. Housing & Development Board)*
 
 | | |
 |---|---|
-| Pre-production | http://27.100.38.131:8070/ (login) - http://27.100.38.131:8070/AwasVikas/ (dashboard) |
+| Pre-production | https://27.100.38.133/AwasVikas/ (login) - the dashboard is at `/AwasVikas/dashboard/` |
 | Stack | React 19, Vite, OpenLayers 10 - PostgreSQL/PostGIS - GeoServer - nginx - GitHub Actions |
 | Status | Pre-production. **Not production-ready** until authentication and TLS are done - see [docs/architecture.md](docs/architecture.md#9-known-gaps-and-roadmap) |
 
@@ -21,7 +21,7 @@ Geo-enabled portal for **Awas Vikas Parishad (U.P. Housing & Development Board)*
                                                        | ssh
  browser ──► nginx (pre-production-testing :8070) ◄────┘
               /              login page            (static)
-              /AwasVikas/    GIS dashboard         (static)
+              /AwasVikas/dashboard/  GIS dashboard (static)
               /geoserver/    proxy + tile cache ──► GeoServer ──► PostgreSQL/PostGIS (db: upavp_geo)
 ```
 
@@ -30,7 +30,7 @@ Geo-enabled portal for **Awas Vikas Parishad (U.P. Housing & Development Board)*
 ```
 apps/
   login/            Login page            (React 19 + Vite 7)
-  dashboard/        UPAVP Geo Dashboard (React 19 + OpenLayers + Vite 8), served at /AwasVikas/
+  dashboard/        UPAVP Geo Dashboard (React 19 + OpenLayers + Vite 8), served at /AwasVikas/dashboard/
     src/config/       database column names the Vrindavan layout code depends on, and the map drawing order (unit-tested)
 infra/
   deploy/           build-site.sh · deploy.sh · remote-activate.sh · rollback.sh · smoke-test.sh · warm_cache.py
@@ -47,8 +47,8 @@ Requirements: Node 22 (`nvm use` reads `.nvmrc`), Python 3.13 (only for the data
 
 ```bash
 npm install                     # one install for the whole repo (npm workspaces)
-npm run dev:dashboard           # http://localhost:5173/AwasVikas/   (map data comes from pre-production's GeoServer proxy, see CONTRIBUTING section 5)
-npm run dev:login               # http://localhost:5173/
+npm run dev:dashboard           # http://localhost:5173/AwasVikas/dashboard/   (map data comes from pre-production, see CONTRIBUTING section 5)
+npm run dev:login               # http://localhost:5173/AwasVikas/ (or the port Vite prints) - sign in here first
 # signing in uses the users in the database - see docs/login.md
 ```
 

@@ -11,9 +11,10 @@ import VectorLayer from 'ol/layer/Vector.js'
 import VectorSource from 'ol/source/Vector.js'
 import CadastralSearch from './CadastralSearch.jsx'
 import LayoutSearch from './LayoutSearch.jsx'
+import { WMS_URL } from '../lib/paths.js'
 
 const geoserverWmsUrl =
-  import.meta.env.VITE_GEOSERVER_WMS_URL?.trim() || '/geoserver/wms'
+  WMS_URL
 const geoserverWfsUrl = geoserverWmsUrl.replace(/\/wms(?=\?|$)/i, '/wfs')
 
 const cityNames = {

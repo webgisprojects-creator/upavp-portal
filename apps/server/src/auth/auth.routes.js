@@ -15,7 +15,8 @@ export function readCookie(header, name) {
 // HttpOnly: page scripts cannot read it. SameSite=Lax: other web sites cannot send requests with it.
 // No Max-Age: the browser forgets it when closed. COOKIE_SECURE=true must be set as soon as the portal is on HTTPS.
 function cookieOptions() {
-  return { httpOnly: true, sameSite: 'lax', path: '/', secure: process.env.COOKIE_SECURE === 'true' }
+  // Path: other projects on the same address never receive our cookie.
+  return { httpOnly: true, sameSite: 'lax', path: '/AwasVikas/', secure: process.env.COOKIE_SECURE === 'true' }
 }
 
 const token = (req) => readCookie(req.headers.cookie, COOKIE_NAME)

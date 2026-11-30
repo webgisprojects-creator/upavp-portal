@@ -21,10 +21,10 @@ import MapInfoControl from './MapInfoControl.jsx'
 import MapPopup from './MapPopup.jsx'
 import { retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
+import { WMS_URL } from '../lib/paths.js'
 
 const geoserverUrl =
-  import.meta.env.VITE_GEOSERVER_WMS_URL?.trim() ||
-  '/geoserver/wms'
+  WMS_URL
 const geoserverWfsUrl = geoserverUrl.replace(/\/wms(?=\?|$)/i, '/wfs')
 
 const cityCenters = {

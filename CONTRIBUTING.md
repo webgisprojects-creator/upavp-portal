@@ -78,8 +78,7 @@ See the README quick start. What a developer needs to configure:
 
 | What | Local setting | Where it comes from |
 |---|---|---|
-| Dashboard map data (GeoServer) | **Nothing to configure.** `npm run dev:dashboard` proxies `/geoserver` to the pre-production portal (`http://27.100.38.131:8070`), whose nginx serves the **dedicated GeoServer** through a read-only proxy (WMS/WFS/OWS). Override with `VITE_DEV_GEOSERVER_TARGET` in `apps/dashboard/.env.local` (see `apps/dashboard/.env.example`). | Do **not** point it at the shared GeoServer `162.245.218.6`: it is busy with another portal and no longer receives our layers. |
-| `VITE_GEOSERVER_WMS_URL` | `/geoserver/wms` (the default; keep it) | `apps/dashboard/.env.example` |
+| Dashboard map data (GeoServer) | **Nothing to configure.** `npm run dev:dashboard` proxies `/AwasVikas/geoserver` to the pre-production portal (`https://27.100.38.133`), whose nginx serves the **dedicated GeoServer** through a read-only proxy (WMS/WFS/OWS). Sign in first (`npm run dev:login`). Override with `VITE_DEV_GEOSERVER_TARGET` in `apps/dashboard/.env.local`. | Do **not** point it at the shared GeoServer `162.245.218.6`: it is busy with another portal and no longer receives our layers. |
 | Login sign-in | Nothing to configure: `npm run dev:login` checks against the pre-production portal ([docs/login.md](docs/login.md)) | Your own user ID, created by an administrator. |
 | Database | **The dashboard does not talk to the database**, so day-to-day front-end work needs no DB settings. For pgAdmin / QGIS / `db/migrate.sh`: host `27.100.38.132`, database `upavp_geo`, port `5432`, role `upavp_geo_dev` (PgBouncer on `6432` has one alias per role - ask the project owner). | Password from the team password manager, never from the repo. Use `upavp_geo` as the pgAdmin maintenance database. |
 | Publishing layers / editing styles in GeoServer | Dedicated GeoServer only: `ssh -L 8081:127.0.0.1:8081 db-primary`, then http://localhost:8081/geoserver/web/ | Admin password: the GeoServer owner (root-only file on db-primary). Changes on the shared GeoServer no longer reach the portal. |
@@ -88,7 +87,7 @@ Useful extras:
 
 ```bash
 npm run test --workspace @upavp/dashboard -- --watch     # tests re-run as you type
-bash infra/deploy/smoke-test.sh http://27.100.38.131:8070   # check the live pre-production site
+bash infra/deploy/smoke-test.sh https://27.100.38.133   # check the live pre-production site
 ```
 
 ## 6. Releases and environments
@@ -96,8 +95,8 @@ bash infra/deploy/smoke-test.sh http://27.100.38.131:8070   # check the live pre
 | Environment | How it gets code | Who triggers |
 |---|---|---|
 | local | `npm run dev:*` | you |
-| pre-production (27.100.38.131:8070) | CD on merge to `main` | automatic |
+| pre-production (https://27.100.38.133/AwasVikas/) | CD on merge to `main` | automatic |
 | production | *not set up yet* - will reuse the same artifact with a manual approval | - |
 
 Each deployment is an immutable folder `releases/<time>-<commit>`; `revision.json` on the site shows which commit is live
-(`http://27.100.38.131:8070/revision.json`).
+(`https://27.100.38.133/AwasVikas/revision.json`).

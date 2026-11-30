@@ -9,7 +9,7 @@ railway and water bodies on a map, with a summary chart, a landuse filter and ba
 
 | Piece | Host | Address | Notes |
 |---|---|---|---|
-| Portal web server | `pre-production-testing` | 27.100.38.131 :8070 | nginx 1.18 (Ubuntu). Site `upavp-portal`. Static files only |
+| Portal web server | `pre-production-testing` | 27.100.38.131 :8070 | nginx 1.18 (Ubuntu). Site `upavp-portal`. Reached through load balancer 2 (HTTPS, `/AwasVikas/`) |
 | Map server | GeoServer 2.27 (Tomcat 9) | 162.245.218.6 :8080 | Workspaces `Landuse_LULC` and `Planning` (the dashboard), `AwasVikas` (kept, no longer used by the dashboard). **Shared with another portal**; reached only via the portal's `/geoserver/` proxy |
 | Database | `db-primary` (PostgreSQL 17 + PostGIS 3.6) | 27.100.38.132 :5432 / PgBouncer :6432 | Database `upavp_geo` |
 | Load balancer | `load-balancer-2` (nginx) | 27.100.38.133 | **Not used by this project yet** (it fronts the older app on :8060) |
@@ -18,10 +18,11 @@ railway and water bodies on a map, with a summary chart, a landuse filter and ba
 Also on the pre-prod server and **not to be disturbed**: a PM2 app on :8060 and the `wipzo.in` site on 80/443.
 
 ```
-browser ─► nginx :8070 ─┬─ /            login page            (static)
-                        ├─ /AwasVikas/  dashboard             (static)
-                        └─ /geoserver/  proxy ──────────────► GeoServer ──► PostGIS (upavp_geo)
-                              └ edge tile cache (2 days)
+browser ─HTTPS─► load balancer 2 (/AwasVikas/) ─► nginx :8070 on pre-production
+   /AwasVikas/             login page   (static)
+   /AwasVikas/dashboard/   dashboard    (static, sign-in required)
+   /AwasVikas/api/         API: sign-in, search, chart ──────► PostgreSQL (upavp_geo)
+   /AwasVikas/geoserver/   proxy + edge tile cache ──────────► GeoServer ──► PostGIS
 ```
 
 ## 3. Components

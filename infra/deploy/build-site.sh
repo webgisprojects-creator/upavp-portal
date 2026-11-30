@@ -3,7 +3,7 @@
 #
 #   infra/deploy/build-site.sh            -> dist-site/portal-<commit>.tar.gz
 #
-# The artifact contains  site/  (login at the root, dashboard under AwasVikas/) and site/revision.json
+# The artifact contains  site/AwasVikas/  (login; dashboard in dashboard/) and site/revision.json
 # (which commit it was built from). The very same artifact is what CI uploads and what the deploy step ships,
 # so what was tested is exactly what runs on the server ("build once, deploy many").
 set -euo pipefail
@@ -29,10 +29,10 @@ npm run build
 
 # --- assemble
 rm -rf "$OUT"
-mkdir -p "$OUT/site/AwasVikas"
-cp -r apps/login/dist/. "$OUT/site/"
-cp -r apps/dashboard/dist/. "$OUT/site/AwasVikas/"
-test -f "$OUT/site/index.html" && test -f "$OUT/site/AwasVikas/index.html"
+mkdir -p "$OUT/site/AwasVikas/dashboard"
+cp -r apps/login/dist/. "$OUT/site/AwasVikas/"
+cp -r apps/dashboard/dist/. "$OUT/site/AwasVikas/dashboard/"
+test -f "$OUT/site/AwasVikas/index.html" && test -f "$OUT/site/AwasVikas/dashboard/index.html"
 
 # --- the search/chart API (apps/server): code + production dependencies only, installed from its own lockfile
 mkdir -p "$OUT/api"
@@ -41,9 +41,10 @@ cp -r apps/server/server.js apps/server/package.json apps/server/package-lock.js
 test -f "$OUT/api/node_modules/express/package.json" && test -f "$OUT/api/server.js"
 
 # the dashboard page needs a sign-in, so the smoke test reads the list of its bundles from here
-ASSETS="$(grep -oE '/AwasVikas/assets/[^"]+\.(js|css)' "$OUT/site/AwasVikas/index.html" | sed 's/.*/"&"/' | paste -sd, -)"
+ASSETS="$(grep -oE '/AwasVikas/dashboard/assets/[^"]+\.(js|css)' "$OUT/site/AwasVikas/dashboard/index.html" | sed 's/.*/"&"/' | paste -sd, -)"
 printf '{"commit":"%s","shortCommit":"%s","branch":"%s","dirty":%s,"builtAt":"%s","builtBy":"%s","dashboardAssets":[%s]}\n' \
   "$COMMIT" "$SHORT" "$BRANCH" "$DIRTY" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$BUILT_BY" "$ASSETS" > "$OUT/site/revision.json"
+cp "$OUT/site/revision.json" "$OUT/site/AwasVikas/revision.json"   # the public address; the root copy is for checks on the server
 
 ARTIFACT="$OUT/portal-${SHORT}.tar.gz"
 tar -C "$OUT" -czf "$ARTIFACT" site api

@@ -12,7 +12,7 @@ This describes what is configured today and how to recreate it (new repository, 
 |---|---|
 | Repository | `webgisprojects-creator/upavp-portal` (private), default branch `main`, squash-merge only, branches deleted after merge |
 | Secrets | `DEPLOY_SSH_KEY` (private key of the deploy user) |
-| Variables | `DEPLOY_HOST=27.100.38.131`, `DEPLOY_USER=upavp-deploy`, `PUBLIC_URL=http://27.100.38.131:8070`, `DEPLOY_KNOWN_HOSTS` (the server's RSA host key) |
+| Variables | `DEPLOY_HOST=27.100.38.131`, `DEPLOY_USER=upavp-deploy`, `PUBLIC_URL=https://27.100.38.133`, `DEPLOY_KNOWN_HOSTS` (the server's RSA host key) |
 | Environment | `pre-production` (created automatically on first use) |
 | Server user | `upavp-deploy` - restricted, see docs/deployment.md section 8 |
 
@@ -51,14 +51,14 @@ rm ./upavp_deploy_key ./upavp_deploy_key.pub               # the private key now
 ssh pre-prod 'cat /etc/ssh/ssh_host_rsa_key.pub' | awk '{print "27.100.38.131 " $1 " " $2}' | gh variable set DEPLOY_KNOWN_HOSTS --repo $OWNER_REPO
 gh variable set DEPLOY_HOST --repo $OWNER_REPO --body "27.100.38.131"
 gh variable set DEPLOY_USER --repo $OWNER_REPO --body "upavp-deploy"
-gh variable set PUBLIC_URL  --repo $OWNER_REPO --body "http://27.100.38.131:8070"
+gh variable set PUBLIC_URL  --repo $OWNER_REPO --body "https://27.100.38.133"
 ```
 
 ## 4. Prove it works
 
 1. Actions -> **Deploy readiness check** -> Run workflow. It checks, from a real GitHub runner: port 22 reachable, the deploy key works and the host key matches,
    the user is not root, unrestricted sudo is denied, the site directory is writable, the helper is installed.
-2. Merge a small pull request. **CI** goes green, then **CD** deploys the CI artifact; `curl http://27.100.38.131:8070/revision.json` shows the new commit.
+2. Merge a small pull request. **CI** goes green, then **CD** deploys the CI artifact; `curl https://27.100.38.133/AwasVikas/revision.json` shows the new commit.
 3. Actions -> **CD** -> Run workflow -> action `rollback`, then `deploy` again, to prove both manual paths.
 
 ## 5. Branch protection (needs GitHub Pro/Team for a private repo)

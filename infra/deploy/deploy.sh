@@ -8,7 +8,7 @@
 #   --keep       releases to keep       (default 5)
 #   --force      allow a build from a dirty tree / a branch other than main (local use only)
 #
-# env: BASE_URL (public URL used for the smoke test, default http://27.100.38.131:8070), SSH_OPTS
+# env: BASE_URL (public URL used for the smoke test, default https://27.100.38.133), SSH_OPTS
 #
 # Flow: [build] -> upload -> remote-activate (lock, nginx config test, atomic switch, on-server check, auto-rollback)
 #       -> public smoke test -> automatic rollback if the smoke test fails.
@@ -21,7 +21,7 @@ TARGET="${DEPLOY_TARGET:-pre-prod}"
 ARTIFACT=""
 KEEP=5
 FORCE=0
-BASE_URL="${BASE_URL:-http://27.100.38.131:8070}"
+BASE_URL="${BASE_URL:-https://27.100.38.133}"
 SSH_OPTS="${SSH_OPTS:-}"
 
 while [ $# -gt 0 ]; do
@@ -82,7 +82,7 @@ if ! bash "$HERE/smoke-test.sh" "$BASE_URL" "${SHORT:-}"; then
   exit 1
 fi
 
-echo "== done: $BASE_URL/  (release $REL, commit ${SHORT:-unknown})"
+echo "== done: $BASE_URL/AwasVikas/  (release $REL, commit ${SHORT:-unknown})"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "### Deployed to \`$TARGET\`"

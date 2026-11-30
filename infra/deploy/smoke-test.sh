@@ -19,9 +19,9 @@ warn() { echo "  warn  $*"; }
 
 echo "== smoke test: $BASE"
 
-body="$(curl -fsS --max-time 15 "$BASE/" 2>/dev/null)" && grep -q 'id="root"' <<<"$body" && pass "login page loads" || fail "login page (/)"
+body="$(curl -fsS --max-time 15 "$BASE/AwasVikas/" 2>/dev/null)" && grep -q 'id="root"' <<<"$body" && pass "login page loads" || fail "login page (/AwasVikas/)"
 
-rev="$(curl -fsS --max-time 10 "$BASE/revision.json" 2>/dev/null)"
+rev="$(curl -fsS --max-time 10 "$BASE/AwasVikas/revision.json" 2>/dev/null)"
 if [ -n "$rev" ]; then
   if [ -n "$EXPECT" ] && ! grep -q "\"shortCommit\":\"$EXPECT\"" <<<"$rev"; then fail "revision.json is not commit $EXPECT: $rev"; else pass "revision $rev"; fi
 else
@@ -30,7 +30,7 @@ fi
 
 # the bundles of both pages must exist (catches a half-uploaded release)
 login_assets="$(grep -oE '(src|href)="[^"]+\.(js|css)"' <<<"$body" | sed -E 's/.*="([^"]+)"/\1/')"
-dash_assets="$(grep -oE '/AwasVikas/assets/[^"]+\.(js|css)' <<<"$rev")"
+dash_assets="$(grep -oE '/AwasVikas/dashboard/assets/[^"]+\.(js|css)' <<<"$rev")"
 [ -n "$dash_assets" ] || fail "revision.json does not list the dashboard bundles"
 for asset in $login_assets $dash_assets; do
   [[ "$asset" != /* ]] && asset="/$asset"
@@ -38,13 +38,13 @@ for asset in $login_assets $dash_assets; do
 done
 
 # the proxy must not expose the GeoServer admin UI / REST API
-for path in /geoserver/web/ /geoserver/rest/workspaces; do
+for path in /AwasVikas/geoserver/web/ /AwasVikas/geoserver/rest/workspaces; do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$BASE$path")"
   [ "$code" = 404 ] && pass "$path blocked ($code)" || fail "$path returned $code (expected 404)"
 done
 
 # the API must be up and able to use its database (layout table, PostGIS and the sign-in tables)
-health="$(curl -fsS --max-time 20 "$BASE/api/health" 2>/dev/null)"
+health="$(curl -fsS --max-time 20 "$BASE/AwasVikas/api/health" 2>/dev/null)"
 grep -q '"status":"ok"' <<<"$health" && pass "API health (database connected)" || fail "API /api/health"
 
 # nothing but the login page may be reachable without signing in
@@ -52,15 +52,15 @@ expect_code() {   # $1 = expected status, $2 = path
   local code; code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$BASE$2")"
   [ "$code" = "$1" ] && pass "closed without sign-in: ${2%%\?*} ($code)" || fail "$2 returned $code (expected $1)"
 }
-expect_code 302 /AwasVikas/
-expect_code 401 /api/auth/me
-expect_code 401 /api/layout/schemes
-expect_code 401 "/geoserver/wms?SERVICE=WMS&REQUEST=GetCapabilities&x=smoke"
-expect_code 401 "/geoserver/Planning/wfs?service=WFS&request=GetFeature&x=smoke"
+expect_code 302 /AwasVikas/dashboard/
+expect_code 401 /AwasVikas/api/auth/me
+expect_code 401 /AwasVikas/api/layout/schemes
+expect_code 401 "/AwasVikas/geoserver/wms?SERVICE=WMS&REQUEST=GetCapabilities&x=smoke"
+expect_code 401 "/AwasVikas/geoserver/Planning/wfs?service=WFS&request=GetFeature&x=smoke"
 
 # a wrong password is refused (a user that does not exist, so no real account is ever locked by this test)
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'Content-Type: application/json' \
-  -d '{"username":"smoke-test","password":"not-a-real-password"}' "$BASE/api/auth/login")"
+  -d '{"username":"smoke-test","password":"not-a-real-password"}' "$BASE/AwasVikas/api/auth/login")"
 [ "$code" = 401 ] && pass "wrong password refused (401)" || fail "sign-in with a wrong password returned $code (expected 401)"
 
 if [ "$FAIL" = 0 ]; then echo "== smoke test PASSED"; else echo "== smoke test FAILED"; fi

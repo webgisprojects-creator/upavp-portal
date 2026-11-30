@@ -48,13 +48,17 @@ fi
 [ -n "$REL" ] && [ -d "$BASE/releases/$REL" ] || { echo "ERROR: release not found: '${REL}'"; ls -1t "$BASE/releases"; exit 1; }
 
 SUDO="sudo -n"; [ "$(id -u)" = 0 ] && SUDO=""
-# A release from before server-side sign-in cannot answer nginx's sign-in check (every protected page would fail), so the
-# nginx config from before it has to come back too.
+# The nginx config must match the release's layout. If the target is older than the current config (no sign-in, or not yet
+# under /AwasVikas/dashboard/), the previous nginx config has to come back too.
 CONF=/etc/nginx/sites-available/upavp-portal
-if grep -q '_upavp_auth' "$CONF" && [ ! -f "$BASE/releases/$REL/api/src/auth/auth.routes.js" ]; then
-  echo "WARNING: $REL is older than server-side sign-in: restoring the previous nginx config (check access rules afterwards)"
+needs_restore() {
+  { grep -q '_upavp_auth' "$CONF" && [ ! -f "$BASE/releases/$REL/api/src/auth/auth.routes.js" ]; } ||
+  { grep -q '/AwasVikas/dashboard/' "$CONF" && [ ! -f "$BASE/releases/$REL/site/AwasVikas/dashboard/index.html" ]; }
+}
+if needs_restore; then
+  echo "WARNING: $REL needs the previous nginx config - restoring it (check access rules and COOKIE_SECURE afterwards, docs/login.md)"
   $SUDO /opt/upavp/bin/install-nginx-conf restore
-  if grep -q '_upavp_auth' "$CONF"; then echo "ERROR: the restored nginx config still needs sign-in - ask an administrator"; exit 1; fi
+  if needs_restore; then echo "ERROR: the restored nginx config does not fit $REL either - ask an administrator"; exit 1; fi
   $SUDO nginx -t && $SUDO systemctl reload nginx
 fi
 
@@ -63,6 +67,7 @@ mv -T "$BASE/current.new" "$BASE/current"
 if systemctl cat upavp-api >/dev/null 2>&1; then if [ "$(id -u)" = 0 ]; then systemctl restart upavp-api; else sudo -n systemctl restart upavp-api; fi; fi
 
 sleep 1
-curl -fsS --max-time 10 http://127.0.0.1:8070/ | grep -q 'id="root"' || { echo "ERROR: site does not answer after rollback"; exit 1; }
+PAGE=/; [ -f "$BASE/releases/$REL/site/AwasVikas/dashboard/index.html" ] && PAGE=/AwasVikas/
+curl -fsS --max-time 10 "http://127.0.0.1:8070$PAGE" | grep -q 'id="root"' || { echo "ERROR: site does not answer after rollback"; exit 1; }
 echo "OK: rolled back  $CUR  ->  $REL"
 REMOTE
