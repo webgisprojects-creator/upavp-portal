@@ -49,13 +49,13 @@ Requirements: Node 22 (`nvm use` reads `.nvmrc`), Python 3.13 (only for the data
 npm install                     # one install for the whole repo (npm workspaces)
 npm run dev:dashboard           # http://localhost:5173/AwasVikas/   (map data comes from pre-production's GeoServer proxy, see CONTRIBUTING section 5)
 npm run dev:login               # http://localhost:5173/
-cp apps/login/.env.example apps/login/.env.local     # then edit: sign-in is disabled until VITE_DEMO_USERS is set
+# signing in uses the users in the database - see docs/login.md
 ```
 
 | Command | What it does |
 |---|---|
 | `npm run lint` | oxlint on both apps |
-| `npm test` | Vitest unit tests (CQL builders, data-snapshot integrity, demo auth) |
+| `npm test` | unit tests (CQL builders, data-snapshot integrity, sign-in rules) |
 | `npm run build` | production build of both apps |
 | `npm run site` | build + package the deployable artifact (`dist-site/portal-<commit>.tar.gz`) |
 

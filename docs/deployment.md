@@ -70,7 +70,7 @@ bash infra/deploy/deploy.sh --force            # allow a dirty tree / non-main b
 DEPLOY_TARGET=upavp-deploy@27.100.38.131 SSH_OPTS="-i ~/.ssh/<deploy key>" bash infra/deploy/deploy.sh   # as the restricted user
 ```
 Without a `main`-and-clean tree the script refuses, so a laptop deploy always corresponds to a committed state (use `--force` knowingly).
-The login needs its demo users at build time: put `VITE_DEMO_USERS` in `apps/login/.env.production.local` (git-ignored).
+Sign-in users live in the database, not in the build ([login.md](login.md)).
 
 ## 5. Rolling back
 
@@ -89,7 +89,6 @@ Set once (see [github-setup.md](github-setup.md)):
 | Name | Kind | Meaning |
 |---|---|---|
 | `DEPLOY_SSH_KEY` | secret | private key allowed to log in to the server |
-| `VITE_DEMO_USERS` | secret | JSON list of temporary demo sign-ins, injected at build time |
 | `DEPLOY_HOST`, `DEPLOY_USER` | variable | `27.100.38.131`, `upavp-deploy` (restricted user, **not** root) |
 | `DEPLOY_KNOWN_HOSTS` | variable | `ssh-keyscan -H 27.100.38.131` output (pins the server identity) |
 | `PUBLIC_URL` | variable | `http://27.100.38.131:8070` (used by the smoke test and shown on the deployment) |

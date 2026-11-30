@@ -8,9 +8,13 @@ import {
 } from '../services/layout.service.js'
 import { requiredQuery } from '../utils/request.js'
 
-export async function health(_req, res) {
-  await checkDatabaseConnection()
-  res.json({ status: 'ok', database: 'connected' })
+// Checks what the real features need, so a missing database permission fails the deployment instead of the users.
+export function health(authRepository) {
+  return async (_req, res) => {
+    await checkDatabaseConnection()
+    await authRepository?.checkAccess()
+    res.json({ status: 'ok', database: 'connected' })
+  }
 }
 
 export async function schemes(_req, res) {

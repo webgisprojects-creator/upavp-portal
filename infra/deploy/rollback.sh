@@ -47,6 +47,17 @@ if [ -z "$REL" ]; then
 fi
 [ -n "$REL" ] && [ -d "$BASE/releases/$REL" ] || { echo "ERROR: release not found: '${REL}'"; ls -1t "$BASE/releases"; exit 1; }
 
+SUDO="sudo -n"; [ "$(id -u)" = 0 ] && SUDO=""
+# A release from before server-side sign-in cannot answer nginx's sign-in check (every protected page would fail), so the
+# nginx config from before it has to come back too.
+CONF=/etc/nginx/sites-available/upavp-portal
+if grep -q '_upavp_auth' "$CONF" && [ ! -f "$BASE/releases/$REL/api/src/auth/auth.routes.js" ]; then
+  echo "WARNING: $REL is older than server-side sign-in: restoring the previous nginx config (check access rules afterwards)"
+  $SUDO /opt/upavp/bin/install-nginx-conf restore
+  if grep -q '_upavp_auth' "$CONF"; then echo "ERROR: the restored nginx config still needs sign-in - ask an administrator"; exit 1; fi
+  $SUDO nginx -t && $SUDO systemctl reload nginx
+fi
+
 ln -sfn "$BASE/releases/$REL" "$BASE/current.new"
 mv -T "$BASE/current.new" "$BASE/current"
 if systemctl cat upavp-api >/dev/null 2>&1; then if [ "$(id -u)" = 0 ]; then systemctl restart upavp-api; else sudo -n systemctl restart upavp-api; fi; fi

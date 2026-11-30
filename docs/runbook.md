@@ -46,7 +46,8 @@ ssh pre-prod 'df -h / | tail -1; du -sh /var/cache/nginx/upavp_tiles; systemctl 
 | Style/data changed but map shows old picture | cached tiles | clear nginx cache + truncate GeoServer GWC; hard-refresh |
 | `X-Edge-Cache` is always `MISS` | response is not an image, or request is not `GetMap` | expected for errors/capabilities; otherwise check the cache directory exists |
 | pgAdmin: "database postgres does not exist" | wrong maintenance DB | use `upavp_geo` as Maintenance database |
-| Login says sign-in is not configured | `VITE_DEMO_USERS` missing at build time | set the secret (CI) or `.env.production.local` (laptop) and redeploy |
+| A user cannot sign in | wrong password, locked (5 mistakes) or disabled | `node infra/server/portal-user.mjs events`, then `enable <id>` or `passwd <id>` |
+| Dashboard or maps answer 500 for everyone | the API (which checks sign-in) is down | on the server: `systemctl status upavp-api`, `journalctl -u upavp-api -n 50` |
 
 ## Dedicated GeoServer (primary since the cut-over PR)
 

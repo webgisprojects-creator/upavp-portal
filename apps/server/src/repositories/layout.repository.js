@@ -21,7 +21,8 @@ const plotColumn = quoteIdentifier(process.env.LAYOUT_PLOT_FIELD || 'plot_no_')
 const geometryColumn = quoteIdentifier(process.env.LAYOUT_GEOMETRY_FIELD || 'geom')
 
 export async function checkDatabaseConnection() {
-  await pool.query('SELECT 1')
+  // reads the layout table and uses PostGIS exactly as the chart does
+  await pool.query(`SELECT ST_Area(ST_Transform(${geometryColumn}, 4326)::geography) FROM ${layoutTable} LIMIT 1`)
 }
 
 export async function getDistinctLayoutValues(column, values = []) {
