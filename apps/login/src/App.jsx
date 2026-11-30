@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from "react";
-import { checkDemoLogin, loadDemoUsers } from "./auth/demoAuth";
+import { isSignedIn, signIn } from "./auth/authClient";
 
 const ASSETS = "/assets";
 
@@ -28,12 +28,6 @@ function pickVideoSource() {
 
 const UP_SEAL_URL =
   "https://upload.wikimedia.org/wikipedia/commons/f/fa/Seal_of_Uttar_Pradesh.svg";
-
-// DEMO USERS
-// TEMPORARY sign-in: the user list is injected at build time (VITE_DEMO_USERS) and is therefore visible in the
-// browser bundle - it only keeps the pre-production demo working. Replace with backend authentication
-// (see docs/architecture.md, "Authentication roadmap") before go-live.
-const DEMO_USERS = loadDemoUsers();
 
 const REDIRECT_URL = import.meta.env.VITE_DASHBOARD_PATH || "/AwasVikas/";
 
@@ -194,8 +188,15 @@ export default function App() {
     }
   }
 
-  // LOGIN AUTHENTICATION
-  function handleSubmit(e) {
+  // Already signed in (for example a second tab): go straight to the dashboard
+  useEffect(() => {
+    isSignedIn().then((yes) => {
+      if (yes) window.location.replace(REDIRECT_URL);
+    });
+  }, []);
+
+  // LOGIN: the server checks the password (see apps/server/src/auth)
+  async function handleSubmit(e) {
     e.preventDefault();
     setNotice("");
 
@@ -209,17 +210,10 @@ export default function App() {
 
     setLoading(true);
 
-    if (DEMO_USERS.length === 0) {
-      setNotice("Sign-in is not configured for this environment. Please contact the administrator.");
-      setLoading(false);
-      return;
-    }
+    const result = await signIn(enteredUsername, password);
 
-    // Check username and password
-    const matchedUser = checkDemoLogin(DEMO_USERS, enteredUsername, password);
-
-    if (!matchedUser) {
-      setNotice("Invalid user ID or password.");
+    if (!result.ok) {
+      setNotice(result.message);
       setLoading(false);
       return;
     }
@@ -235,7 +229,6 @@ export default function App() {
     }
 
     // Successful login
-    setNotice("");
     setPassword("");
 
     // Redirect to the dashboard (served by the same nginx at /AwasVikas/)

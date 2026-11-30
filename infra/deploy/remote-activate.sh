@@ -82,7 +82,6 @@ restart_api
 sleep 1
 OK=1
 curl -fsS --max-time 10 "http://127.0.0.1:$PORT/" | grep -q 'id="root"' || OK=0
-curl -fsS --max-time 10 "http://127.0.0.1:$PORT/AwasVikas/" | grep -q 'id="root"' || OK=0
 if api_installed; then
   for _ in 1 2 3 4 5 6 7 8; do
     curl -fsS --max-time 10 "http://127.0.0.1:$PORT/api/health" | grep -q '"status":"ok"' && break
@@ -90,6 +89,10 @@ if api_installed; then
   done
   curl -fsS --max-time 10 "http://127.0.0.1:$PORT/api/health" | grep -q '"status":"ok"' || { echo "API health check failed"; OK=0; }
 fi
+# the dashboard exists and is closed to visitors who are not signed in
+test -f "$RELDIR/site/AwasVikas/index.html" || OK=0
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$PORT/AwasVikas/")"
+[ "$code" = 302 ] || { echo "dashboard without sign-in answered $code (expected 302)"; OK=0; }
 if [ -n "$EXPECT" ]; then
   curl -fsS --max-time 10 "http://127.0.0.1:$PORT/revision.json" | grep -q "\"shortCommit\":\"$EXPECT\"" || OK=0
 fi

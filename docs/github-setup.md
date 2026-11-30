@@ -11,7 +11,7 @@ This describes what is configured today and how to recreate it (new repository, 
 | Item | Value |
 |---|---|
 | Repository | `webgisprojects-creator/upavp-portal` (private), default branch `main`, squash-merge only, branches deleted after merge |
-| Secrets | `DEPLOY_SSH_KEY` (private key of the deploy user), `VITE_DEMO_USERS` (temporary demo sign-ins, injected at build time) |
+| Secrets | `DEPLOY_SSH_KEY` (private key of the deploy user) |
 | Variables | `DEPLOY_HOST=27.100.38.131`, `DEPLOY_USER=upavp-deploy`, `PUBLIC_URL=http://27.100.38.131:8070`, `DEPLOY_KNOWN_HOSTS` (the server's RSA host key) |
 | Environment | `pre-production` (created automatically on first use) |
 | Server user | `upavp-deploy` - restricted, see docs/deployment.md section 8 |
@@ -52,11 +52,7 @@ ssh pre-prod 'cat /etc/ssh/ssh_host_rsa_key.pub' | awk '{print "27.100.38.131 " 
 gh variable set DEPLOY_HOST --repo $OWNER_REPO --body "27.100.38.131"
 gh variable set DEPLOY_USER --repo $OWNER_REPO --body "upavp-deploy"
 gh variable set PUBLIC_URL  --repo $OWNER_REPO --body "http://27.100.38.131:8070"
-
-# temporary demo sign-in list - the same JSON as apps/login/.env.example (never commit it)
-gh secret set VITE_DEMO_USERS --repo $OWNER_REPO --body '[{"username":"...","password":"..."}]'
 ```
-CI **refuses to build a `main` artifact without `VITE_DEMO_USERS`**: otherwise a login with sign-in silently disabled would be deployed.
 
 ## 4. Prove it works
 

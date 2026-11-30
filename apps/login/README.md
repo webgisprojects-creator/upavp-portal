@@ -22,14 +22,9 @@ Open `preview.html` in Chrome or Edge. It uses the same styles and local video, 
 - `public/assets/housing-poster.jpg` — poster/fallback when autoplay is blocked or reduced motion is requested.
 - `public/assets/upavp-mark.png` — UPAVP four-house mark extracted from the supplied official departmental letterhead (low-resolution reference); replace with a department-approved high-resolution logo before deployment.
 
-## Real authentication
+## Sign-in
 
-1. Copy `.env.example` to `.env.local`.
-2. Set `VITE_LOGIN_ENDPOINT` to the backend `POST` login URL.
-3. The request JSON is `{ "username": "...", "password": "..." }`.
-4. The sample handler assumes an HttpOnly cookie-based authenticated session and redirects to `VITE_DASHBOARD_PATH` after a successful HTTP response. Adapt it if your existing backend uses a different authentication contract. **Never store passwords or bearer tokens in localStorage.**
-5. `Forgot password?` requires `VITE_FORGOT_PASSWORD_URL`. Without it, the UI explains the missing integration.
-6. The user role should come from the backend, not a selectable role on the login page.
+The server checks the password and sets an HttpOnly session cookie; see [../../docs/login.md](../../docs/login.md).
 
 ## Branding
 

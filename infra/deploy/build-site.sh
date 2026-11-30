@@ -40,8 +40,10 @@ cp -r apps/server/server.js apps/server/package.json apps/server/package-lock.js
 (cd "$OUT/api" && npm ci --omit=dev --no-audit --no-fund --silent)
 test -f "$OUT/api/node_modules/express/package.json" && test -f "$OUT/api/server.js"
 
-printf '{"commit":"%s","shortCommit":"%s","branch":"%s","dirty":%s,"builtAt":"%s","builtBy":"%s"}\n' \
-  "$COMMIT" "$SHORT" "$BRANCH" "$DIRTY" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$BUILT_BY" > "$OUT/site/revision.json"
+# the dashboard page needs a sign-in, so the smoke test reads the list of its bundles from here
+ASSETS="$(grep -oE '/AwasVikas/assets/[^"]+\.(js|css)' "$OUT/site/AwasVikas/index.html" | sed 's/.*/"&"/' | paste -sd, -)"
+printf '{"commit":"%s","shortCommit":"%s","branch":"%s","dirty":%s,"builtAt":"%s","builtBy":"%s","dashboardAssets":[%s]}\n' \
+  "$COMMIT" "$SHORT" "$BRANCH" "$DIRTY" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$BUILT_BY" "$ASSETS" > "$OUT/site/revision.json"
 
 ARTIFACT="$OUT/portal-${SHORT}.tar.gz"
 tar -C "$OUT" -czf "$ARTIFACT" site api

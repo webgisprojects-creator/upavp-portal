@@ -2,6 +2,7 @@ import rsacLogo from '../assets/images/upavp-mark.png'
 import upLogo from '../assets/images/up-logo.png'
 import rsacMark from '../assets/images/rsaclogo.jpg'
 import '../style/Header.css'
+import UserMenu from './UserMenu.jsx'
 
 function Header() {
   return (
@@ -16,6 +17,7 @@ function Header() {
         <img src={upLogo} alt="Uttar Pradesh Government logo" />
         <img src={rsacMark} alt="Remote Sensing Applications Centre logo" />
       </div>
+      <UserMenu />
     </header>
   )
 }

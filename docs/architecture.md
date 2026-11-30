@@ -28,7 +28,7 @@ browser ─► nginx :8070 ─┬─ /            login page            (static)
 
 ### Login (`apps/login`)
 React 19 + Vite 7. A full-screen video background (skipped on slow links / data-saver), the form, and a redirect to `/AwasVikas/`.
-**Authentication is temporary**: a build-time list of demo users (`VITE_DEMO_USERS`) is checked in the browser. This is *not* security.
+Sign-in is checked by the server (`apps/server`, tables in schema `auth`, nginx `auth_request`): see [login.md](login.md).
 
 ### Dashboard (`apps/dashboard`)
 The **UPAVP Geo Dashboard**: React 19 + OpenLayers 10 + Vite 8, served at `/AwasVikas/` (the login page redirects there).
@@ -67,8 +67,8 @@ Workspaces used by the dashboard: `Landuse_LULC` (29 layers, 7 cities) and `Plan
 
 | # | Decision | Why | Trade-off |
 |---|---|---|---|
-| 1 | **Static front end, no server-side app** | Nothing to run or patch; nginx serves files fast; trivial to roll back | No server logic yet - authentication needs a backend (roadmap) |
-| 2 | **Build once, deploy the artifact** | What CI tested is byte-for-byte what runs; no "works on my machine" rebuild on the server | Build-time config (demo users) is baked into the artifact |
+| 1 | **Static front end + a small API** (search, chart, sign-in) | nginx serves files fast; releases are trivial to roll back | The API must be running for sign-in and therefore for the maps |
+| 2 | **Build once, deploy the artifact** | What CI tested is byte-for-byte what runs; no "works on my machine" rebuild on the server | Build-time config is baked into the artifact |
 | 3 | **Immutable releases + atomic symlink switch** | Deploy and rollback are a single rename; visitors never see a half-deployed site | Releases use disk (pruned to the newest 5) |
 | 4 | **Server holds built files only** | No source or build tools on a shared, almost-full server; smaller attack surface | Changes can only come through the pipeline (intended) |
 | 5 | **nginx edge cache + tiled WMS** | GeoServer is 244 ms away; cached tiles are served locally in ~0.1 s | Stale tiles for up to 2 days after a data/style change (clear the cache) |
@@ -100,17 +100,16 @@ read-only account, tile-cache seeding, ideally a GeoServer next to the database.
 
 ## 8. Security model (today)
 
-* No real authentication; the dashboard and GeoServer layers are readable by anyone who can reach the URL.
+* Dashboard, data API and map layers require sign-in ([login.md](login.md)).
 * The browser can only reach GeoServer through read-only OGC endpoints.
 * CI scans for committed secrets and for vulnerable runtime dependencies.
-* Secrets (deploy key, demo users) live in GitHub secrets, never in the repository.
+* Secrets (deploy key) live in GitHub secrets, never in the repository.
 
 ## 9. Known gaps and roadmap
 
 Ordered by importance.
 
-1. **Authentication.** Build a small backend (Node/Express or similar) against `upavp_geo` schemas `auth`/`app`: hashed passwords (argon2/bcrypt),
-   rate limiting and lockout, HttpOnly + Secure + SameSite cookies, audit log, optional OTP. nginx `auth_request` then protects `/AwasVikas/` and `/geoserver/`.
+1. **Sign-in follow-ups** (basic sign-in is done, see [login.md](login.md)): what each role may see, change-password screen, optional OTP.
 2. **HTTPS and a hostname**; put the site behind the load balancer with its own server block and cache.
 3. **GeoServer**: read-only DB account (JNDI), fetch size, tile-cache seeding, status-based plot style (green/red); consider a GeoServer near the DB.
 4. **Database hardening**: remove the `0.0.0.0/0` rule in `pg_hba.conf`; scheduled `pg_dump` to a second host with a tested restore; confirm replica state.
