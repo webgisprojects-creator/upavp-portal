@@ -59,7 +59,7 @@ rm -rf "$RELDIR"; mkdir -p "$RELDIR"
 tar --no-same-owner -xzf "$INCOMING/release.tgz" -C "$RELDIR"
 chmod -R a+rX "$RELDIR"                                   # nginx (www-data) only needs to read
 if [ "$(id -u)" = 0 ]; then chown -R --reference="$BASE" "$RELDIR"; fi
-test -f "$RELDIR/site/index.html"
+test -f "$RELDIR/site/AwasVikas/index.html" || { echo "ERROR: the artifact has no login page (site/AwasVikas/index.html)"; exit 1; }
 
 # ---- 2. nginx config: the helper backs up, installs, tests (and restores by itself on failure)
 if ! CONF_OUT="$($SUDO "$HELPER" install 2>&1)"; then
