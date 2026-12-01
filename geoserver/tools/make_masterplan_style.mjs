@@ -21,13 +21,13 @@ const labelRule = ([value, , name]) => `      <Rule><Name>label ${esc(value)}</N
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>${esc(name ?? value)}</Label>
-          <Font>${css('font-family', 'SansSerif')}${css('font-size', 11)}${css('font-weight', 'bold')}</Font>
+          <Font>${css('font-family', 'SansSerif')}${css('font-size', 12)}${css('font-weight', 'bold')}</Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill>${css('fill', '#ffffff')}</Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill>${css('fill', '#ffffff')}</Fill></Halo>
           <Fill>${css('fill', '#1f2933')}</Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>`

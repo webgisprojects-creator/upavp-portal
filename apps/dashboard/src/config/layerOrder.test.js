@@ -120,6 +120,18 @@ describe('layer drawing order', () => {
     expect(autoTransparency([])).toEqual({})
   })
 
+  it('brings the layer in focus to the front of its own kind, areas under lines', () => {
+    // a line in focus rises above all other lines
+    expect(drawOrder('vrindavan-sector-boundary', ['vrindavan-sector-boundary'])).toBeGreaterThan(drawOrder('vrindavan-scheme-boundary'))
+    expect(drawOrder('dhara-28', ['dhara-32', 'dhara-28'])).toBeLessThan(drawOrder('dhara-32', ['dhara-32', 'dhara-28']))
+    // an area in focus rises above the other areas, but never above a line
+    expect(drawOrder('vrindavan-landuse', ['vrindavan-landuse'])).toBeGreaterThan(drawOrder('vrindavan-roads'))
+    expect(drawOrder('vrindavan-landuse', ['vrindavan-landuse'])).toBeLessThan(drawOrder('vrindavan-railway'))
+    expect(drawOrder('vrindavan-landuse', ['vrindavan-landuse'])).toBeLessThan(drawOrder('vrindavan-sector-boundary'))
+    // and without focus nothing changes
+    expect(drawOrder('vrindavan-landuse')).toBe(drawOrder('vrindavan-landuse', []))
+  })
+
   it('lists layers topmost first without changing the input', () => {
     const items = katra.map((id) => ({ id }))
     expect(topFirst(items).map(({ id }) => id)).toEqual(['katra-scheme', 'katra-village', 'katra-cadastral', 'katra-lulc'])

@@ -14,17 +14,17 @@ AUTH = 'Basic ' + base64.b64encode(('%s:%s' % (cred['user:'].strip(), cred['pass
 
 # layer: (default style, other styles offered for this layer)
 LAYERS = {
-    'vrindavan_layout': ('vrindavan_layout_default', ['vrindavan_layout_status', 'vrindavan_layout_outline', 'vrindavan_layout_type', 'vrindavan_layout_scheme']),
-    'vrindavan_roads': ('vr_roads', []),
+    'vrindavan_layout': ('vrindavan_layout_default', ['vrindavan_layout_status', 'vrindavan_layout_outline', 'vrindavan_layout_type', 'vrindavan_layout_scheme', 'vrindavan_layout_default_geom', 'vrindavan_layout_status_geom', 'vrindavan_layout_outline_geom', 'vrindavan_layout_type_geom', 'vrindavan_layout_scheme_geom', 'vrindavan_layout_labels']),
+    'vrindavan_roads': ('vr_roads', ['vr_roads_geom', 'vr_roads_labels']),
     'vrindavan_railway': ('vrindavan_railway', []),
-    'vrindavan_cadastral': ('vr_cadastral_village', []),
-    'vrindavan_landuse': ('vr_landuse', []),
-    'sector_boundary': ('vr_sector_boundary', []),
-    'vrindavan_village_boundary': ('vr_village_boundary', []),
-    'vrindavan_scheme_boundary': ('vr_scheme_boundary', []),
+    'vrindavan_cadastral': ('vr_cadastral_village', ['vr_cadastral_village_geom', 'vr_cadastral_village_labels']),
+    'vrindavan_landuse': ('vr_landuse', ['vr_landuse_geom', 'vr_landuse_labels']),
+    'sector_boundary': ('vr_sector_boundary', ['vr_sector_boundary_geom', 'vr_sector_boundary_labels']),
+    'vrindavan_village_boundary': ('vr_village_boundary', ['vr_village_boundary_geom', 'vr_village_boundary_labels']),
+    'vrindavan_scheme_boundary': ('vr_scheme_boundary', ['vr_scheme_boundary_geom', 'vr_scheme_boundary_labels']),
     'dhara28': ('vr_dhara28', []),
     'dhara32': ('vr_dhara32', []),
-    'masterplan_2031_lucknow': ('masterplan2031_lucknow_v2', []),
+    'masterplan_2031_lucknow': ('masterplan2031_lucknow_v2', ['masterplan2031_lucknow_v2_geom', 'masterplan2031_lucknow_v2_labels']),
 }
 
 def call(method, path, body=None, ctype=None):

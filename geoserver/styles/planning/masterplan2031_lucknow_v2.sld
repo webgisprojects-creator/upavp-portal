@@ -230,13 +230,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Residential</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -245,13 +245,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Rural abadi</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -260,13 +260,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Built-up area</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -275,13 +275,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Mixed land use 1</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -290,13 +290,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Mixed land use 2</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -305,13 +305,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Central business district</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -320,13 +320,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>City centre</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -335,13 +335,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Suburban city centre</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -350,13 +350,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Wholesale centre</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -365,13 +365,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Storage and warehousing</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -380,13 +380,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Vehicle sales and workshops</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -395,13 +395,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Large industry</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -410,13 +410,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Small industry</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -425,13 +425,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>IT park</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -440,13 +440,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Dairy</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -455,13 +455,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Cattle colony</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -470,13 +470,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Slaughter house</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -485,13 +485,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Offices</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -500,13 +500,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Hospital</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -515,13 +515,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Schools and colleges</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -530,13 +530,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Technical institutes</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -545,13 +545,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Proposed social and research institutions</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -560,13 +560,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Heritage and cultural places</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -575,13 +575,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Temple</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -590,13 +590,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Cremation and burial ground</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -605,13 +605,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Prohibited area</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -620,13 +620,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Parks and open spaces</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -635,13 +635,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Botanical garden</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -650,13 +650,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Regional park and sports</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -665,13 +665,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Exhibition and rally ground</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -680,13 +680,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Zoo and museum</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -695,13 +695,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Green belt</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -710,13 +710,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Orchard and garden</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -725,13 +725,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Forest</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -740,13 +740,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Environmental park and forest</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -755,13 +755,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>River, nala and reservoir</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -770,13 +770,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Water body</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -785,13 +785,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Dam</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -800,13 +800,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Power station</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -815,13 +815,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Sewage treatment</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -830,13 +830,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Solid waste site</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -845,13 +845,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Radio and TV station</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -860,13 +860,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Railway station</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -875,13 +875,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Transport Nagar</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -890,13 +890,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Bus terminal</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -905,13 +905,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Truck terminal</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -920,13 +920,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Parking</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -935,13 +935,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Airstrip</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>
@@ -950,13 +950,13 @@
         <MaxScaleDenominator>20000</MaxScaleDenominator>
         <TextSymbolizer>
           <Label>Highway facility zone</Label>
-          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">11</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
+          <Font><CssParameter name="font-family">SansSerif</CssParameter><CssParameter name="font-size">12</CssParameter><CssParameter name="font-weight">bold</CssParameter></Font>
           <LabelPlacement><PointPlacement><AnchorPoint><AnchorPointX>0.5</AnchorPointX><AnchorPointY>0.5</AnchorPointY></AnchorPoint></PointPlacement></LabelPlacement>
-          <Halo><Radius>1.5</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
+          <Halo><Radius>2.4</Radius><Fill><CssParameter name="fill">#ffffff</CssParameter></Fill></Halo>
           <Fill><CssParameter name="fill">#1f2933</CssParameter></Fill>
           <VendorOption name="autoWrap">90</VendorOption>
-          <VendorOption name="goodnessOfFit">0.7</VendorOption>
-          <VendorOption name="spaceAround">6</VendorOption>
+          <VendorOption name="goodnessOfFit">0.5</VendorOption><VendorOption name="maxDisplacement">30</VendorOption>
+          <VendorOption name="spaceAround">3</VendorOption>
           <VendorOption name="group">no</VendorOption>
         </TextSymbolizer>
       </Rule>

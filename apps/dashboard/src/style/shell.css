@@ -299,3 +299,22 @@
 .layer-card .layer-panel__transparency { padding-left: 42px; max-width: none; }
 .layer-card__option { display: flex; align-items: center; gap: var(--s2); min-height: 36px; margin-left: 42px; color: var(--ink-700); font-size: var(--text-sm); cursor: pointer; }
 .layer-card .layout-scope, .layer-card [class*='layout-scope'] { margin-left: 42px; }
+
+/* ---- map view menu ---- */
+.view-menu { margin-left: auto; }
+.view-menu + .basemap-switcher { margin-left: 0; }
+.view-menu__list { right: 0; left: auto; width: 360px; padding: var(--s2); }
+.view-menu__item { display: flex; align-items: flex-start; gap: var(--s2); width: 100%; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink-900); font: inherit; text-align: left; cursor: pointer; }
+.view-menu__item:hover { background: var(--brand-50); }
+.view-menu__item[aria-selected='true'] { background: var(--brand-100); }
+.view-menu__item strong { display: block; font-size: var(--text-sm); }
+.view-menu__item small { display: block; margin-top: 2px; color: var(--ink-500); font-size: var(--text-xs); line-height: 1.4; }
+.view-menu__check { flex: none; width: 18px; padding-top: 1px; color: var(--brand-700); }
+.view-menu__custom { margin: var(--s2) var(--s3) var(--s1); color: var(--ink-500); font-size: var(--text-xs); }
+@media (max-width: 760px) { .view-menu { margin-left: 0; } .view-menu__list { width: auto; } .view-menu__label { display: none; } }
+
+/* ---- what is highlighted on the map ---- */
+.selection-chip { position: absolute; z-index: 6; top: var(--s3); left: 50%; display: flex; align-items: center; gap: var(--s2); max-width: calc(100% - 120px); padding: 6px 6px 6px var(--s3); border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-panel); color: var(--ink-700); font-size: var(--text-sm); transform: translateX(-50%); }
+.selection-chip__swatch { flex: none; width: 14px; height: 14px; border: 2px solid #e53900; border-radius: 4px; background: rgb(255 235 59 / 60%); }
+.selection-chip button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--surface-sunk); color: var(--ink-500); cursor: pointer; }
+.selection-chip button:hover { background: var(--brand-100); color: var(--brand-700); }
