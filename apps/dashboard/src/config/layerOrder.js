@@ -44,7 +44,8 @@ export function drawOrder(id) {
 
 // Filled and overlay layers that benefit from transparency control get a slider in the panel.
 export function hasOpacitySlider(id) {
-  return ['lulc', 'layout', 'landuse', 'villagearea', 'masterplan'].includes(layerRole(id))
+  // (Vrindavan's village boundary is a line now, so it has no slider)
+  return ['lulc', 'layout', 'landuse', 'masterplan'].includes(layerRole(id))
 }
 
 // The starting transparency of every filled layer that is switched on, so layers lying on each other stay readable

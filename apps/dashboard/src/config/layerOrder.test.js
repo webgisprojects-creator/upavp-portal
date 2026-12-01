@@ -79,10 +79,9 @@ describe('layer drawing order', () => {
       'katra-lulc',
       'vrindavan-layout',
       'vrindavan-sector6-landuse',
-      'vrindavan-village-boundary',
       'vrindavan-masterplan-2031',
     ].every(hasOpacitySlider)).toBe(true)
-    expect(['katra-cadastral', 'katra-village', 'katra-scheme', 'dhara-28', 'dhara-32', 'vrindavan-village-cadastral'].some(hasOpacitySlider)).toBe(false)
+    expect(['katra-cadastral', 'katra-village', 'katra-scheme', 'vrindavan-village-boundary', 'dhara-28', 'dhara-32', 'vrindavan-village-cadastral'].some(hasOpacitySlider)).toBe(false)
   })
 
   it('includes the zoom-styled plot layout in the map legend', () => {
