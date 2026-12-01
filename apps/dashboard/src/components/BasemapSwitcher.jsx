@@ -7,7 +7,7 @@ const basemaps = [
   { id: 'none', label: 'Remove' },
 ]
 
-function BasemapSwitcher({ selectedBasemap, onBasemapChange }) {
+function BasemapSwitcher({ selectedBasemap, onBasemapChange, placeNames, onPlaceNamesChange }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const selectedLabel = basemaps.find(({ id }) => id === selectedBasemap)?.label ?? 'Basemap'
 
@@ -56,6 +56,12 @@ function BasemapSwitcher({ selectedBasemap, onBasemapChange }) {
             {basemap.label}
           </button>
         ))}
+        {(selectedBasemap === 'hybrid' || selectedBasemap === 'satellite') && (
+          <label className="basemap-switcher__names">
+            <input type="checkbox" checked={placeNames} onChange={(event) => onPlaceNamesChange(event.target.checked)} />
+            Place names
+          </label>
+        )}
       </div>
     </div>
   )

@@ -12,6 +12,7 @@
 //   Roads             light grey area                 Railway: black and white (vrindavan_railway.sld)
 import { writeFileSync } from 'node:fs'
 import { OVERLAY_SYMBOLS } from '../../apps/dashboard/src/config/overlaySymbols.js'
+import { sldFillOpacity } from '../../apps/dashboard/src/config/zoomOpacity.js'
 
 const css = (name, value) => `<CssParameter name="${name}">${value}</CssParameter>`
 const line = (color, width, dash) =>
@@ -94,7 +95,7 @@ const roadName = (title, min, max, maxScale, size) => rule(title, `<TextSymboliz
 const mapOnly = '      <VendorOption name="inclusion">mapOnly</VendorOption>'
 
 write('vr_roads', 'vrindavan_roads', [
-  [rule('Road', `<PolygonSymbolizer>${geometry('geom')}<Fill>${css('fill', '#f1f3f4')}</Fill><Stroke>${css('stroke', '#80868b')}${css('stroke-width', 0.8)}</Stroke></PolygonSymbolizer>`)],
+  [rule('Road', `<PolygonSymbolizer>${geometry('geom')}<Fill>${css('fill', '#f1f3f4')}${sldFillOpacity('roads')}</Fill><Stroke>${css('stroke', '#80868b')}${css('stroke-width', 0.8)}</Stroke></PolygonSymbolizer>`)],
   [rule('Road centre line', `<LineSymbolizer>${geometry('center_line')}<Stroke>${css('stroke', '#e8710a')}${css('stroke-width', 1)}${css('stroke-dasharray', '12 4 2 4')}</Stroke></LineSymbolizer>`, scale(9000))],
   [widthArrow('Road width (main)', 9, 1000, 4500), mapOnly],
   [widthArrow('Road width (lanes)', 0, 9, 2500), mapOnly],

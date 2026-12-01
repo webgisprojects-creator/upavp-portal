@@ -2,6 +2,7 @@
 //   node geoserver/tools/make_masterplan_style.mjs
 import { writeFileSync } from 'node:fs'
 import { MASTERPLAN_GROUPS } from '../../apps/dashboard/src/config/masterplanClasses.js'
+import { sldFillOpacity } from '../../apps/dashboard/src/config/zoomOpacity.js'
 
 const esc = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const equals = (value) =>
@@ -10,7 +11,7 @@ const css = (name, value) => `<CssParameter name="${name}">${value}</CssParamete
 
 const fillRule = ([value, colour, name]) => `      <Rule><Name>${esc(value)}</Name><Title>${esc(name ?? value)}</Title>
         <ogc:Filter>${equals(value)}</ogc:Filter>
-        <PolygonSymbolizer><Fill>${css('fill', colour)}</Fill><Stroke>${css('stroke', '#6b6b6b')}${css('stroke-width', 0.25)}</Stroke></PolygonSymbolizer>
+        <PolygonSymbolizer><Fill>${css('fill', colour)}${sldFillOpacity('masterplan')}</Fill><Stroke>${css('stroke', '#6b6b6b')}${css('stroke-width', 0.25)}</Stroke></PolygonSymbolizer>
       </Rule>`
 
 // Names on the map only when zoomed in (about zoom 15 and closer), and not for roads, water slivers or undefined areas.

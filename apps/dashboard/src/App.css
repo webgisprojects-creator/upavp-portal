@@ -733,6 +733,17 @@ height: 73vh;
   accent-color: #1e6398;
 }
 
+.basemap-switcher__names {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #e3e9ef;
+  color: #31465a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .layer-panel__transparency {
   display: flex;
   align-items: center;
