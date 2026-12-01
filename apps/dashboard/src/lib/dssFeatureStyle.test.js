@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { themeColor, themeKey } from '../config/dssThemes.js'
-import { dssFeatureStyle } from './dssFeatureStyle.js'
+import { dssFeatureStyle, withOpacity } from './dssFeatureStyle.js'
 
 describe('DSS parcel colours', () => {
   it('groups the source spellings into one class', () => {
@@ -21,5 +21,12 @@ describe('DSS parcel colours', () => {
     expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 20 }).dot).toBe(true)
     expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 17, selectedCount: 20 }).dot).toBe(false)
     expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 5000 }).dot).toBe(false)
+  })
+
+  it('lets the imagery show through when zoomed in', () => {
+    const at = (zoom) => dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom, selectedCount: 20 }).fillOpacity
+    expect(at(19)).toBeLessThan(at(16))
+    expect(at(16)).toBeLessThan(at(13))
+    expect(withOpacity('#f26b1d', 0.5)).toBe('rgba(242, 107, 29, 0.5)')
   })
 })

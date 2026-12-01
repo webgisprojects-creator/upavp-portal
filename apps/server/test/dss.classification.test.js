@@ -73,6 +73,8 @@ test('clear house, utility and plot texts get a land use; unstated plots stay un
   assert.equal(use('Vegetable Plots'), 'commercial')
   assert.equal(use('UTILITIES'), 'public-utility')
   assert.equal(use('Encroachement'), 'existing-structures')
+  assert.equal(use('ROAD'), 'road')
+  assert.equal(use('Park'), 'open-space')
   assert.equal(use('PLOTS OF 180 SQ. M'), 'plot-use-not-stated')
   assert.equal(use('PLOT'), 'plot-use-not-stated')
   assert.equal(use('INSTITUTIONAL'), 'institutional')

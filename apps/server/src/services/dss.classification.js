@@ -28,6 +28,7 @@ const CATEGORY_LABELS = {
   'needs-review': 'Needs classification review',
   'plot-use-not-stated': 'Plot, use not stated',
   'existing-structures': 'Existing structures / encroachment',
+  road: 'Road inside the layout',
   unclassified: 'Not recorded / other',
 }
 
@@ -88,7 +89,9 @@ function categoryKey(value) {
   if (/\b(shop|shopping|kiosk|mall|commercial|vegetable plots?|hotel|it plots?)\b/.test(text) || text.includes('l.s.c')) {
     return 'commercial'
   }
-  if (/\b(park|green belt|green area|forest|pond|canal|irrigation gul|water body|water bodies|road|street|play ?ground)\b/.test(text)) {
+  // a road drawn among the plots is public land, not a plot and not a park
+  if (/^(road|roads|street)$/.test(text)) return 'road'
+  if (/\b(park|green belt|green area|forest|pond|canal|irrigation gul|water body|water bodies|play ?ground)\b/.test(text)) {
     return 'open-space'
   }
   if (/\b(oht|over head tank|tubewell|tw|ess|sub station|power house|public utility|utility|utilities|toilet|kuda ghar|tower|graveyard|bus station|parking)\b/.test(text)) {

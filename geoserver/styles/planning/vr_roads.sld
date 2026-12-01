@@ -3,7 +3,7 @@
 <StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc">
   <NamedLayer><Name>Planning:vrindavan_roads</Name><UserStyle><Name>vr_roads</Name>
     <FeatureTypeStyle>
-      <Rule><Name>Road</Name><Title>Road</Title><PolygonSymbolizer><Geometry><ogc:PropertyName>geom</ogc:PropertyName></Geometry><Fill><CssParameter name="fill">#f1f3f4</CssParameter></Fill><Stroke><CssParameter name="stroke">#80868b</CssParameter><CssParameter name="stroke-width">0.8</CssParameter></Stroke></PolygonSymbolizer></Rule>
+      <Rule><Name>Road</Name><Title>Road</Title><PolygonSymbolizer><Geometry><ogc:PropertyName>geom</ogc:PropertyName></Geometry><Fill><CssParameter name="fill">#f1f3f4</CssParameter><CssParameter name="fill-opacity"><ogc:Function name="Categorize"><ogc:Function name="env"><ogc:Literal>wms_scale_denominator</ogc:Literal><ogc:Literal>8600</ogc:Literal></ogc:Function><ogc:Literal>0.55</ogc:Literal><ogc:Literal>2133</ogc:Literal><ogc:Literal>0.75</ogc:Literal><ogc:Literal>8600</ogc:Literal><ogc:Literal>0.9</ogc:Literal></ogc:Function></CssParameter></Fill><Stroke><CssParameter name="stroke">#80868b</CssParameter><CssParameter name="stroke-width">0.8</CssParameter></Stroke></PolygonSymbolizer></Rule>
     </FeatureTypeStyle>
     <FeatureTypeStyle>
       <Rule><Name>Road centre line</Name><Title>Road centre line</Title><MaxScaleDenominator>9000</MaxScaleDenominator><LineSymbolizer><Geometry><ogc:PropertyName>center_line</ogc:PropertyName></Geometry><Stroke><CssParameter name="stroke">#e8710a</CssParameter><CssParameter name="stroke-width">1</CssParameter><CssParameter name="stroke-dasharray">12 4 2 4</CssParameter></Stroke></LineSymbolizer></Rule>

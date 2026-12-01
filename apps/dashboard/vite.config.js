@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
           rewrite: (path) => path.replace(/^\/AwasVikas/, ""),
         },
         "/AwasVikas/geoserver": { target: portalTarget, changeOrigin: true },
+        "/AwasVikas/ortho": { target: portalTarget, changeOrigin: true },
       },
     },
   };

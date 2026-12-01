@@ -165,7 +165,9 @@ function CityLayerPanel({
   onCityChange,
   onLayerToggle,
   layerTransparency,
+  customTransparency = {},
   onLayerTransparencyChange,
+  onLayerTransparencyReset,
   layoutScope,
 }) {
   const [acquisitionExpanded, setAcquisitionExpanded] = useState(false)
@@ -217,18 +219,29 @@ function CityLayerPanel({
               </label>
               {supportsTransparency && (
                 <label className="layer-panel__transparency">
-                  <span>Transparency</span>
                   <input
                     type="range"
                     min="0"
                     max="100"
                     value={transparency}
                     aria-label={`${item.name} transparency`}
+                    title="Transparency"
                     onChange={(event) =>
                       onLayerTransparencyChange(item.id, Number(event.target.value))
                     }
                   />
                   <output>{transparency}%</output>
+                  {customTransparency[item.id] !== undefined && (
+                    <button
+                      type="button"
+                      className="layer-panel__reset"
+                      title="Back to the automatic setting"
+                      aria-label={`Reset ${item.name} transparency`}
+                      onClick={(event) => { event.preventDefault(); onLayerTransparencyReset(item.id) }}
+                    >
+                      ↺
+                    </button>
+                  )}
                 </label>
               )}
             </div>
@@ -274,18 +287,29 @@ function CityLayerPanel({
               </label>
               {supportsTransparency && (
                 <label className="layer-panel__transparency">
-                  <span>Transparency</span>
                   <input
                     type="range"
                     min="0"
                     max="100"
                     value={transparency}
                     aria-label={`${item.name} transparency`}
+                    title="Transparency"
                     onChange={(event) =>
                       onLayerTransparencyChange(item.id, Number(event.target.value))
                     }
                   />
                   <output>{transparency}%</output>
+                  {customTransparency[item.id] !== undefined && (
+                    <button
+                      type="button"
+                      className="layer-panel__reset"
+                      title="Back to the automatic setting"
+                      aria-label={`Reset ${item.name} transparency`}
+                      onClick={(event) => { event.preventDefault(); onLayerTransparencyReset(item.id) }}
+                    >
+                      ↺
+                    </button>
+                  )}
                 </label>
               )}
               {item.id === 'vrindavan-layout' && visibleLayers[item.id] && (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
-import { topFirst } from './config/layerOrder.js'
+import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
 import { readInitialCity, rememberCity } from './lib/cityStore.js'
 import { loadLayoutCatalog } from './lib/layoutCatalog.js'
 import { layoutFilter, schemeBoundaryFilter, sectorBoundaryFilter } from './lib/vrindavan.js'
@@ -247,13 +247,20 @@ function App() {
         onSelectSector: handleSectorSelect,
       }
     : null
-  const [layerTransparency, setLayerTransparency] = useState({})
+  const [customTransparency, setCustomTransparency] = useState({}) // only what the viewer moved; the rest is automatic
   const layers = cityLayers[city]
   const activePlanningLayers = useMemo(() => (city === 'lucknow' ? planningLayers : []), [city])
   // Must keep the same identity between renders: the map re-syncs its WMS layers whenever this array changes,
   // and the zoom state below changes many times a second while the user zooms.
   // one filled layer at a time (config/layoutOutline.js): under the Masterplan or a DSS analysis the plots become outlines
   const outlinePlots = dssMode || Boolean(visibleLayers['vrindavan-masterplan-2031'])
+  // starting transparency from what is switched on (plots drawn as outlines are not a filled layer)
+  const layerTransparency = useMemo(() => {
+    const filled = [...layers, ...activePlanningLayers]
+      .map(({ id }) => id)
+      .filter((id) => visibleLayers[id] && hasOpacitySlider(id) && !(outlinePlots && id === 'vrindavan-layout'))
+    return { ...autoTransparency(filled), ...customTransparency }
+  }, [layers, activePlanningLayers, visibleLayers, outlinePlots, customTransparency])
   const mapLayers = useMemo(() => [...layers, ...activePlanningLayers].map((item) =>
     outlinePlots && item.id === 'vrindavan-layout'
       ? { ...item, zoomStyle: undefined, style: 'Planning:vrindavan_layout_outline', outline: true }
@@ -353,7 +360,11 @@ function App() {
   }
 
   function handleLayerTransparencyChange(layerId, transparency) {
-    setLayerTransparency((current) => ({ ...current, [layerId]: transparency }))
+    setCustomTransparency((current) => ({ ...current, [layerId]: transparency }))
+  }
+
+  function handleLayerTransparencyReset(layerId) {
+    setCustomTransparency(({ [layerId]: _dropped, ...rest }) => rest)
   }
 
   function handleCategorySelect(category) {
@@ -417,7 +428,9 @@ function App() {
               onCityChange={handleCityChange}
               onLayerToggle={handleLayerToggle}
               layerTransparency={layerTransparency}
+              customTransparency={customTransparency}
               onLayerTransparencyChange={handleLayerTransparencyChange}
+              onLayerTransparencyReset={handleLayerTransparencyReset}
               layoutScope={layoutScope}
             />
           )}

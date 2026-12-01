@@ -17,9 +17,10 @@ import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
-import { dssFeatureStyle, dssThemeProperty } from '../lib/dssFeatureStyle.js'
+import { dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
 import { dssRows, layerRows, masterplanRows } from '../lib/popupFields.js'
 import MapLegend from './MapLegend.jsx'
+import { ORTHOPHOTO, showsOrthophoto } from '../config/orthophoto.js'
 import { missingPattern } from '../lib/missingPattern.js'
 import { clickedLocation } from '../lib/streetView.js'
 import { MISSING_LINE } from '../config/dssThemes.js'
@@ -68,6 +69,7 @@ function createBaseLayers() {
       source: new XYZ({
         url: imageryUrl,
         attributions: 'Tiles &copy; Esri',
+        maxZoom: 18, // closer than this the service shows "Map data not yet available": enlarge the last real tiles instead
         crossOrigin: 'anonymous',
       }),
       zIndex: BASEMAP_Z_INDEX.imagery,
@@ -77,10 +79,23 @@ function createBaseLayers() {
       source: new XYZ({
         url: imageryUrl,
         attributions: 'Tiles &copy; Esri',
+        maxZoom: 18, // closer than this the service shows "Map data not yet available": enlarge the last real tiles instead
         crossOrigin: 'anonymous',
       }),
       zIndex: BASEMAP_Z_INDEX.imagery,
       visible: true,
+    }),
+    orthophoto: new TileLayer({
+      source: new XYZ({
+        url: ORTHOPHOTO.url,
+        minZoom: ORTHOPHOTO.minZoom,
+        maxZoom: ORTHOPHOTO.maxZoom,
+        crossOrigin: 'anonymous',
+      }),
+      extent: ORTHOPHOTO.extent, // no requests outside the imagery
+      minZoom: ORTHOPHOTO.minZoom - 0.01,
+      zIndex: BASEMAP_Z_INDEX.orthophoto,
+      visible: true, // the portal opens on Hybrid
     }),
     hybridLabels: new TileLayer({
       source: new XYZ({
@@ -183,6 +198,7 @@ function MapContainer({
         baseLayers.osm,
         baseLayers.satellite,
         baseLayers.hybridImagery,
+        baseLayers.orthophoto,
         baseLayers.hybridLabels,
       ],
       view: new View({
@@ -225,7 +241,7 @@ function MapContainer({
           zoom: map.getView().getZoom() ?? 0,
           selectedCount: selection?.featureCount ?? 0,
         })
-        const fill = new Fill({ color: look.missing ? missingPattern() : look.fillColor })
+        const fill = new Fill({ color: look.missing ? missingPattern(look.fillOpacity) : withOpacity(look.fillColor, look.fillOpacity) })
         const plot = new Style({ fill, stroke: new Stroke({ color: look.strokeColor, width: look.strokeWidth }) })
         if (!look.dot) return plot
         const geometry = feature.getGeometry()
@@ -348,6 +364,7 @@ function MapContainer({
     baseLayers.osm.setVisible(basemap === 'osm')
     baseLayers.satellite.setVisible(basemap === 'satellite')
     baseLayers.hybridImagery.setVisible(basemap === 'hybrid')
+    baseLayers.orthophoto.setVisible(showsOrthophoto(basemap))
     baseLayers.hybridLabels.setVisible(basemap === 'hybrid')
   }, [basemap])
 
