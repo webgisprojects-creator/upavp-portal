@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { filterLayoutPopupProperties } from '../lib/layoutPopup.js'
+import { filterLayoutPopupProperties, plotNote } from '../lib/layoutPopup.js'
 import { streetViewUrl } from '../lib/streetView.js'
 import '../style/MapPopup.css'
 
@@ -120,6 +120,9 @@ function MapPopup({ popup, onClose }) {
                         </span>
                         <a href={streetViewUrl(feature.location)} target="_blank" rel="noopener noreferrer">Open Street View</a>
                       </div>
+                    )}
+                    {isLayoutFeature && plotNote(feature.properties) && (
+                      <p className={`map-popup__note map-popup__note--${plotNote(feature.properties).tone}`}>{plotNote(feature.properties).text}</p>
                     )}
                     {properties.length ? (
                       <dl>

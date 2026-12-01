@@ -233,7 +233,7 @@ function MapContainer({
         const zoom = map.getView().getZoom() ?? 0
         return new Style({
           fill: new Fill({ color: 'rgba(255, 235, 59, 0.5)' }),
-          stroke: new Stroke({ color: '#e53900', width: zoom < 15 ? 1 : zoom < 17 ? 2 : 3 }),
+          stroke: new Stroke({ color: '#e53900', width: zoom < 15 ? 0.8 : zoom < 17 ? 1.4 : 2 }),
         })
       },
     })

@@ -327,3 +327,7 @@
 .lulc-chart--empty p { margin: 0; color: var(--ink-500); font-size: var(--text-sm); line-height: 1.5; }
 .lulc-chart__action { min-height: var(--control-h); padding: 0 var(--s4); border: 0; border-radius: var(--r-control); background: var(--brand-700); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .lulc-chart__action:hover { background: var(--brand-800); }
+
+.map-popup__note { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-control); font-size: var(--text-sm); line-height: 1.45; }
+.map-popup__note--public { background: #e8f3ea; color: #1b4d2b; }
+.map-popup__note--inferred { background: #fff4dc; color: #6b4600; }
