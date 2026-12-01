@@ -18,7 +18,7 @@
 
 export const BASEMAP_Z_INDEX = { imagery: 0, labels: 2000 }
 
-const DATA_Z_INDEX = { masterplan: 1, villagearea: 5, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
+const DATA_Z_INDEX = { masterplan: 1, villagearea: 38, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
 const DEFAULT_Z_INDEX = 15
 const LEGEND_ROLES = new Set(['villagearea', 'layout', 'cadastral', 'sector', 'village', 'dhara', 'masterplan', 'scheme'])
 

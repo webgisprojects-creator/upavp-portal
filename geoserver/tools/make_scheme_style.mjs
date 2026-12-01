@@ -11,6 +11,8 @@ const equals = (value) =>
 const symbol = (color) =>
   `<PolygonSymbolizer><Fill>${css('fill', color)}</Fill><Stroke>${css('stroke', '#55595e')}${css('stroke-width', 0.25)}</Stroke></PolygonSymbolizer>`
 
+const hatched = () => `<PolygonSymbolizer><Fill>${css('fill', '#ffffff')}</Fill></PolygonSymbolizer><PolygonSymbolizer><Fill><GraphicFill><Graphic><Mark><WellKnownName>shape://slash</WellKnownName><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 1)}</Stroke></Mark><Size>8</Size></Graphic></GraphicFill></Fill><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
+
 const rules = SCHEME_CLASSES.map(({ label, color, spellings }) => {
   const filter = spellings.length === 1 ? equals(spellings[0]) : `<ogc:Or>${spellings.map(equals).join('')}</ogc:Or>`
   return `        <Rule><Name>${esc(label)}</Name><Title>${esc(label)}</Title><ogc:Filter>${filter}</ogc:Filter>${symbol(color)}</Rule>`
@@ -22,7 +24,7 @@ const sld = `<?xml version="1.0" encoding="UTF-8"?>
   <NamedLayer><Name>Planning:vrindavan_layout</Name><UserStyle><Name>vrindavan_layout_scheme</Name><Title>Vrindavan plots by scheme</Title>
     <FeatureTypeStyle>
 ${rules.join('\n')}
-        <Rule><Name>${NO_SCHEME.label}</Name><Title>${NO_SCHEME.label}</Title><ElseFilter/>${symbol(NO_SCHEME.color)}</Rule>
+        <Rule><Name>${NO_SCHEME.label}</Name><Title>${NO_SCHEME.label}</Title><ElseFilter/>${hatched()}</Rule>
     </FeatureTypeStyle>
   </UserStyle></NamedLayer>
 </StyledLayerDescriptor>

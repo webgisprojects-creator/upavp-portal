@@ -4,10 +4,10 @@ import { topFirst } from './config/layerOrder.js'
 import { readInitialCity, rememberCity } from './lib/cityStore.js'
 import { loadLayoutCatalog } from './lib/layoutCatalog.js'
 import { layoutFilter, schemeBoundaryFilter, sectorBoundaryFilter } from './lib/vrindavan.js'
-import vrindavanCadastralSld from './styles/vrindavan-cadastral.sld?raw'
 import BasemapSwitcher from './components/BasemapSwitcher.jsx'
 import CityLayerPanel from './components/CityLayerPanel.jsx'
 import {
+  DssActiveFilters,
   DssExplorer,
   DssPropertyRecords,
   DssResults,
@@ -20,6 +20,8 @@ import LulcChart from './components/LulcChart.jsx'
 import MapContainer from './components/MapContainer.jsx'
 import MapActionsToolbar from './components/MapActionsToolbar.jsx'
 import './App.css'
+import { LAYOUT_OUTLINE_SLD } from './config/layoutOutline.js'
+import { MASTERPLAN_STYLE } from './config/masterplanClasses.js'
 
 const cityLayers = {
   katra: [
@@ -74,16 +76,17 @@ const cityLayers = {
       id: 'vrindavan-village-cadastral',
       name: 'Village Cadastral',
       layer: 'Planning:vrindavan_cadastral',
-      sldBody: vrindavanCadastralSld.replace(/>\s+</g, '><'),
+      style: 'Planning:vr_cadastral',
       defaultVisible: false,
     },
     {
       id: 'vrindavan-village-boundary',
       name: 'Village Boundary',
       layer: 'Planning:vrindavan_village_boundary',
+      style: 'Planning:vr_village_boundary',
     },
-    { id: 'dhara-28', name: 'Dhara 28 Layer', layer: 'Planning:dhara28' },
-    { id: 'dhara-32', name: 'Dhara 32 Layer', layer: 'Planning:dhara32' },
+    { id: 'dhara-28', name: 'Dhara 28 Layer', layer: 'Planning:dhara28', style: 'Planning:vr_dhara28' },
+    { id: 'dhara-32', name: 'Dhara 32 Layer', layer: 'Planning:dhara32', style: 'Planning:vr_dhara32' },
   ],
 }
 
@@ -95,6 +98,7 @@ const planningLayers = [
     id: 'vrindavan-masterplan-2031',
     name: 'Masterplan 2031',
     layer: 'Planning:masterplan_2031_lucknow',
+    style: MASTERPLAN_STYLE,
     defaultVisible: false,
   },
   {
@@ -103,8 +107,8 @@ const planningLayers = [
     layer: 'Planning:vrindavan_layout',
     zoomStyle: {
       threshold: 16,
-      style: 'vrindavan_PropertyType_label_plot_cat',
-      statusStyle: 'vrindavan_Alloted_label_plot_cat',
+      style: 'Planning:vrindavan_layout_type',
+      statusStyle: 'Planning:vrindavan_layout_status',
     },
   },
   {
@@ -113,10 +117,10 @@ const planningLayers = [
     layer: 'Planning:vrindavan_sector_6_landuse',
     defaultVisible: false,
   },
-  { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads' },
+  { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads', style: 'Planning:vr_roads' },
   { id: 'vrindavan-railway', name: 'Railway Line', layer: 'Planning:vrindavan_railway' },
-  { id: 'vrindavan-scheme-boundary', name: 'Vrindavan Scheme Boundary', layer: 'Planning:vrindavan_scheme_boundary' },
-  { id: 'vrindavan-sector-boundary', name: 'Vrindavan Sector Boundary', layer: 'Planning:sector_boundary' },
+  { id: 'vrindavan-scheme-boundary', name: 'Vrindavan Scheme Boundary', layer: 'Planning:vrindavan_scheme_boundary', style: 'Planning:vr_scheme_boundary' },
+  { id: 'vrindavan-sector-boundary', name: 'Vrindavan Sector Boundary', layer: 'Planning:sector_boundary', style: 'Planning:vr_sector_boundary' },
 ]
 
 const planningDefaults = () =>
@@ -148,6 +152,7 @@ function App() {
   const [visibleLayers, setVisibleLayers] = useState(() => defaultVisibility(city))
   const [dssMode, setDssMode] = useState(false)
   const [selectedDssRecordId, setSelectedDssRecordId] = useState(null)
+  const [dssTheme, setDssTheme] = useState('landUse')
   const dss = useDssAnalysis(city, dssMode)
   const activeDssSelection = dssMode && city === 'lucknow' ? dss.mapSelection : null
   const dssRowSelection = useMemo(() => (
@@ -252,7 +257,12 @@ function App() {
   const activePlanningLayers = useMemo(() => (city === 'lucknow' ? planningLayers : []), [city])
   // Must keep the same identity between renders: the map re-syncs its WMS layers whenever this array changes,
   // and the zoom state below changes many times a second while the user zooms.
-  const mapLayers = useMemo(() => [...layers, ...activePlanningLayers], [layers, activePlanningLayers])
+  // one filled layer at a time (config/layoutOutline.js): under the Masterplan or a DSS analysis the plots become outlines
+  const outlinePlots = dssMode || Boolean(visibleLayers['vrindavan-masterplan-2031'])
+  const mapLayers = useMemo(() => [...layers, ...activePlanningLayers].map((item) =>
+    outlinePlots && item.id === 'vrindavan-layout'
+      ? { ...item, zoomStyle: undefined, sldBody: LAYOUT_OUTLINE_SLD, outline: true }
+      : item), [layers, activePlanningLayers, outlinePlots])
   // the panel lists layers in the same order they are drawn on the map, topmost first
   const panelLayers = useMemo(() => topFirst(layers), [layers])
   const panelPlanningLayers = useMemo(() => {
@@ -318,6 +328,7 @@ function App() {
 
   function handleDssApply(filters) {
     setSelectedDssRecordId(null)
+    if (filters.paymentStatus && filters.paymentStatus !== dss.filters.paymentStatus) setDssTheme('payment')
     dss.applyFilters(filters)
   }
 
@@ -381,10 +392,10 @@ function App() {
           <BasemapSwitcher selectedBasemap={basemap} onBasemapChange={setBasemap} />
         </div>
         {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
+        {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={handleDssReset} />}
         <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}`}>
           {dssMode ? (
             <DssExplorer
-              key={JSON.stringify(dss.filters)}
               city={city}
               analyses={dss.analyses}
               status={dss.status}
@@ -430,6 +441,9 @@ function App() {
             focusRequest={focusRequest}
             dssSelection={activeDssSelection}
             dssRowSelection={dssRowSelection}
+            dssTheme={dssTheme}
+            onDssThemeChange={setDssTheme}
+            dssCounts={dssMode ? dss.result?.map?.themes : null}
           />
           {dssMode ? (
             <DssResults

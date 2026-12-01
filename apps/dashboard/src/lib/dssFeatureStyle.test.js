@@ -1,47 +1,25 @@
 import { describe, expect, it } from 'vitest'
+import { themeColor, themeKey } from '../config/dssThemes.js'
 import { dssFeatureStyle } from './dssFeatureStyle.js'
 
-describe('dssFeatureStyle', () => {
-  it('uses the SLD outline-only style below the zoom threshold', () => {
-    expect(dssFeatureStyle({
-      propertyType: 'Residential',
-      status: 'Alloted',
-      zoom: 15.9,
-      zoomThreshold: 16,
-      propertyStatusEnabled: false,
-    })).toEqual({
-      fillColor: 'rgba(0, 0, 0, 0)',
-      fillOpacity: 1,
-      strokeColor: '#777777',
-      strokeWidth: 0.7,
-    })
+describe('DSS parcel colours', () => {
+  it('groups the source spellings into one class', () => {
+    expect(themeKey('status', ' Alloted ')).toBe('allotted')
+    expect(themeKey('status', '')).toBe('unknown')
+    expect(themeKey('status', 'Others')).toBe('other')
+    expect(themeKey('propertyType', 'Non  Residential')).toBe('non residential')
+    expect(themeKey('propertyType', '5425')).toBe('other')
+    expect(themeKey('payment', undefined)).toBe('unavailable')
   })
 
-  it.each([
-    ['Non Residential', '#1376d2', 1],
-    ['Residential', '#d363d5', 1],
-    ['Vacant', '#915609', 0.6],
-    ['Other or unspecified', '#d7f5ab', 1],
-  ])('uses the SLD color and fill opacity for %s at the plot zoom', (propertyType, fillColor, fillOpacity) => {
-    expect(dssFeatureStyle({
-      propertyType,
-      zoom: 16,
-      zoomThreshold: 16,
-      propertyStatusEnabled: false,
-    })).toEqual({
-      fillColor,
-      fillOpacity,
-      strokeColor: '#232323',
-      strokeWidth: 1,
-    })
+  it('fills a plot with the colour of the chosen meaning', () => {
+    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 17, selectedCount: 20 }).fillColor)
+      .toBe(themeColor('status', 'vacant'))
   })
 
-  it('uses administrative-status symbology when that map mode is enabled', () => {
-    expect(dssFeatureStyle({
-      status: 'Alloted',
-      zoom: 16,
-      zoomThreshold: 16,
-      propertyStatusEnabled: true,
-    }).fillColor).toBe('#18ced5')
+  it('adds dots only to small selections seen from far away', () => {
+    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 20 }).dot).toBe(true)
+    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 17, selectedCount: 20 }).dot).toBe(false)
+    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 5000 }).dot).toBe(false)
   })
 })

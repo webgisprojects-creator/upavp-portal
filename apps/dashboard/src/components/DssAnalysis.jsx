@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DSS_COLOR_STYLE, getDssColor } from '../config/dssColors.js'
+import { DSS_COLOR_STYLE } from '../config/dssColors.js'
+import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
 import { DEFAULT_DSS_FILTERS, updateDssFilter } from '../lib/dssAnalysis.js'
 import '../style/DssAnalysis.css'
 
@@ -30,11 +31,39 @@ const PAYMENT_RANGE_MODES = [
   ['remainingAmount', 'Remaining Amount (₹)'],
 ]
 const SOURCE_COLUMN_FILTERS = [
-  ['sourceCategory', 'category'],
-  ['sourceCategory1', 'category_1'],
-  ['sourceLandUse', 'landusenam'],
-  ['sourcePropertyCo', 'Property cost (propertyco)'],
+  ['sourceCategory', 'Category'],
+  ['sourceCategory1', 'Sub-category'],
+  ['sourceLandUse', 'Land use'],
+  ['sourcePropertyCo', 'Property cost'],
 ]
+
+const FILTER_NAMES = {
+  sourcePropertyT: 'Property type',
+  scheme: 'Scheme',
+  sector: 'Sector',
+  administrativeStatus: 'Status',
+  sourceStatus: 'Status',
+  sourceAreaSqM: 'Area',
+  sourceCategory: 'Category',
+  sourceCategory1: 'Sub-category',
+  sourceLandUse: 'Land use',
+  sourcePropertyCo: 'Property cost',
+  mainCategory: 'Land use',
+  propertyForm: 'Property form',
+  classificationStatus: 'Classification',
+  paymentStatus: 'Payment',
+}
+
+// column headings people can read (the CSV keeps the database column names)
+const COLUMN_LABELS = {
+  'sourceValues.gid': 'Record', 'sourceValues.plot_no_': 'Plot number', 'sourceValues.scheme': 'Scheme', 'sourceValues.sector': 'Sector',
+  'sourceValues.property_n': 'Property number', 'sourceValues.uniqueprop': 'Property ID', 'sourceValues.enclavena': 'Enclave',
+  'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category', 'sourceValues.category_1': 'Sub-category',
+  'sourceValues.landusenam': 'Land use', 'sourceValues.property_t': 'Property type', 'sourceValues.propertyt': 'Registered type',
+  'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
+  remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
+  'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)',
+}
 
 function formatNumber(value, maximumFractionDigits = 1) {
   const number = Number(value)
@@ -48,7 +77,7 @@ function getPathValue(object, path) {
 }
 
 function formatCellValue(value, key) {
-  if (value == null || value === '') return '—'
+  if (value == null || value === '') return <span className="dss-missing">Not recorded</span>
   if (key === 'sourceAreaSqM') return formatNumber(value, 2)
   if (['propertyCost', 'paidAmount', 'remainingAmount', 'pendingAmount'].includes(key)) {
     return new Intl.NumberFormat('en-IN', {
@@ -136,7 +165,7 @@ function PropertyCostFilterSelect({ options, value, disabled, onChange }) {
             <input
               className="dss-propertyco-select__search"
               type="search"
-              aria-label="Search propertyco values"
+              aria-label="Search property cost values"
               placeholder="Search values"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -211,8 +240,17 @@ export function DssExplorer({
     !value || value === 'custom' || !Array.isArray(filterOptions?.paymentStatuses) || paymentStatusCounts.has(value)
   ))
 
+  // a choice takes effect immediately (choices below it are cleared); only a custom payment range waits for its numbers
   function changeFilter(key, value) {
-    setDraft((current) => updateDssFilter(current, key, value))
+    const next = updateDssFilter(draft, key, value)
+    setDraft(next)
+    if (next.paymentStatus !== 'custom') onApply(next)
+  }
+
+  function changeAnalysis(analysisId) {
+    const next = { ...DEFAULT_DSS_FILTERS, analysisId }
+    setDraft(next)
+    onApply(next)
   }
 
   function apply(event) {
@@ -241,28 +279,15 @@ export function DssExplorer({
       ) : (
         <form className="dss-filters" onSubmit={apply}>
           <label>
-            Select analysis (property_t)
+            Analysis
             <select
-              value={draft.sourcePropertyT}
-              onChange={(event) => {
-                const next = updateDssFilter(draft, 'sourcePropertyT', event.target.value)
-                setDraft({
-                  ...next,
-                  analysisId: 'layout-parcels',
-                  mainCategory: '',
-                  propertyForm: '',
-                  classificationStatus: '',
-                  sourceStatus: '',
-                })
-              }}
+              value={draft.analysisId}
+              onChange={(event) => changeAnalysis(event.target.value)}
               disabled={controlsDisabled}
             >
-              <option value="">All property_t values</option>
-              {(sourceValues.sourcePropertyT ?? []).map(({ value, label, count }) => (
-                <option key={value} value={value}>{label} ({formatNumber(count, 0)})</option>
-              ))}
+              {analyses.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
-            <small>Options and counts come from the database property_t column.</small>
+            <small>{currentAnalysis?.description}</small>
           </label>
           {availableFilters.has('scheme') && (
             <label>
@@ -294,6 +319,34 @@ export function DssExplorer({
               </select>
             </label>
           )}
+          {availableFilters.has('mainCategory') && (
+            <label>
+              Land use
+              <select
+                value={draft.mainCategory}
+                onChange={(event) => changeFilter('mainCategory', event.target.value)}
+                disabled={controlsDisabled}
+              >
+                <option value="">All land uses</option>
+                {(filterOptions?.mainCategories ?? []).map(({ key, label, count }) => (
+                  <option key={key} value={key}>{filterValueLabel('mainCategory', key) || label} ({formatNumber(count, 0)})</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Property type
+            <select
+              value={draft.sourcePropertyT}
+              onChange={(event) => changeFilter('sourcePropertyT', event.target.value)}
+              disabled={controlsDisabled}
+            >
+              <option value="">All property types</option>
+              {(sourceValues.sourcePropertyT ?? []).map(({ value, label, count }) => (
+                <option key={value} value={value}>{label} ({formatNumber(count, 0)})</option>
+              ))}
+            </select>
+          </label>
           {availableFilters.has('administrativeStatus') && (
             <label>
               Administrative status
@@ -312,7 +365,7 @@ export function DssExplorer({
           )}
           {availableFilters.has('sourceAreaSqM') && (
             <label>
-              Stored area_sq_m (source value)
+              Recorded plot area
               <select
                 value={draft.sourceAreaSqM}
                 onChange={(event) => changeFilter('sourceAreaSqM', event.target.value)}
@@ -329,8 +382,7 @@ export function DssExplorer({
           )}
           {SOURCE_COLUMN_FILTERS.some(([key]) => availableFilters.has(key)) && (
             <details className="dss-source-filters">
-              <summary>Exact values from the source table</summary>
-              <p>Each option comes from its source column; counts show matching layout rows.</p>
+              <summary>More filters</summary>
               {SOURCE_COLUMN_FILTERS.map(([key, column]) => {
                 if (!availableFilters.has(key)) return null
                 const options = sourceValues[key] ?? []
@@ -420,7 +472,7 @@ export function DssExplorer({
                       />
                     </label>
                   </div>
-                  <small>Range limits are inclusive. Values come from propertyco and paidamount.</small>
+                  <small>Range limits are inclusive. Based on property cost and paid amount.</small>
                 </div>
               )}
             </section>
@@ -430,7 +482,7 @@ export function DssExplorer({
           {filterOptionsLoading && <p className="dss-message" role="status">Updating filter options…</p>}
           {filterOptionsError && <p className="dss-message dss-message--error" role="alert">{filterOptionsError}</p>}
           <div className="dss-actions">
-            <button type="submit" disabled={controlsDisabled}>Apply analysis</button>
+            {draft.paymentStatus === 'custom' && <button type="submit" disabled={controlsDisabled}>Apply range</button>}
             <button type="button" className="dss-actions__reset" onClick={reset} disabled={controlsDisabled}>
               Reset
             </button>
@@ -473,9 +525,9 @@ export function DssSummary({ result, status, error }) {
 }
 
 function chartColor(chartId, group) {
-  return chartId === 'administrativeStatus'
-    ? getDssColor(group.colorKey ?? group.key, 'administrativeStatus')
-    : getDssColor(group.colorKey ?? group.key)
+  if (chartId === 'administrativeStatus') return themeChartColor('status', group.label === 'Not recorded' ? '' : group.label)
+  if (chartId === 'mainCategory') return themeChartColor('landUse', group.key)
+  return '#6f9fc4'
 }
 
 function toggleSelection(filters, selection) {
@@ -528,7 +580,7 @@ function DssChart({ chart, filters, onSelect, disabled }) {
               title={`Filter to ${group.label}`}
             >
               <span className="dss-chart__swatch" style={{ backgroundColor: color }} />
-              <span className="dss-chart__label">{group.label}</span>
+              <span className="dss-chart__label">{group.label === 'Not recorded' && chart.id === 'administrativeStatus' ? 'Status not recorded' : group.label}</span>
               {chart.type !== 'donut' && (
                 <span className="dss-chart__bar">
                   <span style={{ width: `${(group.count / max) * 100}%`, backgroundColor: color }} />
@@ -659,6 +711,53 @@ function DssRecords({ rows, status }) {
   )
 }
 
+function DssCoverage({ coverage }) {
+  if (!coverage?.records) return null
+  const items = [['Allotment status', coverage.status], ['Property ID', coverage.propertyId], ['Property cost', coverage.cost], ['Payment', coverage.payment]]
+  return (
+    <section className="dss-chart">
+      <p className="dss-results__subtitle">Records linked and recorded so far</p>
+      <div className="dss-chart__groups">
+        {items.map(([label, count]) => (
+          <div className="dss-coverage" key={label}>
+            <span>{label}</span>
+            <span className="dss-chart__bar"><span style={{ width: `${(count / coverage.records) * 100}%` }} /></span>
+            <strong>{formatNumber(count / coverage.records * 100, 0)}%</strong>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function filterValueLabel(key, value) {
+  if (value === SOURCE_VALUE_BLANK) return 'Not recorded'
+  const theme = key === 'mainCategory' ? 'landUse' : key === 'administrativeStatus' ? 'status' : key === 'paymentStatus' ? 'payment' : null
+  return DSS_THEMES[theme]?.classes.find((item) => item.key === value)?.label ?? String(value)
+}
+
+// every filter that is currently narrowing the map, including ones set by clicking a chart; each can be removed
+export function DssActiveFilters({ filters, onChange, onClear }) {
+  const active = Object.entries(filters).filter(([key, value]) =>
+    FILTER_NAMES[key] && value !== '' && value != null)
+  if (!active.length) return null
+  return (
+    <div className="dss-chips" aria-label="Active filters">
+      {active.map(([key, value]) => (
+        <button
+          type="button"
+          key={key}
+          title="Remove this filter"
+          onClick={() => onChange({ ...filters, [key]: '' })}
+        >
+          {FILTER_NAMES[key]}: {filterValueLabel(key, value)} <b aria-hidden="true">×</b>
+        </button>
+      ))}
+      <button type="button" className="dss-chips__clear" onClick={onClear}>Clear all</button>
+    </div>
+  )
+}
+
 export function DssResults({ result, status, error, filters, onChartSelect }) {
   return (
     <aside className="dss-results" style={DSS_COLOR_STYLE} aria-label="Analysis results">
@@ -670,7 +769,7 @@ export function DssResults({ result, status, error, filters, onChartSelect }) {
       ) : result ? (
         <>
           <p className="dss-results__note">
-            {formatNumber(result.counts.spatialFeatureCount, 0)} UPAVP layout records. The incomplete PEMS import is not joined here.
+            {formatNumber(result.counts.spatialFeatureCount, 0)} plots in this selection.
           </p>
           {result.charts.map((chart) => (
             <DssChart
@@ -681,8 +780,9 @@ export function DssResults({ result, status, error, filters, onChartSelect }) {
               disabled={status !== 'ready'}
             />
           ))}
+          <DssCoverage coverage={result.coverage} />
           <p className="dss-results__note">
-            Physical status: Unknown. Allotted/Vacant values are administrative only.
+            Allotted and Vacant are office records; construction status on site is not recorded.
           </p>
           <DssRecords rows={result.schemeSummary} status={status} />
         </>
@@ -769,7 +869,7 @@ export function DssPropertyRecords({
                   <tr>{columns.map(({ key, label }) => (
                     <th key={key}>
                       <span className="dss-property-records__column-heading">
-                        {label}
+                        {COLUMN_LABELS[key] ?? label}
                         {key === 'paidPercentage' && (
                           <button
                             className="dss-property-records__formula-info"
@@ -808,7 +908,7 @@ export function DssPropertyRecords({
                       }}
                     >
                       {columns.map(({ key }) => (
-                        <td key={key} title={String(getPathValue(record, key) ?? '')}>
+                        <td key={key} title={String(getPathValue(record, key) ?? 'Not recorded')}>
                           {formatCellValue(getPathValue(record, key), key)}
                         </td>
                       ))}

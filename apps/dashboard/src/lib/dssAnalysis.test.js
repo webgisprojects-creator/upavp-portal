@@ -92,6 +92,7 @@ describe('DSS selection helpers', () => {
 
   it('clears dependent selections when an upstream filter changes', () => {
     expect(updateDssFilter({
+      mainCategory: 'residential',
       sourcePropertyT: 'Residential',
       scheme: 'Vrindavan',
       sector: 'Sector 1',
@@ -106,7 +107,7 @@ describe('DSS selection helpers', () => {
       paymentRangeMin: '10',
       paymentRangeMax: '20',
     }, 'scheme', 'Vrindavan Extension')).toMatchObject({
-      sourcePropertyT: 'Residential',
+      sourcePropertyT: '',
       scheme: 'Vrindavan Extension',
       sector: '',
       administrativeStatus: '',

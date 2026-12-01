@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { filterLayoutPopupProperties } from '../lib/layoutPopup.js'
+import { mapsUrl, streetViewUrl } from '../lib/streetView.js'
 import '../style/MapPopup.css'
 
 const propertyLabels = {
@@ -76,6 +77,17 @@ function MapPopup({ popup, onClose }) {
             </button>
           </div>
           <div className="map-popup__body" aria-live="polite">
+            {popup.location && (
+              <section className="map-popup__location">
+                <span>
+                  Latitude <b>{popup.location.lat.toFixed(6)}</b> · Longitude <b>{popup.location.lon.toFixed(6)}</b>
+                </span>
+                <span className="map-popup__location-actions">
+                  <a href={streetViewUrl(popup.location)} target="_blank" rel="noopener noreferrer">Open Street View</a>
+                  <a href={mapsUrl(popup.location)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+                </span>
+              </section>
+            )}
             {popup.loading && <p className="map-popup__message">Loading feature details…</p>}
             {!popup.loading && popup.error && (
               <p className="map-popup__message map-popup__message--error">{popup.error}</p>
@@ -87,11 +99,9 @@ function MapPopup({ popup, onClose }) {
               !popup.error &&
               popup.features.map((feature, index) => {
                 const isLayoutFeature = feature.layerName === 'Vrindavan Plot Layout'
-                const properties = isLayoutFeature
-                  ? filterLayoutPopupProperties(feature.properties, informationType)
-                  : Object.entries(feature.properties).filter(
-                      ([key]) => !['geometry', 'id', 'remarks'].includes(key.toLowerCase()),
-                    )
+                const properties = feature.rows ?? (isLayoutFeature
+                  ? filterLayoutPopupProperties(feature.properties, informationType).filter(([, value]) => value != null && value !== '')
+                  : Object.entries(feature.properties))
 
                 return (
                   <section className="map-popup__feature" key={`${feature.layerName}-${index}`}>
@@ -118,7 +128,7 @@ function MapPopup({ popup, onClose }) {
                       <dl>
                         {properties.map(([key, value]) => (
                           <div className="map-popup__property" key={key}>
-                            <dt>{getPropertyLabel(key)}</dt>
+                            <dt>{feature.rows ? key : getPropertyLabel(key)}</dt>
                             <dd>{value == null || value === '' ? '—' : String(value)}</dd>
                           </div>
                         ))}

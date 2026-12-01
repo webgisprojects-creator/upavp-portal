@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
 import { buildLayoutChartClasses } from '../lib/layoutChart.js'
-import { DSS_COLORS } from '../config/dssColors.js'
+import { themeChartColor } from '../config/dssThemes.js'
 import { schemeColor } from '../config/schemeColors.js'
 import { schemeKey } from '../lib/vrindavan.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
@@ -66,19 +66,6 @@ const classColors = {
   'over head tank': '#128ebf',
 }
 
-const propertyTypeColors = {
-  'non residential': DSS_COLORS.propertyType['non residential'],
-  residential: DSS_COLORS.propertyType.residential,
-  vacant: DSS_COLORS.propertyType.vacant,
-  null: DSS_COLORS.propertyType.null,
-}
-
-const propertyStatusColors = {
-  alloted: DSS_COLORS.administrativeStatus.allotted,
-  vacant: DSS_COLORS.administrativeStatus.vacant,
-  'other or unspecified': DSS_COLORS.administrativeStatus.other,
-}
-
 const fallbackColors = [
   '#3e5d9c',
   '#2f8a72',
@@ -88,14 +75,13 @@ const fallbackColors = [
   '#7b8794',
 ]
 
+// what people read for the data's empty values (the values themselves are still used for filtering)
+const shownName = (name) => (name === 'Null' || name === 'Unspecified' ? 'Not recorded' : name)
+
 function getClassColor(name, index, categoryProperty) {
   const normalizedName = name.trim().toLowerCase()
-  if (categoryProperty === LAYOUT_FIELDS.propertyStatus && propertyStatusColors[normalizedName]) {
-    return propertyStatusColors[normalizedName]
-  }
-  if (categoryProperty === LAYOUT_FIELDS.propertyType && propertyTypeColors[normalizedName]) {
-    return propertyTypeColors[normalizedName]
-  }
+  if (categoryProperty === LAYOUT_FIELDS.propertyStatus) return themeChartColor('status', name)
+  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name)
   if (categoryProperty === LAYOUT_FIELDS.scheme) return schemeColor(schemeKey(normalizedName === 'unspecified' ? '' : name))
   if (classColors[normalizedName]) return classColors[normalizedName]
   if (normalizedName.includes('canal')) return classColors.canal
@@ -477,14 +463,14 @@ function LulcChart({
                     }
                   }}
                 >
-                  <title>{`${name}: ${area.toLocaleString(undefined, { maximumFractionDigits: 1 })} ha (${(fraction * 100).toFixed(1)}%)`}</title>
+                  <title>{`${shownName(name)}: ${area.toLocaleString(undefined, { maximumFractionDigits: 1 })} ha (${(fraction * 100).toFixed(1)}%)`}</title>
                 </path>
               ))}
             </svg>
             <div className="lulc-chart__donut-label" aria-live="polite">
               {focused ? (
                 <>
-                  <span className="lulc-chart__donut-name" title={focused.name}>{focused.name}</span>
+                  <span className="lulc-chart__donut-name" title={shownName(focused.name)}>{shownName(focused.name)}</span>
                   <strong>{focused.area.toLocaleString(undefined, { maximumFractionDigits: 1 })}</strong>
                   <span>ha · {(focused.fraction * 100).toFixed(1)}%</span>
                 </>
@@ -521,7 +507,7 @@ function LulcChart({
                     }}
                     aria-hidden="true"
                   />
-                  <span className="lulc-chart__category" title={name}>{name}</span>
+                  <span className="lulc-chart__category" title={shownName(name)}>{shownName(name)}</span>
                   <span className="lulc-chart__area">
                     {area.toLocaleString(undefined, { maximumFractionDigits: 2 })} ha
                   </span>

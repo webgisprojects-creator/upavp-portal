@@ -169,3 +169,31 @@
   color: #34495e;
   overflow-wrap: anywhere;
 }
+
+.map-popup__location {
+  display: grid;
+  gap: 8px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #dde4ea;
+  font-size: 12px;
+}
+
+.map-popup__location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-popup__location-actions a {
+  padding: 6px 10px;
+  border: 1px solid #1e6398;
+  border-radius: 6px;
+  color: #1e6398;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.map-popup__location-actions a:first-child {
+  background: #1e6398;
+  color: #fff;
+}

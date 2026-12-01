@@ -65,3 +65,17 @@ test('uses explicit commercial and institutional evidence while preserving sourc
   assert.equal(school.mainCategory.key, 'institutional')
   assert.equal(school.propertyForm.key, 'institutional-parcel')
 })
+
+test('clear house, utility and plot texts get a land use; unstated plots stay unstated', () => {
+  const use = (category) => classifyLayoutRecord({ category }).mainCategory.key
+  assert.equal(use('16 No.EWS 18/40 Type'), 'residential')
+  assert.equal(use('31/63 TYPE'), 'residential')
+  assert.equal(use('Vegetable Plots'), 'commercial')
+  assert.equal(use('UTILITIES'), 'public-utility')
+  assert.equal(use('Encroachement'), 'existing-structures')
+  assert.equal(use('PLOTS OF 180 SQ. M'), 'plot-use-not-stated')
+  assert.equal(use('PLOT'), 'plot-use-not-stated')
+  assert.equal(use('INSTITUTIONAL'), 'institutional')
+  assert.equal(use(''), 'unclassified')
+  assert.equal(use('YET TO BE PLANNED'), 'unclassified')
+})

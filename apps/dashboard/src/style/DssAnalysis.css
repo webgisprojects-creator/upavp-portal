@@ -1221,3 +1221,47 @@
   color: #66717c;
   font-size: 11px;
 }
+
+.dss-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 12px 10px;
+}
+
+.dss-chips button {
+  padding: 5px 10px;
+  border: 1px solid #1e6398;
+  border-radius: 999px;
+  background: #eaf3fa;
+  color: #123b5a;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dss-chips .dss-chips__clear {
+  border-color: #b9c4ce;
+  background: #fff;
+}
+
+.dss-message--pending {
+  color: #ffd27a;
+  font-weight: 700;
+}
+
+.dss-coverage {
+  display: grid;
+  grid-template-columns: 110px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.dss-coverage .dss-chart__bar > span {
+  background-color: #18ced5;
+}
+
+.dss-missing {
+  color: #98a2ab;
+  font-style: italic;
+}

@@ -11,12 +11,18 @@ import { fromLonLat, transformExtent } from 'ol/proj.js'
 import { createEmpty, extend, isEmpty } from 'ol/extent.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
 import VectorLayer from 'ol/layer/Vector.js'
+import CircleStyle from 'ol/style/Circle.js'
 import Fill from 'ol/style/Fill.js'
 import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
-import { dssFeatureStyle } from '../lib/dssFeatureStyle.js'
+import { dssFeatureStyle, dssThemeProperty } from '../lib/dssFeatureStyle.js'
+import { dssRows, layerRows, masterplanRows } from '../lib/popupFields.js'
+import MapLegend from './MapLegend.jsx'
+import { missingPattern } from '../lib/missingPattern.js'
+import { clickedLocation } from '../lib/streetView.js'
+import { MISSING_LINE } from '../config/dssThemes.js'
 import { fetchDssWithRetry } from '../lib/dssAnalysis.js'
 import { getLegendGraphicUrl } from '../lib/legendGraphic.js'
 import { layerStyleForZoom } from '../lib/layerStyleForZoom.js'
@@ -113,13 +119,6 @@ async function fetchCategoryGeometry(layer, cqlFilter, signal) {
   throw new Error(`GeoServer returned HTTP ${status}.`)
 }
 
-function withAlpha(hex, alpha) {
-  const value = String(hex).replace('#', '')
-  if (!/^[\da-f]{6}$/i.test(value)) return `rgba(174, 182, 188, ${alpha})`
-  const number = Number.parseInt(value, 16)
-  return `rgba(${number >> 16}, ${(number >> 8) & 255}, ${number & 255}, ${alpha})`
-}
-
 function MapContainer({
   basemap,
   city,
@@ -135,6 +134,9 @@ function MapContainer({
   focusRequest,
   dssSelection,
   dssRowSelection,
+  dssTheme = 'landUse',
+  onDssThemeChange,
+  dssCounts,
 }) {
   const targetRef = useRef(null)
   const mapRef = useRef(null)
@@ -142,7 +144,7 @@ function MapContainer({
   const wmsLayersRef = useRef({})
   const highlightSourceRef = useRef(null)
   const categoryHighlightSourceRef = useRef(null)
-  const layerConfigRef = useRef({ layers, visibleLayers, dssSelection, propertyStatusEnabled })
+  const layerConfigRef = useRef({ layers, visibleLayers, dssSelection, dssTheme })
   const identifyRequestRef = useRef(0)
   const dssRequestRef = useRef(null)
   const dssSourceRef = useRef(null)
@@ -157,9 +159,9 @@ function MapContainer({
   const [popup, setPopup] = useState(null)
 
   useEffect(() => {
-    layerConfigRef.current = { layers, visibleLayers, dssSelection, propertyStatusEnabled }
+    layerConfigRef.current = { layers, visibleLayers, dssSelection, dssTheme }
     dssLayerRef.current?.changed()
-  }, [layers, visibleLayers, dssSelection, propertyStatusEnabled])
+  }, [layers, visibleLayers, dssSelection, dssTheme])
 
   useEffect(() => {
     onSelectionLoadingChange?.(selectionLoading)
@@ -216,21 +218,22 @@ function MapContainer({
       source: dssSource,
       visible: false,
       style: (feature) => {
-        const layoutLayer = layerConfigRef.current.layers.find(({ id }) => id === 'vrindavan-layout')
-        const style = dssFeatureStyle({
-          propertyType: feature.get('property_t'),
-          status: feature.get('status'),
+        const { dssTheme: theme, dssSelection: selection } = layerConfigRef.current
+        const look = dssFeatureStyle({
+          theme,
+          value: feature.get(dssThemeProperty(theme)),
           zoom: map.getView().getZoom() ?? 0,
-          zoomThreshold: layoutLayer?.zoomStyle?.threshold ?? 16,
-          propertyStatusEnabled: layerConfigRef.current.propertyStatusEnabled,
+          selectedCount: selection?.featureCount ?? 0,
         })
-        const fillColor = style.fillOpacity === 1
-          ? style.fillColor
-          : withAlpha(style.fillColor, style.fillOpacity)
-        return new Style({
-          fill: new Fill({ color: fillColor }),
-          stroke: new Stroke({ color: style.strokeColor, width: style.strokeWidth }),
-        })
+        const fill = new Fill({ color: look.missing ? missingPattern() : look.fillColor })
+        const plot = new Style({ fill, stroke: new Stroke({ color: look.strokeColor, width: look.strokeWidth }) })
+        if (!look.dot) return plot
+        const geometry = feature.getGeometry()
+        const point = geometry.getType() === 'MultiPolygon' ? geometry.getInteriorPoints() : geometry.getInteriorPoint?.()
+        return [plot, new Style({
+          geometry: point,
+          image: new CircleStyle({ radius: 6, fill: new Fill({ color: look.missing ? MISSING_LINE : look.fillColor }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+        })]
       },
     })
     dssLayer.setZIndex(850)
@@ -255,125 +258,65 @@ function MapContainer({
         (feature) => feature,
         { layerFilter: (layer) => layer === dssLayer, hitTolerance: 4 },
       )
-      if (dssFeature) {
-        highlightSource.addFeature(dssFeature.clone())
-        const selection = layerConfigRef.current.dssSelection
-        if (!selection) return
-        setPopup({ loading: true, features: [], error: '' })
-        try {
-          const response = await fetchDssWithRetry(`${apiBaseUrl}/dss/feature-details`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              analysisId: selection.analysisId,
-              filters: selection.filters,
-              gid: dssFeature.getId(),
-            }),
-            signal: AbortSignal.timeout(30000),
-          })
-          const text = await response.text()
-          let result
-          try {
-            result = JSON.parse(text)
-          } catch {
-            throw new Error('DSS feature details API returned an invalid response.')
-          }
-          if (!response.ok) {
-            throw new Error(result.error || `DSS feature details API returned HTTP ${response.status}.`)
-          }
-          if (!result.properties || typeof result.properties !== 'object') {
-            throw new Error('DSS feature details API did not return parcel attributes.')
-          }
-          if (requestId === identifyRequestRef.current) {
-            const properties = { ...result.properties }
-            delete properties.mapColorKey
-            delete properties.mapColorDomain
-            setPopup({
-              loading: false,
-              features: [{ layerName: 'UPAVP layout record', properties }],
-              error: '',
-            })
-          }
-        } catch (error) {
-          if (requestId === identifyRequestRef.current) {
-            setPopup({
-              loading: false,
-              features: [],
-              error: error instanceof Error ? error.message : 'Unable to load layout record details.',
-            })
-          }
-        }
-        return
-      }
-      setPopup({ loading: true, features: [], error: '' })
-
-      const { layers: currentLayers, visibleLayers: currentVisibility } = layerConfigRef.current
+      const location = clickedLocation(event.coordinate, map.getView().getProjection())
+      setPopup({ loading: true, features: [], error: '', location })
+      const { layers: currentLayers, visibleLayers: currentVisibility, dssSelection: selection } = layerConfigRef.current
       const activeLayers = topFirst(currentLayers)
         .filter(({ id }) => currentVisibility[id])
         .map((item) => ({ ...item, mapLayer: wmsLayersRef.current[item.id] }))
         .filter(({ mapLayer }) => mapLayer?.getVisible())
 
-      if (!activeLayers.length) {
-        setPopup({ loading: false, features: [], error: '' })
-        return
+      async function readDssRecord() {
+        if (!dssFeature || !selection) return null
+        const response = await fetchDssWithRetry(`${apiBaseUrl}/dss/feature-details`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ analysisId: selection.analysisId, filters: selection.filters, gid: dssFeature.getId() }),
+          signal: AbortSignal.timeout(30000),
+        })
+        const result = await response.json().catch(() => ({}))
+        if (!response.ok || !result.properties) throw new Error(result.error || 'Unable to load the plot record.')
+        return { layerName: 'Selected plot', rows: dssRows(result.properties) }
       }
 
-      try {
-        const responses = await Promise.all(
-          activeLayers.map(async (item) => {
-            const source = item.mapLayer.getSource()
-            const url = source.getFeatureInfoUrl(
-              event.coordinate,
-              map.getView().getResolution(),
-              map.getView().getProjection(),
-              { INFO_FORMAT: 'application/json', FEATURE_COUNT: 10 },
-            )
-            if (!url) return []
-
-            const response = await fetch(url)
-            const responseText = await response.text()
-            if (!response.ok) {
-              throw new Error(`GeoServer returned HTTP ${response.status}: ${responseText}`)
-            }
-            if (!response.headers.get('content-type')?.includes('json')) {
-              const errorDocument = new DOMParser().parseFromString(responseText, 'text/xml')
-              const serviceException = errorDocument.querySelector('ServiceException')
-              const message =
-                serviceException?.textContent?.trim() ||
-                'GeoServer returned a non-JSON response for feature information.'
-              throw new Error(message)
-            }
-
-            const data = JSON.parse(responseText)
-            return {
-              popupFeatures: (data.features ?? []).map((feature) => ({
-                layerName: item.name,
-                properties: feature.properties ?? {},
-              })),
-              highlightFeatures: new GeoJSON().readFeatures(data, {
-                featureProjection: map.getView().getProjection(),
-              }),
-            }
-          }),
+      async function readLayer(item) {
+        const source = item.mapLayer.getSource()
+        const url = source.getFeatureInfoUrl(
+          event.coordinate,
+          map.getView().getResolution(),
+          map.getView().getProjection(),
+          { INFO_FORMAT: 'application/json', FEATURE_COUNT: 5 },
         )
-
-        if (identifyRequestRef.current === requestId) {
-          highlightSource.addFeatures(responses.flatMap(({ highlightFeatures }) => highlightFeatures))
-          setPopup({
-            loading: false,
-            features: responses.flatMap(({ popupFeatures }) => popupFeatures),
-            error: '',
-          })
+        if (!url) return null
+        const response = await fetch(url)
+        if (!response.ok || !response.headers.get('content-type')?.includes('json')) {
+          throw new Error(`${item.name}: the map server did not return details.`)
         }
-      } catch (error) {
-        if (identifyRequestRef.current === requestId) {
-          setPopup({
-            loading: false,
-            features: [],
-            error: error instanceof Error ? error.message : 'Unable to query GeoServer.',
-          })
+        const data = await response.json()
+        return {
+          item,
+          popupFeatures: (data.features ?? []).map((feature) => {
+            const properties = feature.properties ?? {}
+            if (item.id === 'vrindavan-layout') return { layerName: item.name, properties }
+            const rows = item.id === 'vrindavan-masterplan-2031' ? masterplanRows(properties) : layerRows(item.id, properties)
+            return { layerName: item.name, rows }
+          }),
+          highlightFeatures: new GeoJSON().readFeatures(data, { featureProjection: map.getView().getProjection() }),
         }
       }
+
+      // one failing layer must not hide the answers of the others
+      const [record, ...answers] = await Promise.allSettled([readDssRecord(), ...activeLayers.map(readLayer)])
+      if (identifyRequestRef.current !== requestId) return
+      const plot = record.status === 'fulfilled' ? record.value : null
+      const found = answers.filter(({ status, value }) => status === 'fulfilled' && value).map(({ value }) => value)
+        // the plot is already described by its record: do not list it a second time
+        .filter(({ item }) => !(plot && item.id === 'vrindavan-layout'))
+      const features = [...(plot ? [plot] : []), ...found.flatMap(({ popupFeatures }) => popupFeatures)]
+      const failed = [record, ...answers].find(({ status }) => status === 'rejected')
+      if (dssFeature) highlightSource.addFeature(dssFeature.clone())
+      else highlightSource.addFeatures(found.filter(({ item }) => item.id === 'vrindavan-layout').flatMap(({ highlightFeatures }) => highlightFeatures))
+      setPopup({ loading: false, features, location, error: !features.length && failed ? failed.reason?.message ?? 'Unable to read this location.' : '' })
     })
 
     return () => {
@@ -444,8 +387,8 @@ function MapContainer({
       if (extent.every(Number.isFinite)) {
         map.getView().fit(extent, {
           padding: [70, 70, 70, 70],
-          maxZoom: 17,
-          duration: 0,
+          maxZoom: 18,
+          duration: 700,
         })
       }
     }
@@ -655,14 +598,15 @@ function MapContainer({
         })
       }
       layer.setVisible(Boolean(visibleLayers[item.id]))
-      // Keep configured STYLES/SLD_BODY while updating only the active filter.
+      // keep the layer's style settings up to date (they change when the plots switch between filled and outline)
       const source = layer.getSource()
       const current = source.getParams()
-      const wantedFilter = layerFilters?.[item.id] ?? '' // scheme / sector selection (see App.jsx); '' = no filter
-      if ((current.CQL_FILTER ?? '') !== wantedFilter) {
-        const params = { ...current }
-        if (wantedFilter) params.CQL_FILTER = wantedFilter
-        else delete params.CQL_FILTER
+      const wanted = { CQL_FILTER: layerFilters?.[item.id] ?? '', SLD_BODY: item.sldBody ?? '' } // '' = not used
+      if (!item.zoomStyle) wanted.STYLES = item.style ?? '' // zoom-styled layers get STYLES from the effect below
+      if (Object.entries(wanted).some(([key, value]) => (current[key] ?? '') !== value)) {
+        const params = { ...current, ...wanted }
+        for (const key of ['CQL_FILTER', 'SLD_BODY']) if (!params[key]) delete params[key]
+        for (const key of ['CQL_FILTER', 'SLD_BODY']) if (!wanted[key]) source.getParams()[key] = undefined
         source.updateParams(params)
       }
       const supportsTransparency = hasOpacitySlider(item.id)
@@ -800,13 +744,14 @@ function MapContainer({
     .map(({ id }) => failedLayers[id])
     
   const legendZoom = mapInstance?.getView().getZoom() ?? 0
+  const plotLayer = layers.find(({ id }) => id === 'vrindavan-layout')
+  const showMasterplan = Boolean(visibleLayers['vrindavan-masterplan-2031']) && layers.some(({ id }) => id === 'vrindavan-masterplan-2031')
   const mapLegendItems = topFirst(layers)
-    .filter(({ id }) =>
-      visibleLayers[id] &&
-      (hasMapLegend(id) || (dssSelection && id === 'vrindavan-layout')),
-    )
+    // the masterplan and the DSS selection have their own readable legends; outline plots need none
+    .filter(({ id, outline }) => visibleLayers[id] && hasMapLegend(id) && !outline && id !== 'vrindavan-masterplan-2031')
+    .filter(({ id }) => id !== 'vrindavan-layout')
     .map((item) => {
-      const style = layerStyleForZoom(item, legendZoom, propertyStatusEnabled)
+      const style = layerStyleForZoom(item, legendZoom, propertyStatusEnabled) || (item.style ?? '')
       // layers with several colours explain them in the legend picture itself
       const showStyleLabels = item.id === 'vrindavan-layout' || Boolean(item.sldBody)
       return {
@@ -839,17 +784,14 @@ function MapContainer({
       aria-label="Interactive map"
     >
       <div className="map-container__canvas" ref={targetRef} />
-      {mapLegendItems.length > 0 && (
-        <div className="map-legend" aria-label="Map legend">
-          <strong>Legend</strong>
-          {mapLegendItems.map(({ id, name, legendUrl, fullLegend }) => (
-            <div className={`map-legend__item${fullLegend ? ' map-legend__item--full' : ''}`} key={id}>
-              <img src={legendUrl} alt={fullLegend ? `${name} symbology` : ''} aria-hidden={!fullLegend} />
-              {!fullLegend && <span>{name}</span>}
-            </div>
-          ))}
-        </div>
-      )}
+      <MapLegend
+        plots={plotLayer && !plotLayer.outline && visibleLayers[plotLayer.id]
+          ? ({ [plotLayer.zoomStyle?.style]: 'propertyType', [plotLayer.zoomStyle?.statusStyle]: 'status' })[layerStyleForZoom(plotLayer, legendZoom, propertyStatusEnabled)] ?? 'scheme'
+          : null}
+        items={mapLegendItems}
+        showMasterplan={showMasterplan}
+        dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
+      />
       <MapInfoControl map={mapInstance} />
       <MapPopup popup={popup} onClose={closePopup} />
       {statusMessage && (

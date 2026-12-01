@@ -102,7 +102,7 @@ test('Group Housing query returns layout counts and only stored positive area va
   assert.equal(result.records.items[0].registeredPropertyCategory, null)
 })
 
-test('default DSS results do not include the DSS-assessed category chart', async () => {
+test('default DSS results show every selected plot in a land use chart', async () => {
   const { service } = createService()
   const result = await service.query({
     analysisId: 'layout-parcels',
@@ -111,7 +111,9 @@ test('default DSS results do not include the DSS-assessed category chart', async
     pageSize: 10,
   })
 
-  assert.equal(result.charts.some(({ id, title }) => id === 'mainCategory' || title === 'DSS-assessed category'), false)
+  const landUse = result.charts.find(({ id }) => id === 'mainCategory')
+  assert.equal(landUse.title, 'Land use')
+  assert.equal(landUse.groups.reduce((sum, { count }) => sum + count, 0), result.counts.spatialFeatureCount)
 })
 
 test('chart-compatible status filters update the same map selection and report', async () => {
@@ -132,7 +134,9 @@ test('chart-compatible status filters update the same map selection and report',
   assert.equal(result.counts.spatialFeatureCount, 1)
   assert.equal(result.records.items[0].administrativeStatus.key, 'vacant')
   assert.deepEqual(map.features.map(({ id }) => id), ['2'])
-  assert.deepEqual(map.features[0].properties, { property_t: null, status: 'Vacant' })
+  assert.deepEqual(map.features[0].properties, { property_t: null, status: 'Vacant', paymentStatus: map.features[0].properties.paymentStatus, landUse: map.features[0].properties.landUse })
+  assert.ok(map.features[0].properties.paymentStatus)
+  assert.ok(map.features[0].properties.landUse)
   assert.deepEqual(calls.find(({ type }) => type === 'features').ids, [2])
   assert.equal(calls.find(({ type }) => type === 'features').simplifyToleranceMeters, 1.5)
 })
@@ -254,7 +258,7 @@ test('property cost filter uses exact propertyco values and reports database cou
   assert.equal(result.analysis.availableFilters.includes('sourceStatus'), false)
 })
 
-test('filter options cascade through earlier property, scheme and sector selections', async () => {
+test('filter options cascade from scheme and sector down to what the plot is', async () => {
   const { service } = createService()
   const options = await service.getFilterOptions({
     analysisId: 'layout-parcels',
@@ -265,13 +269,14 @@ test('filter options cascade through earlier property, scheme and sector selecti
   })
 
   assert.deepEqual(options.schemes, [
-    { value: 'Vrindavan', label: 'Vrindavan', count: 1 },
+    { value: 'Vrindavan', label: 'Vrindavan', count: 3 },
   ])
   assert.deepEqual(options.sectors, [
+    { value: 'Sector 1', label: 'Sector 1', count: 2 },
     { value: 'Sector 2', label: 'Sector 2', count: 1 },
   ])
   assert.deepEqual(options.administrativeStatuses, [
-    { key: 'unknown', label: 'Unknown / blank', count: 1 },
+    { key: 'unknown', label: 'Status not recorded', count: 1 },
   ])
   assert.deepEqual(options.sourceValues.sourcePropertyCo, [
     { value: '3500000', label: '3500000', count: 1 },

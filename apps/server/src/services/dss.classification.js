@@ -26,7 +26,9 @@ const CATEGORY_LABELS = {
   'mixed-use': 'Mixed use',
   'non-residential-untyped': 'Non-residential (use unresolved)',
   'needs-review': 'Needs classification review',
-  unclassified: 'Unclassified',
+  'plot-use-not-stated': 'Plot, use not stated',
+  'existing-structures': 'Existing structures / encroachment',
+  unclassified: 'Not recorded / other',
 }
 
 const PROPERTY_FORM_LABELS = {
@@ -79,19 +81,25 @@ function categoryKey(value) {
   if (!text) return null
   if (text.includes('group housing')) return 'group-housing'
   if (text.includes('mixed land use')) return 'mixed-use'
-  if (/\b(school|educational|institution|nursing home|health center|hospital|college)\b/.test(text)) {
+  if (/encro|existing (structure|abadi)|old structure|\babadi\b|^village\b/.test(text)) return 'existing-structures'
+  if (/\b(school|educational|institution|institutional|ins|nursing home|health cent(er|re)|hospital|college|community (centre|center|hall)|police)\b/.test(text)) {
     return 'institutional'
   }
-  if (/\b(shop|shopping|kiosk|mall|commercial)\b/.test(text) || text.includes('l.s.c')) {
+  if (/\b(shop|shopping|kiosk|mall|commercial|vegetable plots?|hotel|it plots?)\b/.test(text) || text.includes('l.s.c')) {
     return 'commercial'
   }
-  if (/\b(park|green belt|pond|canal|water body|water bodies|road|street)\b/.test(text)) {
+  if (/\b(park|green belt|green area|forest|pond|canal|irrigation gul|water body|water bodies|road|street|play ?ground)\b/.test(text)) {
     return 'open-space'
   }
-  if (/\b(oht|tubewell|sub station|power house|public utility|bus station|parking)\b/.test(text)) {
+  if (/\b(oht|over head tank|tubewell|tw|ess|sub station|power house|public utility|utility|utilities|toilet|kuda ghar|tower|graveyard|bus station|parking)\b/.test(text)) {
     return 'public-utility'
   }
-  if (/\b(house|residential)\b/.test(text)) return 'residential'
+  // house types such as "EWS 30/40 TYPE", "31/63 TYPE HOUSE", "16 No.EWS 18/40 Type", "3BHK"
+  if (/\b(house|houses|housre|housing|residential|ews|e\.w\.s\.?|lig|l\.i\.g\.?|mig|hig|\dbhk)(?![a-z])/.test(text) || /\d+\/\d+ type|type \d+\/\d+/.test(text)) {
+    return 'residential'
+  }
+  // a plot or plot size with no word about its use
+  if (/\bplots?\b/.test(text)) return 'plot-use-not-stated'
   return null
 }
 
@@ -134,7 +142,15 @@ function propertyClassification(propertyT, propertyt) {
 }
 
 function chooseMainCategory({ categories, types, hasTypeConflict }) {
-  const unique = [...new Set(categories)]
+  // "Plot" says nothing about the use: a specific category or the property type decides; only without both is it "use not stated"
+  const specific = categories.filter((key) => key !== 'plot-use-not-stated')
+  if (categories.length && !specific.length && !hasTypeConflict) {
+    if (types.includes('residential')) return { key: 'residential' }
+    if (types.includes('non-residential')) return { key: 'non-residential-untyped' }
+    if (types.includes('open-space')) return { key: 'open-space' }
+    return { key: 'plot-use-not-stated' }
+  }
+  const unique = [...new Set(specific)]
   if (unique.length > 1) {
     return { key: 'needs-review', conflict: 'category and category_1 describe different use types.' }
   }

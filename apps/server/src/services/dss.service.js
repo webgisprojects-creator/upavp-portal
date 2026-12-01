@@ -13,7 +13,7 @@ const STATUS_OPTIONS = [
   { key: 'allotted', label: 'Allotted' },
   { key: 'vacant', label: 'Vacant' },
   { key: 'other', label: 'Other status' },
-  { key: 'unknown', label: 'Unknown / blank' },
+  { key: 'unknown', label: 'Status not recorded' },
 ]
 
 export const SOURCE_VALUE_BLANK = '__DSS_SOURCE_BLANK__'
@@ -28,9 +28,10 @@ const SOURCE_FILTER_FIELDS = {
 }
 
 const FILTER_OPTION_ORDER = [
-  'sourcePropertyT',
   'scheme',
   'sector',
+  'mainCategory',
+  'sourcePropertyT',
   'administrativeStatus',
   'sourceAreaSqM',
   'sourceCategory',
@@ -63,6 +64,8 @@ const MAIN_CATEGORY_KEYS = new Set([
   'mixed-use',
   'non-residential-untyped',
   'needs-review',
+  'plot-use-not-stated',
+  'existing-structures',
   'unclassified',
 ])
 
@@ -392,7 +395,7 @@ function countBy(rows, getKey, getLabel, makeSelection = () => ({})) {
 }
 
 function sourceOptionLabel(value) {
-  if (value === SOURCE_VALUE_BLANK) return 'Blank / NULL'
+  if (value === SOURCE_VALUE_BLANK) return 'Not recorded'
   const text = String(value)
   return text.trim() === text ? text : JSON.stringify(text)
 }
@@ -417,20 +420,30 @@ function buildSourceValueGroups(rows, sourceField, filterKey, getColorKey = () =
 
 function buildCharts(rows, analysis) {
   const chartDefinitions = {
+    mainCategory: {
+      title: 'Land use',
+      type: 'bar',
+      groups: countBy(
+        rows,
+        ({ classification }) => classification.mainCategory.key,
+        ({ classification }) => classification.mainCategory.label,
+        ({ classification }) => ({ mainCategory: classification.mainCategory.key }),
+      ),
+    },
     administrativeStatus: {
-      title: 'Values in source status column',
+      title: 'Allotment status',
       type: 'donut',
       groups: buildSourceValueGroups(rows, 'status', 'sourceStatus', ({ classification }) => (
         classification.administrativeStatus.key
       )),
     },
     sector: {
-      title: 'Layout records by sector',
+      title: 'Plots by sector',
       type: 'bar',
       groups: buildSourceValueGroups(rows, 'sector', 'sector'),
     },
     propertyForm: {
-      title: 'DSS-assessed property form',
+      title: 'Property form',
       type: 'bar',
       groups: countBy(
         rows,
@@ -484,7 +497,7 @@ function buildAreaOptions(rows) {
   return [...counts.entries()]
     .map(([value, count]) => ({
       value: value === SOURCE_VALUE_BLANK ? SOURCE_VALUE_BLANK : String(value),
-      label: value === SOURCE_VALUE_BLANK ? 'Blank / NULL' : String(value),
+      label: value === SOURCE_VALUE_BLANK ? 'Not recorded' : String(value),
       count,
     }))
     .sort((a, b) => {
@@ -644,6 +657,40 @@ function normalizeBoundingBox(value) {
   return bbox
 }
 
+const PROPERTY_TYPE_KEYS = ['residential', 'non residential', 'vacant', 'park']
+const filled = (value) => value != null && String(value).trim() !== ''
+
+// how many selected plots fall in each colour class of the map (same keys as the dashboard's config/dssThemes.js)
+function buildThemeCounts(rows) {
+  const count = (keyOf) => {
+    const totals = new Map()
+    for (const row of rows) totals.set(keyOf(row), (totals.get(keyOf(row)) ?? 0) + 1)
+    return [...totals].map(([key, total]) => ({ key, count: total }))
+  }
+  return {
+    landUse: count(({ classification }) => classification.mainCategory.key),
+    status: count(({ classification }) => classification.administrativeStatus.key),
+    propertyType: count(({ raw }) => {
+      const text = String(raw.property_t ?? '').trim().toLowerCase()
+      if (!text) return 'unknown'
+      return PROPERTY_TYPE_KEYS.includes(text) ? text : 'other'
+    }),
+    payment: count(({ raw }) => getPaymentStatus(getPaymentDetails(raw))),
+  }
+}
+
+// how complete the selected records are
+function buildCoverage(rows) {
+  const having = (test) => rows.filter(({ raw }) => test(raw)).length
+  return {
+    records: rows.length,
+    status: having((raw) => filled(raw.status)),
+    propertyId: having((raw) => filled(raw.uniqueprop)),
+    cost: having((raw) => parseAmount(raw.propertyco) > 0),
+    payment: having((raw) => parseAmount(raw.paidamount) != null),
+  }
+}
+
 export function createDssService(repository) {
   if (!repository ||
     typeof repository.getDssLayoutRecords !== 'function' ||
@@ -728,6 +775,7 @@ export function createDssService(repository) {
         kpis: summarizeKpis(selectedRows),
         charts: buildCharts(selectedRows, analysis),
         schemeSummary,
+        coverage: buildCoverage(selectedRows),
         filterOptions: buildFilterOptions(baseRows, filters),
         records: {
           items: reportRows,
@@ -743,6 +791,7 @@ export function createDssService(repository) {
           visualizationType: analysis.mapVisualizationType,
           colorBy: analysis.mapColorBy,
           legend: buildMapLegend(selectedRows, analysis),
+          themes: buildThemeCounts(selectedRows),
           extent,
           featureCount: ids.length,
         },
@@ -779,6 +828,8 @@ export function createDssService(repository) {
           properties: {
             property_t: prepared.raw.property_t,
             status: prepared.raw.status,
+            paymentStatus: getPaymentStatus(getPaymentDetails(prepared.raw)),
+            landUse: prepared.classification.mainCategory.key,
           },
         }
       })
