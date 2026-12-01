@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
+import { DSS_THEMES } from '../config/dssThemes.js'
+import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
+import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
+import '../style/MapLegend.css'
+
+const Swatch = ({ color, missing }) => (
+  <span className={`map-legend__swatch${missing ? ' map-legend__swatch--missing' : ''}`} style={{ backgroundColor: color }} />
+)
+
+const Row = ({ color, missing, label, count }) => (
+  <div className="map-legend__row">
+    <Swatch color={color} missing={missing} />
+    <span>{label}</span>
+    {count != null && <b>{count.toLocaleString('en-IN')}</b>}
+  </div>
+)
+
+// a short stretch of the line exactly as the map draws it
+function LineSwatch({ area, color, casing, width, dash }) {
+  return (
+    <svg className="map-legend__line" viewBox="0 0 28 14" aria-hidden="true">
+      {area && <rect x="0.5" y="2" width="27" height="10" fill={area} stroke={casing} strokeWidth="1" />}
+      {!area && casing && <line x1="0" y1="7" x2="28" y2="7" stroke={casing} strokeWidth={width + 2} />}
+      <line x1="0" y1="7" x2="28" y2="7" stroke={color} strokeWidth={width} strokeDasharray={dash || undefined} />
+    </svg>
+  )
+}
+
+// what the plot colours mean in the style the map is using now
+function PlotLegend({ mode }) {
+  const [title, classes] = mode === 'scheme'
+    ? ['Plots by scheme', [...SCHEME_CLASSES, { ...NO_SCHEME, key: 'none', missing: true }]]
+    : [`Plots by ${DSS_THEMES[mode].label.toLowerCase()}`, DSS_THEMES[mode].classes]
+  return (
+    <section className="map-legend__section" aria-label={title}>
+      <em>{title}</em>
+      {classes.map(({ key, label, color, missing }) => <Row key={key} label={label} color={color} missing={missing} />)}
+    </section>
+  )
+}
+
+function DssLegend({ theme, onThemeChange, counts }) {
+  const byKey = new Map((counts?.[theme] ?? []).map(({ key, count }) => [key, count]))
+  return (
+    <section className="map-legend__section" aria-label="Selected plots">
+      <label className="map-legend__theme">
+        Colour selected plots by
+        <select value={theme} onChange={(event) => onThemeChange(event.target.value)}>
+          {Object.entries(DSS_THEMES).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
+      {DSS_THEMES[theme].classes.filter(({ key }) => !counts || byKey.get(key) > 0).map(({ key, label, color, missing }) => (
+        <Row key={key} label={label} color={color} missing={missing} count={counts ? byKey.get(key) : null} />
+      ))}
+    </section>
+  )
+}
+
+function MasterplanLegend() {
+  return (
+    <section className="map-legend__section" aria-label="Masterplan 2031 land use">
+      <em>Masterplan 2031: proposed land use</em>
+      {MASTERPLAN_GROUPS.map((group) => (
+        <details key={group.id} className="map-legend__group">
+          <summary>
+            <Swatch color={group.classes[0][1]} />
+            <span>{group.label}</span>
+          </summary>
+          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={color} />)}
+        </details>
+      ))}
+    </section>
+  )
+}
+
+// plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
+// config/overlaySymbols.js, other cities' layers use the picture the map server provides.
+function MapLegend({ plots, items, dss, showMasterplan }) {
+  const [open, setOpen] = useState(() => window.innerWidth > 640)
+  if (!plots && !items.length && !dss && !showMasterplan) return null
+  const lines = items.filter(({ id }) => OVERLAY_SYMBOLS[id])
+  const pictures = items.filter(({ id }) => !OVERLAY_SYMBOLS[id])
+  return (
+    <div className={`map-legend${open ? '' : ' map-legend--closed'}`} aria-label="Map legend">
+      <button className="map-legend__toggle" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <strong>Legend</strong>
+        <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+      </button>
+      {open && (
+        <>
+          {dss && <DssLegend {...dss} />}
+          {plots && <PlotLegend mode={plots} />}
+          {showMasterplan && <MasterplanLegend />}
+          {lines.length > 0 && (
+            <section className="map-legend__section" aria-label="Boundaries and routes">
+              <em>Boundaries and routes</em>
+              {lines.map(({ id }) => (
+                <div className="map-legend__row" key={id}>
+                  <LineSwatch {...OVERLAY_SYMBOLS[id]} />
+                  <span>{OVERLAY_SYMBOLS[id].label}</span>
+                </div>
+              ))}
+            </section>
+          )}
+          {pictures.map(({ id, name, legendUrl }) => (
+            <div className="map-legend__item" key={id}>
+              <img src={legendUrl} alt="" aria-hidden="true" />
+              <span>{name}</span>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
+export default MapLegend

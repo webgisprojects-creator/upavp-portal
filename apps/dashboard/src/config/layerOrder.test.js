@@ -46,14 +46,14 @@ describe('layer drawing order', () => {
     expect(hasMapLegend('vrindavan-masterplan-2031')).toBe(true)
   })
 
-  it('orders the whole Vrindavan stack: Masterplan < village area < layout < sector 6 land use < cadastral < sector boundary < Dhara < scheme', () => {
+  it('orders the whole Vrindavan stack: Masterplan < layout < sector 6 land use < cadastral < sector boundary < village boundary < Dhara < scheme', () => {
     const order = [
       'vrindavan-masterplan-2031',
-      'vrindavan-village-boundary',
       'vrindavan-layout',
       'vrindavan-sector6-landuse',
       'vrindavan-village-cadastral',
       'vrindavan-sector-boundary',
+      'vrindavan-village-boundary',
       'dhara-28',
       'vrindavan-scheme-boundary',
     ]
@@ -61,9 +61,9 @@ describe('layer drawing order', () => {
     expect(drawOrder('dhara-28')).toBe(drawOrder('dhara-32'))
   })
 
-  it('draws the filled Lucknow village polygons UNDER the plots, but the other cities\' village lines on top', () => {
+  it('draws every village boundary outline above the plots', () => {
     expect(layerRole('vrindavan-village-boundary')).toBe('villagearea')
-    expect(drawOrder('vrindavan-village-boundary')).toBeLessThan(drawOrder('vrindavan-layout'))
+    expect(drawOrder('vrindavan-village-boundary')).toBeGreaterThan(drawOrder('vrindavan-layout'))
     expect(layerRole('katra-village')).toBe('village')
     expect(drawOrder('katra-village')).toBeGreaterThan(drawOrder('katra-cadastral'))
   })

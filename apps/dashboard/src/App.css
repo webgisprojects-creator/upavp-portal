@@ -1005,9 +1005,9 @@ height: 73vh;
   gap: 4px;
   margin: 6px 0 4px 6px;
   padding: 8px 8px 8px 10px;
-  border-left: 3px solid #b9d6e8;
+  border: 1px solid #d3e5f1;
   background: #f4f9fc;
-  border-radius: 0 6px 6px 0;
+  border-radius: 6px;
 }
 
 .layer-panel__scope-head {
@@ -1072,4 +1072,44 @@ height: 73vh;
 
 .layer-panel__scope-message--error {
   color: #b3261e;
+}
+
+/* Quality floor: secondary text stays readable (4.5:1), nothing smaller than 11px, steady digits in figures. */
+.map-actions__measure-chevron,
+.basemap-switcher__selected,
+.layer-panel__hint,
+.lulc-chart p,
+.lulc-chart__donut span {
+  color: #52606d;
+}
+
+.dss-property-records .dss-missing {
+  color: #5c6873;
+}
+
+.dss-explorer small,
+.dss-results small,
+.dss-explorer label,
+.dss-explorer p,
+.dss-results p,
+.dss-chart__group,
+.dss-coverage,
+.dss-property-records td,
+.dss-property-records th,
+.dss-records table {
+  font-size: max(11.5px, 1em);
+}
+
+.dss-summary strong,
+.dss-property-records td,
+.dss-records td,
+.dss-chart__group strong,
+.map-legend__row b,
+.lulc-chart__group {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: #bfe0f5;
+  color: #10202e;
 }

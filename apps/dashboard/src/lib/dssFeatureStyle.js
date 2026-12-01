@@ -1,34 +1,20 @@
-import { getDssColor } from '../config/dssColors.js'
+import { themeClass, DSS_THEMES } from '../config/dssThemes.js'
 
-export function dssFeatureStyle({
-  propertyType,
-  status,
-  zoom,
-  zoomThreshold,
-  propertyStatusEnabled,
-}) {
-  if (propertyStatusEnabled) {
-    return {
-      fillColor: getDssColor(status, 'administrativeStatus'),
-      fillOpacity: 1,
-      strokeColor: '#232323',
-      strokeWidth: 1,
-    }
-  }
+// Small selections would be invisible when zoomed out (a plot is only a few pixels): they also get a dot.
+export const DOT_MAX_FEATURES = 600
+export const DOT_BELOW_ZOOM = 16
 
-  if (zoom < zoomThreshold) {
-    return {
-      fillColor: 'rgba(0, 0, 0, 0)',
-      fillOpacity: 1,
-      strokeColor: '#777777',
-      strokeWidth: 0.7,
-    }
-  }
-
+export function dssFeatureStyle({ theme, value, zoom, selectedCount }) {
+  const { color: fillColor, missing = false } = themeClass(theme, value ?? '')
   return {
-    fillColor: getDssColor(propertyType, 'propertyType'),
-    fillOpacity: String(propertyType ?? '').trim().toLowerCase() === 'vacant' ? 0.6 : 1,
-    strokeColor: '#232323',
-    strokeWidth: 1,
+    fillColor,
+    missing,
+    strokeColor: '#1c1c1c',
+    strokeWidth: zoom >= DOT_BELOW_ZOOM ? 1 : 0.4,
+    dot: selectedCount > 0 && selectedCount <= DOT_MAX_FEATURES && zoom < DOT_BELOW_ZOOM,
   }
+}
+
+export function dssThemeProperty(theme) {
+  return DSS_THEMES[theme].property
 }

@@ -50,9 +50,10 @@ const SOURCE_VALUE_FILTERS = new Set([
 ])
 const SOURCE_VALUE_BLANK = '__DSS_SOURCE_BLANK__'
 const CASCADING_FILTER_KEYS = [
-  'sourcePropertyT',
   'scheme',
   'sector',
+  'mainCategory',
+  'sourcePropertyT',
   'administrativeStatus',
   'sourceAreaSqM',
   'sourceCategory',
