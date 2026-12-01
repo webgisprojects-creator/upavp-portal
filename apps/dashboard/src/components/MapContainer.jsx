@@ -239,6 +239,7 @@ function MapContainer({
         const look = dssFeatureStyle({
           theme,
           value: feature.get(dssThemeProperty(theme)),
+          landUse: feature.get('landUse'),
           zoom: map.getView().getZoom() ?? 0,
           selectedCount: selection?.featureCount ?? 0,
         })

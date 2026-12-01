@@ -37,7 +37,10 @@ export const DSS_THEMES = {
       { key: 'residential', label: 'Residential', color: '#f2c200' },
       { key: 'non residential', label: 'Non-residential', color: '#2f5fc4' },
       { key: 'vacant', label: 'Vacant', color: '#f26b1d' },
-      { key: 'park', label: 'Park', color: '#3f9b46' },
+      { key: 'park', label: 'Park and open space', color: '#3f9b46' },
+      { key: 'institutional', label: 'Institutional and community', color: '#d9483b' },
+      { key: 'public-utility', label: 'Utility and services', color: '#8d6b4c' },
+      { key: 'road', label: 'Road inside the layout', color: '#9aa5ad' },
       { key: 'other', label: 'Other', color: '#8e5bb0' },
       { key: 'unknown', label: 'Type not recorded', color: '#ffffff', missing: true },
     ],
@@ -59,7 +62,11 @@ export const DSS_THEMES = {
 }
 
 // the class a plot's value belongs to
-export function themeKey(themeId, value) {
+// `landUse` (the plot's land use from the records) names the nature of plots that have no property type: a park, a school or
+// a transformer is not "type not recorded", it is simply not a property for sale.
+const AMENITY_KEY = { 'open-space': 'park', institutional: 'institutional', 'public-utility': 'public-utility', road: 'road' }
+
+export function themeKey(themeId, value, landUse) {
   const text = String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
   if (themeId === 'landUse') return DSS_THEMES.landUse.classes.some(({ key }) => key === text) ? text : 'unclassified'
   if (themeId === 'status') {
@@ -68,7 +75,7 @@ export function themeKey(themeId, value) {
     return text === 'vacant' ? 'vacant' : 'other'
   }
   if (themeId === 'propertyType') {
-    if (!text || text === 'null') return 'unknown'
+    if (!text || text === 'null') return AMENITY_KEY[landUse] ?? 'unknown'
     return ['residential', 'non residential', 'vacant', 'park'].includes(text) ? text : 'other'
   }
   return DSS_THEMES.payment.classes.some(({ key }) => key === text) ? text : 'unavailable'
@@ -81,8 +88,8 @@ export function themeColor(themeId, value) {
 
 export const MISSING_LINE = '#37474f'
 
-export function themeClass(themeId, value) {
-  const key = themeKey(themeId, value)
+export function themeClass(themeId, value, landUse) {
+  const key = themeKey(themeId, value, landUse)
   return DSS_THEMES[themeId].classes.find((item) => item.key === key)
 }
 
