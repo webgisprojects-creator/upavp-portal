@@ -56,7 +56,9 @@ cad = gpd.GeoDataFrame(cad, geometry='geometry', crs=frames[0].crs)
 cad['area_ha'] = (cad.area / 1e4).round(4)               # from the shapes (UTM metres)
 
 CLOSE_M = 5.0        # gaps up to 10 m between notified parcels (field paths, drawing slivers) are closed
-MIN_HOLE_M2 = 10000  # an unnotified enclave smaller than 1 ha is not drawn; larger ones (railway land, roads, nala) stay as holes
+MIN_HOLE_M2 = float('inf')  # the Dhara line is the OUTER limit of the notified land: unnotified enclaves (railway land, roads, nala) are not
+                            # cut out of it; they show on the cadastral, where only the notified parcels carry the tint
+MIN_BLOCK_M2 = 10000        # a notified block under 1 ha, far from the rest, is not drawn as a boundary (it still shows tinted on the cadastral)
 def dissolve(df, label):
     merged = unary_union(df.geometry.values)
     closed = merged.buffer(CLOSE_M, resolution=8).buffer(-CLOSE_M, resolution=8)    # morphological closing: corners of the real outline stay sharp
@@ -65,7 +67,11 @@ def dissolve(df, label):
     for p in parts:
         holes = [r for r in p.interiors if Polygon(r).area >= MIN_HOLE_M2]
         cleaned.append(Polygon(p.exterior, holes).simplify(0.4, preserve_topology=True))   # 40 cm: removes digitising jitter, invisible on the map
-    cleaned = [c for c in cleaned if c.area >= 50]   # only drawing dust goes; a single notified parcel is a real outline
+    dropped = [c for c in cleaned if c.area < MIN_BLOCK_M2]
+    cleaned = [c for c in cleaned if c.area >= MIN_BLOCK_M2]
+    for c in dropped:
+        inside = df[df.geometry.representative_point().within(c.buffer(1))]
+        print(f'    not drawn as boundary ({label}): {c.area/1e4:.2f} ha block, parcels', [(r.village, r.gata_no) for r in inside.itertuples()][:4])
     return MultiPolygon(cleaned)
 
 def table(flag, name):
