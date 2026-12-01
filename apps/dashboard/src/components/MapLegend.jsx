@@ -78,7 +78,7 @@ function MasterplanLegend() {
 // plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
 // config/overlaySymbols.js, other cities' layers use the picture the map server provides.
 function MapLegend({ plots, items, dss, showMasterplan }) {
-  const [open, setOpen] = useState(() => window.innerWidth > 640)
+  const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan) return null
   const lines = items.filter(({ id }) => OVERLAY_SYMBOLS[id])
   const pictures = items.filter(({ id }) => !OVERLAY_SYMBOLS[id])

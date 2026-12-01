@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Layers, LayoutDashboard, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
@@ -140,6 +140,7 @@ const SECTOR_BOUNDARY_LAYER = 'Planning:sector_boundary'
 function App() {
   const [basemap, setBasemapChoice] = useState('hybrid')
   // place names (Esri labels) on top of the imagery: on for Hybrid, off for Satellite, until the viewer decides otherwise
+  const [mobileSheet, setMobileSheet] = useState('map') // on a phone: 'map' | 'left' | 'right'
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const [placeNamesChoice, setPlaceNamesChoice] = useState(null)
@@ -408,7 +409,7 @@ function App() {
         </div>
         {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
         {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={handleDssReset} />}
-        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}${leftOpen ? '' : ' panel-left-closed'}${rightOpen ? '' : ' panel-right-closed'}`}>
+        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}${leftOpen ? '' : ' panel-left-closed'}${rightOpen ? '' : ' panel-right-closed'} sheet-${mobileSheet}`}>
           {dssMode ? (
             <DssExplorer
               city={city}
@@ -519,6 +520,24 @@ function App() {
             />
           )}
         </div>
+        <nav className="tab-bar" aria-label="Screens">
+          {[
+            ['map', 'Map', MapIcon],
+            ['left', dssMode ? 'Filters' : 'Layers', dssMode ? SlidersHorizontal : Layers],
+            ['right', dssMode ? 'Results' : 'Insights', LayoutDashboard],
+          ].map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              className="tab-bar__tab"
+              aria-current={mobileSheet === id ? 'page' : undefined}
+              onClick={() => setMobileSheet(id)}
+            >
+              <Icon size={22} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </nav>
         {dssMode && (
           <DssPropertyRecords
             result={dss.result}
