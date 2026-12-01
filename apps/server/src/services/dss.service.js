@@ -1,0 +1,816 @@
+import {
+  DEFAULT_DSS_ANALYSIS_ID,
+  getDssAnalysis,
+  getPublicDssAnalyses,
+} from '../config/dssAnalyses.js'
+import { classifyLayoutRecord } from './dss.classification.js'
+
+function badRequest(message) {
+  return Object.assign(new Error(message), { status: 400 })
+}
+
+const STATUS_OPTIONS = [
+  { key: 'allotted', label: 'Allotted' },
+  { key: 'vacant', label: 'Vacant' },
+  { key: 'other', label: 'Other status' },
+  { key: 'unknown', label: 'Unknown / blank' },
+]
+
+export const SOURCE_VALUE_BLANK = '__DSS_SOURCE_BLANK__'
+
+const SOURCE_FILTER_FIELDS = {
+  sourceCategory: 'category',
+  sourceCategory1: 'category_1',
+  sourceLandUse: 'landusenam',
+  sourcePropertyT: 'property_t',
+  sourcePropertyCo: 'propertyco',
+  sourceStatus: 'status',
+}
+
+const FILTER_OPTION_ORDER = [
+  'sourcePropertyT',
+  'scheme',
+  'sector',
+  'administrativeStatus',
+  'sourceAreaSqM',
+  'sourceCategory',
+  'sourceCategory1',
+  'sourceLandUse',
+  'sourcePropertyCo',
+  'paymentStatus',
+  'paymentRangeBy',
+  'paymentRangeMin',
+  'paymentRangeMax',
+]
+const PAYMENT_STATUS_ORDER = [
+  'no-payment',
+  'above-0-up-to-25',
+  'above-25-up-to-50',
+  'above-50-up-to-75',
+  'above-75-below-100',
+  'fully-paid',
+  'excess-payment',
+  'unavailable',
+]
+
+const MAIN_CATEGORY_KEYS = new Set([
+  'residential',
+  'commercial',
+  'group-housing',
+  'institutional',
+  'open-space',
+  'public-utility',
+  'mixed-use',
+  'non-residential-untyped',
+  'needs-review',
+  'unclassified',
+])
+
+const CLASSIFICATION_STATUSES = new Set(['classified', 'partial', 'needs-review', 'unclassified'])
+const PAYMENT_STATUSES = new Set([
+  'no-payment',
+  'above-0-up-to-25',
+  'above-25-up-to-50',
+  'above-50-up-to-75',
+  'above-75-below-100',
+  'fully-paid',
+  'excess-payment',
+  'unavailable',
+  'custom',
+])
+const PAYMENT_RANGE_MODES = new Set([
+  'paidPercentage',
+  'remainingPercentage',
+  'paidAmount',
+  'remainingAmount',
+])
+const CLASSIFICATION_STATUS_LABELS = {
+  classified: 'Classified',
+  partial: 'Partial source values',
+  'needs-review': 'Needs review',
+  unclassified: 'Unclassified',
+}
+const PROPERTY_FORMS = new Set([
+  'group-housing-parcel',
+  'commercial-plot',
+  'shop-parcel',
+  'institutional-parcel',
+  'open-space-parcel',
+  'public-utility-parcel',
+  'mixed-use-parcel',
+  'house-parcel',
+  'flat-or-apartment-unit',
+  'residential-plot',
+  'residential-parcel',
+  'non-residential-parcel',
+  'unknown-parcel',
+])
+const FILTER_KEYS = new Set([
+  'scheme',
+  'sector',
+  'administrativeStatus',
+  'mainCategory',
+  'propertyForm',
+  'classificationStatus',
+  'sourceAreaSqM',
+  'paymentStatus',
+  'paymentRangeBy',
+  'paymentRangeMin',
+  'paymentRangeMax',
+  ...Object.keys(SOURCE_FILTER_FIELDS),
+])
+
+function assertObject(value, label) {
+  if (value == null) return {}
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw badRequest(`${label} must be an object.`)
+  }
+  return value
+}
+
+function normalizeTextFilter(value, label) {
+  if (value == null || value === '') return null
+  if (typeof value !== 'string' || value.trim().length > 256) {
+    throw badRequest(`${label} must be a string of 256 characters or fewer.`)
+  }
+  return value.trim() || null
+}
+
+function normalizeSourceValueFilter(value, label) {
+  if (value == null || value === '') return null
+  if (typeof value !== 'string' || value.length > 2048) {
+    throw badRequest(`${label} must be a source-column value of 2048 characters or fewer.`)
+  }
+  return value
+}
+
+function normalizeNumericFilter(value, label) {
+  if (value == null || value === '') return null
+  const number = Number(value)
+  if (!Number.isFinite(number) || number < 0) {
+    throw badRequest(`${label} must be a finite non-negative number.`)
+  }
+  return number
+}
+
+function normalizePaymentBound(value, label) {
+  if (value == null || value === '') return null
+  const number = Number(value)
+  if (!Number.isFinite(number)) {
+    throw badRequest(`${label} must be a finite number.`)
+  }
+  return number
+}
+
+function normalizeFilters(value) {
+  const input = assertObject(value, 'filters')
+  for (const key of Object.keys(input)) {
+    if (!FILTER_KEYS.has(key)) throw badRequest(`Unsupported DSS filter: ${key}.`)
+  }
+
+  const filters = {
+    scheme: normalizeSourceValueFilter(input.scheme, 'scheme'),
+    sector: normalizeSourceValueFilter(input.sector, 'sector'),
+    administrativeStatus: normalizeTextFilter(input.administrativeStatus, 'administrativeStatus'),
+    mainCategory: normalizeTextFilter(input.mainCategory, 'mainCategory'),
+    propertyForm: normalizeTextFilter(input.propertyForm, 'propertyForm'),
+    classificationStatus: normalizeTextFilter(input.classificationStatus, 'classificationStatus'),
+    paymentStatus: normalizeTextFilter(input.paymentStatus, 'paymentStatus'),
+    paymentRangeBy: normalizeTextFilter(input.paymentRangeBy, 'paymentRangeBy'),
+    paymentRangeMin: normalizePaymentBound(input.paymentRangeMin, 'paymentRangeMin'),
+    paymentRangeMax: normalizePaymentBound(input.paymentRangeMax, 'paymentRangeMax'),
+    sourceAreaSqM: input.sourceAreaSqM === SOURCE_VALUE_BLANK
+      ? SOURCE_VALUE_BLANK
+      : normalizeNumericFilter(input.sourceAreaSqM, 'sourceAreaSqM'),
+    ...Object.fromEntries(
+      Object.entries(SOURCE_FILTER_FIELDS)
+        .map(([filterKey]) => [filterKey, normalizeSourceValueFilter(input[filterKey], filterKey)]),
+    ),
+  }
+
+  if (filters.administrativeStatus && !STATUS_OPTIONS.some(({ key }) => key === filters.administrativeStatus)) {
+    throw badRequest('Unsupported administrativeStatus filter.')
+  }
+  if (filters.mainCategory && !MAIN_CATEGORY_KEYS.has(filters.mainCategory)) {
+    throw badRequest('Unsupported mainCategory filter.')
+  }
+  if (filters.propertyForm && !PROPERTY_FORMS.has(filters.propertyForm)) {
+    throw badRequest('Unsupported propertyForm filter.')
+  }
+  if (filters.classificationStatus && !CLASSIFICATION_STATUSES.has(filters.classificationStatus)) {
+    throw badRequest('Unsupported classificationStatus filter.')
+  }
+  if (filters.paymentStatus && !PAYMENT_STATUSES.has(filters.paymentStatus)) {
+    throw badRequest('Unsupported paymentStatus filter.')
+  }
+  if (filters.paymentRangeBy && !PAYMENT_RANGE_MODES.has(filters.paymentRangeBy)) {
+    throw badRequest('Unsupported paymentRangeBy filter.')
+  }
+  if (filters.paymentStatus === 'custom') {
+    if (!filters.paymentRangeBy || filters.paymentRangeMin == null || filters.paymentRangeMax == null) {
+      throw badRequest('Custom payment ranges require a range type, minimum and maximum.')
+    }
+    if (filters.paymentRangeMin > filters.paymentRangeMax) {
+      throw badRequest('paymentRangeMin must be less than or equal to paymentRangeMax.')
+    }
+  }
+  return filters
+}
+
+function normalizePage(value, label, defaultValue, maximum) {
+  if (value == null) return defaultValue
+  const number = Number(value)
+  if (!Number.isSafeInteger(number) || number < 1 || number > maximum) {
+    throw badRequest(`${label} must be an integer between 1 and ${maximum}.`)
+  }
+  return number
+}
+
+function toPreparedRows(rawRows) {
+  return rawRows.map((raw) => ({ raw, classification: classifyLayoutRecord(raw) }))
+}
+
+function matchesSourceValue(actual, selected) {
+  if (selected == null) return true
+  if (selected === SOURCE_VALUE_BLANK) return actual == null || actual === ''
+  return String(actual ?? '') === selected
+}
+
+function parseAmount(value) {
+  if (value == null || value === '') return null
+  const normalized = String(value).trim().replace(/[₹,\s]/g, '')
+  if (!normalized) return null
+  const amount = Number(normalized)
+  return Number.isFinite(amount) ? amount : null
+}
+
+function getPaymentDetails(raw) {
+  const propertyCost = parseAmount(raw.propertyco)
+  const paidAmount = parseAmount(raw.paidamount)
+  const available = propertyCost != null && propertyCost > 0 && paidAmount != null
+  const paidPercentage = available ? paidAmount / propertyCost * 100 : null
+  return {
+    propertyCost,
+    paidAmount,
+    paidPercentage,
+    remainingPercentage: available ? 100 - paidPercentage : null,
+    remainingAmount: available ? propertyCost - paidAmount : null,
+    pendingAmount: available ? propertyCost - paidAmount : null,
+  }
+}
+
+function getPaymentStatus(details) {
+  const { propertyCost, paidAmount, paidPercentage } = details
+  if (propertyCost == null || propertyCost <= 0 || paidAmount == null || paidAmount < 0) return 'unavailable'
+  if (paidAmount === 0) return 'no-payment'
+  if (paidAmount > propertyCost) return 'excess-payment'
+  if (paidAmount === propertyCost) return 'fully-paid'
+  if (paidPercentage <= 25) return 'above-0-up-to-25'
+  if (paidPercentage <= 50) return 'above-25-up-to-50'
+  if (paidPercentage <= 75) return 'above-50-up-to-75'
+  return 'above-75-below-100'
+}
+
+function matchesPaymentFilter(raw, filters) {
+  if (!filters.paymentStatus) return true
+  const details = getPaymentDetails(raw)
+  if (filters.paymentStatus === 'custom') {
+    if (details.propertyCost == null || details.propertyCost <= 0 || details.paidAmount == null) return false
+    const rangeValues = {
+      paidPercentage: details.paidPercentage,
+      remainingPercentage: details.remainingPercentage,
+      paidAmount: details.paidAmount,
+      remainingAmount: details.remainingAmount,
+    }
+    const value = rangeValues[filters.paymentRangeBy]
+    return value != null && value >= filters.paymentRangeMin && value <= filters.paymentRangeMax
+  }
+  return getPaymentStatus(details) === filters.paymentStatus
+}
+
+function matchesConfiguredCondition(row, condition) {
+  if (condition.operator === 'all') return true
+  if (Array.isArray(condition.allOf)) {
+    return condition.allOf.every((item) => matchesConfiguredCondition(row, item))
+  }
+  if (Array.isArray(condition.anyOf)) {
+    return condition.anyOf.some((item) => matchesConfiguredCondition(row, item))
+  }
+  if (condition.operator !== 'equals' || typeof condition.path !== 'string') {
+    throw new Error('DSS analysis contains an unsupported classification condition.')
+  }
+  const actual = condition.path.split('.').reduce((value, key) => value?.[key], row)
+  return actual === condition.value
+}
+
+function matchesFilters(row, filters) {
+  const classification = row.classification
+  const area = classification.sourceAreaSqM
+
+  const matchesSourceFields = Object.entries(SOURCE_FILTER_FIELDS).every(([filterKey, sourceField]) => {
+    return matchesSourceValue(row.raw[sourceField], filters[filterKey])
+  })
+
+  return matchesSourceValue(row.raw.scheme, filters.scheme) &&
+    matchesSourceValue(row.raw.sector, filters.sector) &&
+    (!filters.administrativeStatus || classification.administrativeStatus.key === filters.administrativeStatus) &&
+    (!filters.mainCategory || classification.mainCategory.key === filters.mainCategory) &&
+    (!filters.propertyForm || classification.propertyForm.key === filters.propertyForm) &&
+    (!filters.classificationStatus || classification.classificationStatus === filters.classificationStatus) &&
+    matchesPaymentFilter(row.raw, filters) &&
+    matchesSourceFields &&
+    (filters.sourceAreaSqM == null ||
+      (filters.sourceAreaSqM === SOURCE_VALUE_BLANK ? area == null : area === filters.sourceAreaSqM))
+}
+
+function numberOrNull(value) {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+function storedAreaOrNull(value) {
+  if (value == null || value === '') return null
+  const text = String(value).trim()
+  if (!/^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(text)) return null
+  return numberOrNull(text)
+}
+
+function toReportRecord(row) {
+  const { raw, classification } = row
+  return {
+    ...classification,
+    ...getPaymentDetails(raw),
+    sourceValues: {
+      ...classification.sourceValues,
+      propertyco: raw.propertyco,
+      paidamount: raw.paidamount,
+      area: raw.area,
+      area_sq_m: raw.area_sq_m,
+    },
+    plotNumber: raw.plot_no_ == null ? null : String(raw.plot_no_),
+    scheme: raw.scheme == null ? null : String(raw.scheme),
+    sector: raw.sector == null ? null : String(raw.sector),
+    registeredPropertyCategory: null,
+    pemsPropertyId: null,
+  }
+}
+
+function toMapFeatureProperties(row, analysis) {
+  const report = toReportRecord(row)
+  const colorKey = analysis.mapColorBy === 'administrativeStatus'
+    ? report.administrativeStatus.key
+    : report.mainCategory.key
+  const {
+    sourceValues,
+    mainCategory,
+    propertyForm,
+    administrativeStatus,
+    ...reportValues
+  } = report
+  return {
+    ...reportValues,
+    ...sourceValues,
+    mainCategory: mainCategory.label,
+    propertyForm: propertyForm.label,
+    administrativeStatus: administrativeStatus.label,
+    mapColorKey: colorKey,
+    mapColorDomain: analysis.mapColorBy === 'administrativeStatus'
+      ? 'administrativeStatus'
+      : 'classification',
+  }
+}
+
+function countBy(rows, getKey, getLabel, makeSelection = () => ({})) {
+  const groups = new Map()
+  for (const row of rows) {
+    const key = getKey(row)
+    const current = groups.get(key) ?? { key, label: getLabel(row), count: 0, selection: makeSelection(row) }
+    current.count += 1
+    groups.set(key, current)
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))
+}
+
+function sourceOptionLabel(value) {
+  if (value === SOURCE_VALUE_BLANK) return 'Blank / NULL'
+  const text = String(value)
+  return text.trim() === text ? text : JSON.stringify(text)
+}
+
+function buildSourceValueGroups(rows, sourceField, filterKey, getColorKey = () => filterKey) {
+  const groups = new Map()
+  for (const row of rows) {
+    const rawValue = row.raw[sourceField]
+    const key = rawValue == null || rawValue === '' ? SOURCE_VALUE_BLANK : String(rawValue)
+    const group = groups.get(key) ?? {
+      key,
+      label: sourceOptionLabel(key),
+      count: 0,
+      selection: { [filterKey]: key },
+      colorKey: getColorKey(row),
+    }
+    group.count += 1
+    groups.set(key, group)
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))
+}
+
+function buildCharts(rows, analysis) {
+  const chartDefinitions = {
+    administrativeStatus: {
+      title: 'Values in source status column',
+      type: 'donut',
+      groups: buildSourceValueGroups(rows, 'status', 'sourceStatus', ({ classification }) => (
+        classification.administrativeStatus.key
+      )),
+    },
+    sector: {
+      title: 'Layout records by sector',
+      type: 'bar',
+      groups: buildSourceValueGroups(rows, 'sector', 'sector'),
+    },
+    propertyForm: {
+      title: 'DSS-assessed property form',
+      type: 'bar',
+      groups: countBy(
+        rows,
+        ({ classification }) => classification.propertyForm.key,
+        ({ classification }) => classification.propertyForm.label,
+        ({ classification }) => ({ propertyForm: classification.propertyForm.key }),
+      ),
+    },
+  }
+
+  return analysis.chartGroups
+    .map((key) => {
+      const chart = chartDefinitions[key]
+      if (!chart) throw new Error(`DSS analysis references unsupported chart group: ${key}.`)
+      return { id: key, ...chart, type: analysis.chartTypes[key] ?? chart.type }
+    })
+    .filter((chart) => chart.groups.length > 0)
+}
+
+function buildSchemeSummary(rows) {
+  const schemes = new Map()
+  for (const row of rows) {
+    const name = String(row.raw.scheme ?? '').trim() || 'Unspecified'
+    const summary = schemes.get(name) ?? { name, allotted: 0, vacant: 0, other: 0, unknown: 0, total: 0 }
+    summary[row.classification.administrativeStatus.key] += 1
+    summary.total += 1
+    schemes.set(name, summary)
+  }
+  return [...schemes.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+}
+
+function buildColumnOptions(rows, getValue) {
+  const counts = new Map()
+  for (const row of rows) {
+    const raw = getValue(row)
+    const value = raw == null || raw === '' ? SOURCE_VALUE_BLANK : String(raw)
+    counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .map(([value, count]) => ({ value, label: sourceOptionLabel(value), count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))
+}
+
+function buildAreaOptions(rows) {
+  const counts = new Map()
+  for (const row of rows) {
+    const area = row.classification.sourceAreaSqM
+    const value = area == null ? SOURCE_VALUE_BLANK : area
+    counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .map(([value, count]) => ({
+      value: value === SOURCE_VALUE_BLANK ? SOURCE_VALUE_BLANK : String(value),
+      label: value === SOURCE_VALUE_BLANK ? 'Blank / NULL' : String(value),
+      count,
+    }))
+    .sort((a, b) => {
+      if (a.value === SOURCE_VALUE_BLANK) return 1
+      if (b.value === SOURCE_VALUE_BLANK) return -1
+      return Number(a.value) - Number(b.value)
+    })
+}
+
+function buildFilterOptions(baseRows, filters) {
+  const facetRows = (filterKey) => {
+    const filterIndex = FILTER_OPTION_ORDER.indexOf(filterKey)
+    if (filterIndex < 0) {
+      return baseRows.filter((row) => matchesFilters(row, { ...filters, [filterKey]: null }))
+    }
+
+    const precedingFilters = Object.fromEntries(
+      Object.entries(filters).filter(([key]) => {
+        const selectedIndex = FILTER_OPTION_ORDER.indexOf(key)
+        return selectedIndex < 0 || selectedIndex < filterIndex
+      }),
+    )
+    return baseRows.filter((row) => matchesFilters(row, precedingFilters))
+  }
+  const schemes = buildColumnOptions(facetRows('scheme'), ({ raw }) => raw.scheme)
+  const sectors = buildColumnOptions(facetRows('sector'), ({ raw }) => raw.sector)
+  const administrativeStatusRows = facetRows('administrativeStatus')
+  const administrativeStatuses = STATUS_OPTIONS.map((option) => ({
+    ...option,
+    count: administrativeStatusRows.filter(
+      ({ classification }) => classification.administrativeStatus.key === option.key,
+    ).length,
+  })).filter(({ count }) => count > 0)
+  const mainCategories = countBy(
+    facetRows('mainCategory'),
+    ({ classification }) => classification.mainCategory.key,
+    ({ classification }) => classification.mainCategory.label,
+  )
+  const classificationStatuses = countBy(
+    facetRows('classificationStatus'),
+    ({ classification }) => classification.classificationStatus,
+    ({ classification }) => CLASSIFICATION_STATUS_LABELS[classification.classificationStatus],
+  )
+  const propertyForms = new Map()
+  for (const row of facetRows('propertyForm')) {
+    const { propertyForm } = row.classification
+    const current = propertyForms.get(propertyForm.key) ?? { ...propertyForm, count: 0 }
+    current.count += 1
+    propertyForms.set(propertyForm.key, current)
+  }
+  const sourceValues = Object.fromEntries(
+    Object.entries(SOURCE_FILTER_FIELDS).map(([filterKey, sourceField]) => [
+      filterKey,
+      buildColumnOptions(facetRows(filterKey), ({ raw }) => raw[sourceField]),
+    ]),
+  )
+  const paymentCounts = new Map()
+  for (const row of facetRows('paymentStatus')) {
+    const status = getPaymentStatus(getPaymentDetails(row.raw))
+    paymentCounts.set(status, (paymentCounts.get(status) ?? 0) + 1)
+  }
+  const paymentStatuses = PAYMENT_STATUS_ORDER
+    .filter((status) => paymentCounts.has(status))
+    .map((value) => ({ value, count: paymentCounts.get(value) }))
+
+  return {
+    schemes,
+    sectors,
+    mainCategories,
+    classificationStatuses,
+    sourceValues,
+    sourceAreaValues: buildAreaOptions(facetRows('sourceAreaSqM')),
+    paymentStatuses,
+    propertyForms: [...propertyForms.values()]
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+    administrativeStatuses,
+  }
+}
+
+function summarizeKpis(rows) {
+  const areas = rows.map(({ classification }) => classification.sourceAreaSqM)
+    .filter((value) => value != null && value > 0)
+  const storedAreas = rows
+    .map(({ raw }) => storedAreaOrNull(raw.area))
+    .filter((value) => value != null)
+  const totalArea = storedAreas.reduce((total, area) => total + area, 0)
+  const statusCounts = { allotted: 0, vacant: 0, other: 0, unknown: 0 }
+  let reviewCount = 0
+  for (const row of rows) {
+    statusCounts[row.classification.administrativeStatus.key] += 1
+    if (row.classification.classificationStatus === 'needs-review') reviewCount += 1
+  }
+
+  const totalAreaSqM = areas.reduce((total, area) => total + area, 0)
+  return {
+    spatialFeatureCount: rows.length,
+    allottedParcelCount: statusCounts.allotted,
+    vacantParcelCount: statusCounts.vacant,
+    otherStatusParcelCount: statusCounts.other,
+    unknownStatusParcelCount: statusCounts.unknown,
+    classificationReviewCount: reviewCount,
+    sourceAreaRecordCount: areas.length,
+    totalArea,
+    // most records have no area (or 0) in the `area` column: say how many the total is built from
+    areaRecordCount: storedAreas.filter((area) => area > 0).length,
+    totalSourceAreaSqM: totalAreaSqM,
+    missingSourceAreaCount: rows.length - areas.length,
+    registeredPropertyRecordCount: null,
+    physicalStatus: 'Unknown',
+  }
+}
+
+function buildMapLegend(rows, analysis) {
+  const groups = analysis.mapLegendField === 'administrativeStatus'
+    ? STATUS_OPTIONS.map(({ key, label }) => ({
+        key,
+        label,
+        count: rows.filter(({ classification }) => classification.administrativeStatus.key === key).length,
+      }))
+    : countBy(
+        rows,
+        ({ classification }) => classification.mainCategory.key,
+        ({ classification }) => classification.mainCategory.label,
+      )
+
+  return {
+    title: analysis.mapLegendField === 'administrativeStatus' ? 'Administrative status' : 'DSS-assessed category',
+    field: analysis.mapLegendField,
+    items: groups
+      .filter(({ count }) => count > 0)
+      .map((group) => ({ ...group, colorKey: group.key })),
+  }
+}
+
+function readIntegerIds(rows) {
+  return rows.map(({ raw }) => {
+    const id = Number(raw.gid)
+    if (!Number.isSafeInteger(id) || id < 0) {
+      throw new Error(`GIS feature identifier "${raw.gid}" is not a valid integer.`)
+    }
+    return id
+  })
+}
+
+function normalizeBoundingBox(value) {
+  if (value == null) return null
+  if (!Array.isArray(value) || value.length !== 4) {
+    throw badRequest('bbox must contain [minX, minY, maxX, maxY].')
+  }
+  const bbox = value.map(Number)
+  if (!bbox.every(Number.isFinite) || bbox[0] < -180 || bbox[2] > 180 || bbox[1] < -90 || bbox[3] > 90) {
+    throw badRequest('bbox must contain finite longitude and latitude values.')
+  }
+  if (bbox[0] >= bbox[2] || bbox[1] >= bbox[3]) {
+    throw badRequest('bbox minimum coordinates must be less than maximum coordinates.')
+  }
+  return bbox
+}
+
+export function createDssService(repository) {
+  if (!repository ||
+    typeof repository.getDssLayoutRecords !== 'function' ||
+    typeof repository.getDssSelectionExtent !== 'function' ||
+    typeof repository.getDssMapFeatures !== 'function') {
+    throw new Error('DSS repository must provide record, extent and map-feature queries.')
+  }
+
+  let cachedRawRows = null
+  let cachedPreparedRows = null
+
+  async function getPreparedRows() {
+    const rawRows = await repository.getDssLayoutRecords()
+    if (rawRows !== cachedRawRows) {
+      cachedRawRows = rawRows
+      cachedPreparedRows = toPreparedRows(rawRows)
+    }
+    return cachedPreparedRows
+  }
+
+  async function prepare(analysisIdValue, filtersValue) {
+    const analysisId = analysisIdValue || DEFAULT_DSS_ANALYSIS_ID
+    const analysis = getDssAnalysis(analysisId)
+    if (!analysis) throw badRequest(`Unsupported DSS analysis: ${analysisId}.`)
+    const filters = normalizeFilters(filtersValue)
+    const preparedRows = await getPreparedRows()
+    const baseRows = preparedRows.filter((row) => matchesConfiguredCondition(row, analysis.classificationCondition))
+    const selectedRows = baseRows.filter((row) => matchesFilters(row, filters))
+    return { analysis, filters, preparedRows, baseRows, selectedRows }
+  }
+
+  return {
+    getAnalyses() {
+      return { analyses: getPublicDssAnalyses(), defaultAnalysisId: DEFAULT_DSS_ANALYSIS_ID }
+    },
+
+    async getFilterOptions(inputValue = {}) {
+      const input = assertObject(inputValue, 'request')
+      const { filters, baseRows } = await prepare(input.analysisId, input.filters)
+      return buildFilterOptions(baseRows, filters)
+    },
+
+    async exportRecords(inputValue = {}) {
+      const input = assertObject(inputValue, 'request')
+      const { analysis, filters, selectedRows } = await prepare(input.analysisId, input.filters)
+      return {
+        analysis: getPublicDssAnalyses().find(({ id }) => id === analysis.id),
+        filters,
+        totalRecords: selectedRows.length,
+        items: selectedRows.map(toReportRecord),
+      }
+    },
+
+    async query(inputValue = {}) {
+      const input = assertObject(inputValue, 'request')
+      const {
+        analysis,
+        filters,
+        preparedRows,
+        baseRows,
+        selectedRows,
+      } = await prepare(input.analysisId, input.filters)
+      const page = normalizePage(input.page, 'page', 1, 100000)
+      const pageSize = normalizePage(input.pageSize, 'pageSize', 25, 100)
+      const totalPages = Math.ceil(selectedRows.length / pageSize)
+      const start = (page - 1) * pageSize
+      const pageRows = selectedRows.slice(start, start + pageSize)
+      const ids = readIntegerIds(selectedRows)
+      const extent = ids.length ? await repository.getDssSelectionExtent(ids) : null
+      const reportRows = pageRows.map(toReportRecord)
+      const schemeSummary = buildSchemeSummary(selectedRows)
+
+      return {
+        analysis: getPublicDssAnalyses().find(({ id }) => id === analysis.id),
+        filters,
+        counts: {
+          totalSourceRecordCount: preparedRows.length,
+          sourceRecordCount: selectedRows.length,
+          spatialFeatureCount: ids.length,
+          registeredPropertyRecordCount: null,
+        },
+        kpis: summarizeKpis(selectedRows),
+        charts: buildCharts(selectedRows, analysis),
+        schemeSummary,
+        filterOptions: buildFilterOptions(baseRows, filters),
+        records: {
+          items: reportRows,
+          page,
+          pageSize,
+          totalRecords: selectedRows.length,
+          totalPages,
+        },
+        map: {
+          analysisId: analysis.id,
+          filters,
+          mappingMode: analysis.mappingMode,
+          visualizationType: analysis.mapVisualizationType,
+          colorBy: analysis.mapColorBy,
+          legend: buildMapLegend(selectedRows, analysis),
+          extent,
+          featureCount: ids.length,
+        },
+      }
+    },
+
+    async getMapFeatures(inputValue = {}) {
+      const input = assertObject(inputValue, 'request')
+      const { analysis, filters, selectedRows } = await prepare(input.analysisId, input.filters)
+      const bbox = normalizeBoundingBox(input.bbox)
+      if (!bbox) throw badRequest('bbox is required for DSS map-feature queries.')
+      const simplifyToleranceMeters = input.simplifyToleranceMeters == null
+        ? 0
+        : Number(input.simplifyToleranceMeters)
+      if (!Number.isFinite(simplifyToleranceMeters) ||
+        simplifyToleranceMeters < 0 ||
+        simplifyToleranceMeters > 10) {
+        throw badRequest('simplifyToleranceMeters must be a number between 0 and 10.')
+      }
+      const ids = readIntegerIds(selectedRows)
+      const rows = ids.length
+        ? await repository.getDssMapFeatures(ids, bbox, simplifyToleranceMeters)
+        : []
+      const byId = new Map(selectedRows.map((row) => [String(row.raw.gid), row]))
+      const features = rows.map((row) => {
+        const prepared = byId.get(String(row.gid))
+        if (!prepared) throw new Error(`Map query returned unselected layout record ${row.gid}.`)
+        let geometry = row.geometry
+        if (typeof geometry === 'string') geometry = JSON.parse(geometry)
+        return {
+          type: 'Feature',
+          id: String(row.gid),
+          geometry,
+          properties: {
+            property_t: prepared.raw.property_t,
+            status: prepared.raw.status,
+          },
+        }
+      })
+
+      return {
+        type: 'FeatureCollection',
+        analysisId: analysis.id,
+        filters,
+        totalSelectedFeatureCount: selectedRows.length,
+        returnedFeatureCount: features.length,
+        bbox,
+        features,
+      }
+    },
+
+    async getFeatureDetails(inputValue = {}) {
+      const input = assertObject(inputValue, 'request')
+      const gid = input.gid == null ? '' : String(input.gid)
+      if (!/^[0-9]{1,19}$/.test(gid)) {
+        throw badRequest('gid must be a positive integer record ID.')
+      }
+      const { analysis, selectedRows } = await prepare(input.analysisId, input.filters)
+      const row = selectedRows.find(({ raw }) => String(raw.gid) === gid)
+      if (!row) throw badRequest(`DSS map record ${gid} is not in the current selection.`)
+      const result = { properties: toMapFeatureProperties(row, analysis) }
+      if (input.includeGeometry === true) {
+        const [feature] = await repository.getDssMapFeatures(readIntegerIds([row]), null, 0)
+        let geometry = feature?.geometry ?? null
+        if (typeof geometry === 'string') geometry = JSON.parse(geometry)
+        result.geometry = geometry
+      }
+      return result
+    },
+  }
+}

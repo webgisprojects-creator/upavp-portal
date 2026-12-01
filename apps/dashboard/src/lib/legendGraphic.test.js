@@ -28,4 +28,18 @@ describe('GeoServer legend graphic URL', () => {
     expect(url.searchParams.get('HEIGHT')).toBe('20')
     expect(url.searchParams.has('STYLE')).toBe(false)
   })
+
+  it('can request the plot layer legend with its SLD titles and labels', () => {
+    const url = new URL(
+      getLegendGraphicUrl(
+        '/geoserver/wms',
+        'Planning:vrindavan_layout',
+        'vrindavan_PropertyType_label_plot_cat',
+        'forceLabels:on;forceTitles:on',
+      ),
+      'http://localhost',
+    )
+
+    expect(url.searchParams.get('LEGEND_OPTIONS')).toBe('forceLabels:on;forceTitles:on')
+  })
 })

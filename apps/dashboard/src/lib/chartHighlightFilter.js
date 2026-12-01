@@ -1,0 +1,41 @@
+import { LAYOUT_FIELDS } from '../config/layoutFields.js'
+
+function escapeCqlValue(value) {
+  return String(value).replaceAll("'", "''")
+}
+
+export function buildChartHighlightFilter(selection, scopeFilter = '') {
+  const { categoryProperty = 'class', className } = selection
+  const trimmedProperty = `strTrim(${categoryProperty})`
+  const normalizedProperty = `strToLowerCase(${trimmedProperty})`
+  let filter
+
+  if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Null') {
+    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null')`
+  } else if (categoryProperty === LAYOUT_FIELDS.propertyType) {
+    filter = `${normalizedProperty}='${escapeCqlValue(className.toLowerCase())}'`
+  } else if (
+    categoryProperty === LAYOUT_FIELDS.propertyStatus &&
+    className === 'Other or unspecified'
+  ) {
+    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty} NOT IN ('alloted','vacant'))`
+  } else if (categoryProperty === LAYOUT_FIELDS.propertyStatus) {
+    filter = `${normalizedProperty}='${escapeCqlValue(className.toLowerCase())}'`
+  } else {
+    filter = `${trimmedProperty}='${escapeCqlValue(className)}'`
+  }
+
+  if (scopeFilter) filter += ` AND (${scopeFilter})`
+
+  if (selection.subClassName && selection.subClassProperty) {
+    const property = selection.subClassProperty
+    const trimmedSubclass = `strTrim(${property})`
+    if (selection.subClassName === 'Unspecified') {
+      filter += ` AND (${property} IS NULL OR ${trimmedSubclass}='' OR strToLowerCase(${trimmedSubclass})='unspecified')`
+    } else {
+      filter += ` AND ${trimmedSubclass}='${escapeCqlValue(selection.subClassName)}'`
+    }
+  }
+
+  return filter
+}

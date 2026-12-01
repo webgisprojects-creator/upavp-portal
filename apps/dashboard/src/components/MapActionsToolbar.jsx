@@ -4,6 +4,7 @@ import Overlay from 'ol/Overlay.js'
 import Draw from 'ol/interaction/Draw.js'
 import { unByKey } from 'ol/Observable.js'
 import { getArea, getLength } from 'ol/sphere.js'
+import { squareMetersToHectares } from '../lib/areaUnits.js'
 import Fill from 'ol/style/Fill.js'
 import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
@@ -11,13 +12,16 @@ import VectorLayer from 'ol/layer/Vector.js'
 import VectorSource from 'ol/source/Vector.js'
 import CadastralSearch from './CadastralSearch.jsx'
 import LayoutSearch from './LayoutSearch.jsx'
-import { WMS_URL } from '../lib/paths.js'
+import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverWmsUrl =
   WMS_URL
 const geoserverWfsUrl = geoserverWmsUrl.replace(/\/wms(?=\?|$)/i, '/wfs')
 
+const apiBaseUrl = API_BASE
+
 const cityNames = {
+  lucknow: 'Vrindavan Yojana, Lucknow',
   katra: 'Katra, Pratapgarh',
   majhola: 'Majhola, Moradabad',
   hardoi: 'Hardoi',
@@ -26,16 +30,25 @@ const cityNames = {
 
 function formatMeasurement(geometry, mode) {
   if (mode === 'area') {
-    const area = getArea(geometry)
-    const squareMeters = area.toLocaleString(undefined, { maximumFractionDigits: 1 })
-    const hectares = (area / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 })
-    return `${squareMeters} m² · ${hectares} ha`
+    const squareMeters = getArea(geometry)
+    const hectares = squareMetersToHectares(squareMeters)
+    return {
+      primary: `${hectares.toLocaleString(undefined, { maximumFractionDigits: 4 })} ha`,
+      secondary: `${squareMeters.toLocaleString(undefined, { maximumFractionDigits: 2 })} m²`,
+    }
   }
 
   const length = getLength(geometry)
-  return length >= 1000
-    ? `${(length / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} km`
-    : `${length.toLocaleString(undefined, { maximumFractionDigits: 1 })} m`
+  return {
+    primary: length >= 1000
+      ? `${(length / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} km`
+      : `${length.toLocaleString(undefined, { maximumFractionDigits: 1 })} m`,
+    secondary: '',
+  }
+}
+
+function getMeasurementLabel(value) {
+  return value.secondary ? `${value.primary} (${value.secondary})` : value.primary
 }
 
 function downloadFile(blob, filename) {
@@ -48,7 +61,8 @@ function downloadFile(blob, filename) {
 }
 
 function escapeCsv(value) {
-  const text = value == null ? '' : String(value)
+  let text = value == null ? '' : String(value)
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text))) text = `'${text}`
   return `"${text.replaceAll('"', '""')}"`
 }
 
@@ -76,6 +90,34 @@ async function fetchLulcFeatures(layer, signal) {
     category: String(properties.category ?? 'Unclassified').trim() || 'Unclassified',
     area: Number(properties.area_in_ha) || 0,
   }))
+}
+
+async function fetchLayoutSchemeAreas() {
+  const response = await fetch(`${apiBaseUrl}/layout/chart-data`, {
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!response.ok) {
+    throw new Error(`Layout summary API returned HTTP ${response.status}.`)
+  }
+
+  const data = await response.json()
+  if (!Array.isArray(data.items)) {
+    throw new Error('Layout summary API did not return area totals.')
+  }
+
+  const areasByScheme = new Map()
+  for (const { scheme, area_ha } of data.items) {
+    const name = String(scheme ?? '').trim() || 'Unspecified'
+    const key = name.toLowerCase()
+    const existing = areasByScheme.get(key)
+    const area = (existing?.area ?? 0) + Number(area_ha)
+    if (!Number.isFinite(area)) {
+      throw new Error('Layout summary API returned an invalid area.')
+    }
+    areasByScheme.set(key, { category: existing?.category ?? name, area })
+  }
+
+  return [...areasByScheme.values()].sort((a, b) => b.area - a.area)
 }
 
 async function createMapImage(map) {
@@ -111,7 +153,7 @@ async function createMapImage(map) {
   if (!context) throw new Error('Unable to create a map image.')
   context.scale(pixelRatio, pixelRatio)
 
-  const canvases = map.getViewport().querySelectorAll('.ol-layer canvas')
+  const canvases = map.getViewport().querySelectorAll('.ol-layers canvas')
   canvases.forEach((canvas) => {
     if (!canvas.width || !canvas.height) return
     const opacity = canvas.parentNode?.style.opacity
@@ -140,12 +182,91 @@ async function createMapImage(map) {
   return exportCanvas.toDataURL('image/png')
 }
 
-function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }) {
+function createTablePdf({ analysis, items, totalRecords }) {
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3', compress: true })
+  const margin = 8
+  const pageWidth = pdf.internal.pageSize.getWidth()
+  const pageHeight = pdf.internal.pageSize.getHeight()
+  const tableWidth = pageWidth - margin * 2
+  const columnWidth = tableWidth / analysis.reportColumns.length
+  const lineHeight = 2.5
+  const tableTop = 22
+
+  function drawHeader(pageNumber) {
+    pdf.setFont('helvetica', 'bold')
+    pdf.setFontSize(11)
+    pdf.setTextColor(24, 59, 90)
+    pdf.text(`DSS table records (${totalRecords}) — page ${pageNumber}`, margin, 11)
+    pdf.setFontSize(5.5)
+    const headerLines = analysis.reportColumns.map(({ label }) =>
+      pdf.splitTextToSize(label, columnWidth - 2),
+    )
+    const headerHeight = Math.max(8, ...headerLines.map((lines) => lines.length * lineHeight + 2))
+    pdf.setFillColor(232, 240, 246)
+    pdf.setDrawColor(190, 204, 216)
+    pdf.setTextColor(34, 65, 91)
+    let x = margin
+    headerLines.forEach((lines) => {
+      pdf.rect(x, tableTop, columnWidth, headerHeight, 'FD')
+      pdf.text(lines, x + 1, tableTop + 3)
+      x += columnWidth
+    })
+    return tableTop + headerHeight
+  }
+
+  let pageNumber = 1
+  let y = drawHeader(pageNumber)
+  pdf.setFont('helvetica', 'normal')
+  pdf.setFontSize(5.5)
+  pdf.setTextColor(40, 50, 60)
+  for (const item of items) {
+    const cells = analysis.reportColumns.map(({ key }) => {
+      const value = key.split('.').reduce((current, part) => current?.[part], item)
+      return pdf.splitTextToSize(value == null ? '' : String(value), columnWidth - 2)
+    })
+    const rowHeight = Math.max(6, ...cells.map((lines) => lines.length * lineHeight + 2))
+    if (y + rowHeight > pageHeight - margin) {
+      pdf.addPage()
+      pageNumber += 1
+      y = drawHeader(pageNumber)
+      pdf.setFont('helvetica', 'normal')
+      pdf.setFontSize(5.5)
+      pdf.setTextColor(40, 50, 60)
+    }
+
+    let x = margin
+    cells.forEach((lines) => {
+      pdf.setDrawColor(218, 225, 231)
+      pdf.rect(x, y, columnWidth, rowHeight)
+      pdf.text(lines, x + 1, y + 3)
+      x += columnWidth
+    })
+    y += rowHeight
+  }
+
+  pdf.save(`layout-records-${new Date().toISOString().slice(0, 10)}.pdf`)
+}
+
+function MapActionsToolbar({
+  map,
+  city,
+  lulcLayer,
+  cadastralLayer,
+  layoutLayer,
+  dssMode = false,
+  onDssToggle,
+  dssTableExportEnabled = false,
+  onDssTableExport,
+  onSearchReset,
+}) {
   const measurementSourceRef = useRef(null)
   const measurementOverlaysRef = useRef([])
   const drawInteractionRef = useRef(null)
+  const measurementIdRef = useRef(0)
   const [measurementMode, setMeasurementMode] = useState(null)
-  const [measurement, setMeasurement] = useState('')
+  const [measurementMenuOpen, setMeasurementMenuOpen] = useState(false)
+  const [exportMenuOpen, setExportMenuOpen] = useState(false)
+  const [measurements, setMeasurements] = useState([])
   const [exportError, setExportError] = useState('')
   const [exporting, setExporting] = useState(false)
 
@@ -195,7 +316,14 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
     drawInteractionRef.current = draw
 
     const drawStartKey = draw.on('drawstart', (event) => {
-      setMeasurement('Drawing…')
+      const measurementId = ++measurementIdRef.current
+      const initialValue = measurementMode === 'area'
+        ? { primary: '0 ha', secondary: '0 m²' }
+        : { primary: '0 m', secondary: '' }
+      setMeasurements((items) => [
+        ...items,
+        { id: measurementId, mode: measurementMode, value: initialValue },
+      ])
       const geometry = event.feature.getGeometry()
       const endpointElement = document.createElement('div')
       const endpointOverlay = new Overlay({
@@ -205,16 +333,18 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
         stopEvent: false,
       })
       endpointElement.className = 'map-measurement-label'
-      endpointElement.textContent = measurementMode === 'area' ? '0 m² · 0 ha' : '0 m'
+      endpointElement.textContent = getMeasurementLabel(initialValue)
       map.addOverlay(endpointOverlay)
       measurementOverlaysRef.current.push(endpointOverlay)
 
       const geometryKey = geometry.on('change', (changeEvent) => {
         const changedGeometry = changeEvent.target
         const value = formatMeasurement(changedGeometry, measurementMode)
-        setMeasurement(value)
+        setMeasurements((items) =>
+          items.map((item) => (item.id === measurementId ? { ...item, value } : item)),
+        )
         endpointOverlay.setPosition(changedGeometry.getLastCoordinate())
-        endpointElement.textContent = value
+        endpointElement.textContent = getMeasurementLabel(value)
       })
       draw.once('drawend', (endEvent) => {
         unByKey(geometryKey)
@@ -225,7 +355,11 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
           finalCoordinate = ring[ring.length - 2] ?? finalCoordinate
         }
         endpointOverlay.setPosition(finalCoordinate)
-        endpointElement.textContent = formatMeasurement(finishedGeometry, measurementMode)
+        const value = formatMeasurement(finishedGeometry, measurementMode)
+        setMeasurements((items) =>
+          items.map((item) => (item.id === measurementId ? { ...item, value } : item)),
+        )
+        endpointElement.textContent = getMeasurementLabel(value)
       })
     })
     map.addInteraction(draw)
@@ -240,32 +374,76 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
 
   function startMeasurement(mode) {
     setExportError('')
+    setMeasurementMenuOpen(true)
     setMeasurementMode((current) => (current === mode ? null : mode))
-    setMeasurement('')
   }
 
   function clearMeasurements() {
     measurementSourceRef.current?.clear()
     measurementOverlaysRef.current.forEach((overlay) => map?.removeOverlay(overlay))
     measurementOverlaysRef.current = []
-    setMeasurement('')
+    setMeasurements([])
     setMeasurementMode(null)
   }
 
+  const exportsLayout = layoutLayer === 'Planning:vrindavan_layout'
+  const canExportData = exportsLayout || Boolean(lulcLayer) || (dssMode && dssTableExportEnabled && Boolean(onDssTableExport))
+
   async function handleExport(format) {
-    if (!map || !lulcLayer) return
+    if (
+      !map ||
+      exporting ||
+      (format !== 'image' && !canExportData) ||
+      (format === 'pdf' && !dssMode && !exportsLayout && !lulcLayer)
+    ) return
     setExportError('')
     setExporting(true)
-    const controller = new AbortController()
-
     try {
-      const features = await fetchLulcFeatures(lulcLayer, controller.signal)
-      const cityName = cityNames[city]
-      const filename = `land-use-${city}-${new Date().toISOString().slice(0, 10)}`
+      const cityName = cityNames[city] ?? city
+      const fileType = exportsLayout ? 'plot-layout' : lulcLayer ? 'land-use' : 'map'
+      const filename = `${fileType}-${city}-${new Date().toISOString().slice(0, 10)}`
+
+      if (format === 'image') {
+        const mapImage = await createMapImage(map)
+        const imageResponse = await fetch(mapImage)
+        downloadFile(await imageResponse.blob(), `${filename}.png`)
+        return
+      }
+
+      if ((format === 'csv' || format === 'pdf') && dssMode) {
+        const { analysis, items, totalRecords } = await onDssTableExport()
+        if (!Number.isSafeInteger(totalRecords) || totalRecords !== items.length) {
+          throw new Error(`Export returned ${items.length} of ${totalRecords} filtered records.`)
+        }
+        if (format === 'pdf') {
+          createTablePdf({ analysis, items, totalRecords })
+          setExportError('')
+          return
+        }
+        const columns = analysis.reportColumns
+        const rows = [
+          columns.map(({ label }) => label),
+          ...items.map((record) => columns.map(({ key }) =>
+            key.split('.').reduce((value, part) => value?.[part], record),
+          )),
+        ]
+        const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(',')).join('\r\n')}`
+        downloadFile(
+          new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+          `layout-records-${city}-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        setExportError('')
+        return
+      }
+
+      const features = exportsLayout
+        ? await fetchLayoutSchemeAreas()
+        : await fetchLulcFeatures(lulcLayer, AbortSignal.timeout(30000))
+      const categoryLabel = exportsLayout ? 'Scheme Name' : 'Category'
 
       if (format === 'csv') {
         const rows = [
-          ['City', 'Category', 'Area (ha)'],
+          ['City', categoryLabel, 'Area (ha)'],
           ...features.map(({ category, area }) => [cityName, category, area]),
         ]
         const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(',')).join('\r\n')}`
@@ -274,11 +452,6 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
       }
 
       const mapImage = await createMapImage(map)
-      if (format === 'image') {
-        const imageResponse = await fetch(mapImage)
-        downloadFile(await imageResponse.blob(), `${filename}.png`)
-        return
-      }
 
       const categoryTotals = new Map()
       features.forEach(({ category, area }) => {
@@ -309,9 +482,10 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
 
       pdf.addPage()
       pdf.setFontSize(16)
-      pdf.text(`${cityName} - LULC summary`, 14, 18)
+      const summaryTitle = exportsLayout ? 'Area by Scheme Name (Full Layout)' : 'LULC summary'
+      pdf.text(`${cityName} - ${summaryTitle}`, 14, 18)
       pdf.setFontSize(10)
-      pdf.text('Category', 14, 28)
+      pdf.text(categoryLabel, 14, 28)
       pdf.text('Area (ha)', 190, 28)
       let y = 36
       for (const [category, area] of [...categoryTotals.entries()].sort((a, b) => b[1] - a[1])) {
@@ -337,72 +511,167 @@ function MapActionsToolbar({ map, city, lulcLayer, cadastralLayer, layoutLayer }
 
   return (
     <div className="map-actions">
-      <div className="map-actions__group" role="group" aria-label="Map measurements">
-        <span className="map-actions__label"><b>Measure</b></span>
+      <div className="map-actions__dropdown map-actions__measurement">
         <button
-          className="map-actions__button"
-          type="button"
-          aria-pressed={measurementMode === 'length'}
+          aria-controls="map-measurement-menu"
+          aria-expanded={measurementMenuOpen}
+          className="map-actions__button map-actions__dropdown-trigger map-actions__measurement-trigger"
           disabled={!map}
-          onClick={() => startMeasurement('length')}
-        >
-          Distance
-        </button>
-        <button
-          className="map-actions__button"
+          onClick={() => setMeasurementMenuOpen((open) => !open)}
           type="button"
-          aria-pressed={measurementMode === 'area'}
-          disabled={!map}
-          onClick={() => startMeasurement('area')}
         >
-          Area
+          <span className="map-actions__measure-icon" aria-hidden="true">⌖</span>
+          Measure
+          <span className="map-actions__measure-chevron" aria-hidden="true">
+            {measurementMenuOpen ? '▴' : '▾'}
+          </span>
         </button>
-        <button
-          className="map-actions__button map-actions__button--quiet"
-          type="button"
-          disabled={!measurement}
-          onClick={clearMeasurements}
+        <div
+          className="map-actions__dropdown-menu map-actions__measurement-menu"
+          hidden={!measurementMenuOpen}
+          id="map-measurement-menu"
         >
-          Clear
-        </button>
+          <div className="map-actions__measurement-tools" role="group" aria-label="Measurement tools">
+            <button
+              className="map-actions__button"
+              type="button"
+              aria-pressed={measurementMode === 'length'}
+              onClick={() => startMeasurement('length')}
+            >
+              <svg aria-hidden="true" className="map-actions__tool-icon" viewBox="0 0 16 16">
+                <path d="M2 11.5 11.5 2 14 4.5 4.5 14 2 11.5Z" />
+                <path d="m8 5 1.5 1.5M5.5 7.5 7 9M3 10l1.5 1.5" />
+              </svg>
+              Distance
+            </button>
+            <button
+              className="map-actions__button"
+              type="button"
+              aria-pressed={measurementMode === 'area'}
+              onClick={() => startMeasurement('area')}
+            >
+              <svg aria-hidden="true" className="map-actions__tool-icon" viewBox="0 0 16 16">
+                <path d="M3 3h10v10H3z" />
+                <path d="M6 6h4v4H6z" />
+              </svg>
+              Area
+            </button>
+            <button
+              className="map-actions__button map-actions__button--quiet"
+              type="button"
+              disabled={!measurements.length}
+              onClick={clearMeasurements}
+            >
+              Clear
+            </button>
+          </div>
+          {measurements.length > 0 ? (
+            <ul className="map-actions__measurement-results" aria-label="Measurement results">
+              {measurements.map(({ id, mode, value }) => (
+                <li className="map-actions__measurement-result" key={id}>
+                  <span>{mode === 'area' ? 'Area' : 'Distance'}</span>
+                  <strong>
+                    {value.primary}
+                    {value.secondary && <small>{value.secondary}</small>}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="map-actions__measurement-empty">Choose a tool, then draw on the map.</p>
+          )}
+        </div>
       </div>
-      <div className="map-actions__group" role="group" aria-label="Export map data">
-        <span className="map-actions__label"><b>Export</b></span>
+      <div className="map-actions__dropdown map-actions__export">
         <button
-          className="map-actions__button"
+          aria-controls="map-export-menu"
+          aria-expanded={exportMenuOpen}
+          className="map-actions__button map-actions__dropdown-trigger"
           type="button"
-          disabled={!map || !lulcLayer || exporting}
-          onClick={() => handleExport('pdf')}
+          onClick={() => setExportMenuOpen((open) => !open)}
         >
-          PDF
+          <svg aria-hidden="true" className="map-actions__trigger-icon" viewBox="0 0 16 16">
+            <path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" />
+          </svg>
+          Export
+          <span className="map-actions__measure-chevron" aria-hidden="true">
+            {exportMenuOpen ? '▴' : '▾'}
+          </span>
         </button>
-        <button
-          className="map-actions__button"
-          type="button"
-          disabled={!map || !lulcLayer || exporting}
-          onClick={() => handleExport('csv')}
+        <div
+          className="map-actions__dropdown-menu map-actions__export-menu"
+          hidden={!exportMenuOpen}
+          id="map-export-menu"
         >
-          CSV
-        </button>
-        <button
-          className="map-actions__button"
-          type="button"
-          disabled={!map || !lulcLayer || exporting}
-          onClick={() => handleExport('image')}
-        >
-          Map image
-        </button>
+          <div className="map-actions__dropdown-options" role="group" aria-label="Export map data">
+            <button
+              className="map-actions__button"
+              type="button"
+              disabled={!map || !canExportData || exporting || (dssMode && (!dssTableExportEnabled || !onDssTableExport))}
+              onClick={() => {
+                setExportMenuOpen(false)
+                handleExport('pdf')
+              }}
+            >
+              <svg aria-hidden="true" className="map-actions__tool-icon" viewBox="0 0 16 16">
+                <path d="M4 1.5h5l3 3v10H4zM9 1.5v3h3M5.5 8h5M5.5 10.5h5" />
+              </svg>
+              PDF
+            </button>
+            <button
+              className="map-actions__button"
+              type="button"
+              disabled={!map || !canExportData || exporting || (dssMode && (!dssTableExportEnabled || !onDssTableExport))}
+              onClick={() => {
+                setExportMenuOpen(false)
+                handleExport('csv')
+              }}
+            >
+              <svg aria-hidden="true" className="map-actions__tool-icon" viewBox="0 0 16 16">
+                <path d="M2 3h12v10H2zM2 6.5h12M6 3v10M10 3v10" />
+              </svg>
+              CSV
+            </button>
+            <button
+              className="map-actions__button"
+              type="button"
+              disabled={!map || exporting}
+              onClick={() => {
+                setExportMenuOpen(false)
+                handleExport('image')
+              }}
+            >
+              <svg aria-hidden="true" className="map-actions__tool-icon" viewBox="0 0 16 16">
+                <path d="M2 2.5h12v11H2zM4 10l2.5-2.5 2 2L10 8l2 2.5M5 5.5h.01" />
+              </svg>
+              Map image
+            </button>
+          </div>
+        </div>
       </div>
       <CadastralSearch
         key={city}
         map={map}
         city={city}
         layer={cadastralLayer}
+        onReset={onSearchReset}
       />
-      {layoutLayer && <LayoutSearch key={layoutLayer} map={map} layer={layoutLayer} />}
-      {(measurement || exporting || exportError) && (
+      {layoutLayer && <LayoutSearch key={layoutLayer} map={map} layer={layoutLayer} onReset={onSearchReset} />}
+      <button
+        className="dss-analysis-button"
+        type="button"
+        aria-pressed={dssMode}
+        onClick={onDssToggle}
+      >
+        <svg aria-hidden="true" viewBox="0 0 16 16">
+          <path d="M2 14h12M3.5 11V8m4 3V4m4 7V6" />
+          <path d="m2 6 3-2 2 1 4-3 3 1" />
+        </svg>
+        DSS Analysis
+      </button>
+      {(exporting || exportError) && (
         <span className={exportError ? 'map-actions__status map-actions__status--error' : 'map-actions__status'} role="status">
-          {exportError || (exporting ? 'Preparing export…' : measurement)}
+          {exportError || 'Preparing export…'}
         </span>
       )}
     </div>

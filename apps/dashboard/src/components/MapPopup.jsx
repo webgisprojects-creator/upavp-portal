@@ -3,6 +3,19 @@ import { filterLayoutPopupProperties } from '../lib/layoutPopup.js'
 import '../style/MapPopup.css'
 
 const propertyLabels = {
+  gisparcelid: 'Layout record ID',
+  gispropertyclassification: 'Source property classification',
+  maincategory: 'DSS-assessed main category',
+  propertyform: 'DSS-assessed property form',
+  recordlevel: 'Record level',
+  administrativestatus: 'Administrative status',
+  physicalstatus: 'Physical status',
+  sourceareasqm: 'Stored area_sq_m (m²)',
+  matchingmethod: 'Match method',
+  matchstatus: 'Match status',
+  classificationstatus: 'Classification status',
+  classificationevidence: 'Classification evidence',
+  conflictreason: 'Classification conflict',
   shape_area: 'Area',
   village_na: 'Village Name',
   scheme_na: 'Scheme Name',
@@ -18,6 +31,7 @@ const propertyLabels = {
   schemename: 'Scheme Name',
   propertyty: 'Property Type',
   property_t: 'Property Type',
+  propertyt: 'Property Type',
   propertyst: 'Property Status',
   layout_n: 'Layout Number',
   propertyno: 'Property Number',

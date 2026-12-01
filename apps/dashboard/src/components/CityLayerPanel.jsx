@@ -168,6 +168,9 @@ function CityLayerPanel({
   onLayerTransparencyChange,
   layoutScope,
 }) {
+  const [acquisitionExpanded, setAcquisitionExpanded] = useState(false)
+  const [planningExpanded, setPlanningExpanded] = useState(false)
+
   return (
     <aside className="layer-panel" aria-label="Map locations and layers">
       <label className="layer-panel__city-label" id="city-select-label">
@@ -176,10 +179,28 @@ function CityLayerPanel({
       <CitySelect city={city} onCityChange={onCityChange} />
 
       <div className="layer-panel__heading">
-        <h2>Land Acquisition layers</h2>
+        <h2>
+          <button
+            aria-controls="land-acquisition-layer-list"
+            aria-expanded={acquisitionExpanded}
+            aria-label={`${acquisitionExpanded ? 'Collapse' : 'Expand'} Land Acquisition layers`}
+            className="layer-panel__section-toggle"
+            onClick={() => setAcquisitionExpanded((expanded) => !expanded)}
+            type="button"
+          >
+            <span>Land Acquisition layers</span>
+            <span className="layer-panel__collapse-icon" aria-hidden="true">
+              {acquisitionExpanded ? '−' : '+'}
+            </span>
+          </button>
+        </h2>
         <span>{layers.length}</span>
       </div>
-      <div className="layer-panel__layer-list">
+      <div
+        className="layer-panel__layer-list"
+        id="land-acquisition-layer-list"
+        hidden={!acquisitionExpanded}
+      >
         {layers.map((item) => {
           const supportsTransparency = hasOpacitySlider(item.id)
           const transparency = layerTransparency[item.id] ?? 0
@@ -215,10 +236,28 @@ function CityLayerPanel({
         })}
       </div>
       <div className="layer-panel__heading">
-        <h2>Planning & Development layers</h2>
+        <h2>
+          <button
+            aria-controls="planning-layer-list"
+            aria-expanded={planningExpanded}
+            aria-label={`${planningExpanded ? 'Collapse' : 'Expand'} Planning & Development layers`}
+            className="layer-panel__section-toggle"
+            onClick={() => setPlanningExpanded((expanded) => !expanded)}
+            type="button"
+          >
+            <span>Planning & Development layers</span>
+            <span className="layer-panel__collapse-icon" aria-hidden="true">
+              {planningExpanded ? '−' : '+'}
+            </span>
+          </button>
+        </h2>
         <span>{planningLayers.length}</span>
       </div>
-      <div className="layer-panel__layer-list">
+      <div
+        className="layer-panel__layer-list"
+        id="planning-layer-list"
+        hidden={!planningExpanded}
+      >
         {planningLayers.map((item) => {
           const supportsTransparency = hasOpacitySlider(item.id)
           const transparency = layerTransparency[item.id] ?? 0

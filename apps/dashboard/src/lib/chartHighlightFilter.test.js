@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { buildChartHighlightFilter } from './chartHighlightFilter.js'
+
+describe('chart highlight filters', () => {
+  it('matches trimmed property type values and blank values grouped as Null', () => {
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential' }))
+      .toBe("strToLowerCase(strTrim(property_t))='residential'")
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Null' }))
+      .toBe("(property_t IS NULL OR strTrim(property_t)='' OR strToLowerCase(strTrim(property_t))='null')")
+  })
+
+  it('matches normalized property statuses and adds active layout scope', () => {
+    expect(buildChartHighlightFilter(
+      { categoryProperty: 'status', className: 'Alloted' },
+      "scheme='Scheme A'",
+    )).toBe("strToLowerCase(strTrim(status))='alloted' AND (scheme='Scheme A')")
+    expect(buildChartHighlightFilter({ categoryProperty: 'status', className: 'Other or unspecified' }))
+      .toBe("(status IS NULL OR strTrim(status)='' OR strToLowerCase(strTrim(status)) NOT IN ('alloted','vacant'))")
+  })
+
+  it('escapes quotes and trims subclass values', () => {
+    expect(buildChartHighlightFilter({
+      categoryProperty: 'category',
+      className: "Owner's",
+      subClassName: 'Type A',
+      subClassProperty: 'subclass',
+    })).toBe("strTrim(category)='Owner''s' AND strTrim(subclass)='Type A'")
+  })
+})

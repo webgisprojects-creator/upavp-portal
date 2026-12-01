@@ -4,8 +4,16 @@ import { topFirst } from './config/layerOrder.js'
 import { readInitialCity, rememberCity } from './lib/cityStore.js'
 import { loadLayoutCatalog } from './lib/layoutCatalog.js'
 import { layoutFilter, schemeBoundaryFilter, sectorBoundaryFilter } from './lib/vrindavan.js'
+import vrindavanCadastralSld from './styles/vrindavan-cadastral.sld?raw'
 import BasemapSwitcher from './components/BasemapSwitcher.jsx'
 import CityLayerPanel from './components/CityLayerPanel.jsx'
+import {
+  DssExplorer,
+  DssPropertyRecords,
+  DssResults,
+  DssSummary,
+} from './components/DssAnalysis.jsx'
+import { useDssAnalysis } from './lib/useDssAnalysis.js'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import LulcChart from './components/LulcChart.jsx'
@@ -66,6 +74,8 @@ const cityLayers = {
       id: 'vrindavan-village-cadastral',
       name: 'Village Cadastral',
       layer: 'Planning:vrindavan_cadastral',
+      sldBody: vrindavanCadastralSld.replace(/>\s+</g, '><'),
+      defaultVisible: false,
     },
     {
       id: 'vrindavan-village-boundary',
@@ -81,6 +91,12 @@ const cityLayers = {
 // switched on by the user (heavy or overlapping layers). The names are what the panel, legend and info popup show; GeoServer's own
 // titles are just the table names.
 const planningLayers = [
+  {
+    id: 'vrindavan-masterplan-2031',
+    name: 'Masterplan 2031',
+    layer: 'Planning:masterplan_2031_lucknow',
+    defaultVisible: false,
+  },
   {
     id: 'vrindavan-layout',
     name: 'Vrindavan Plot Layout',
@@ -105,7 +121,10 @@ const planningDefaults = () =>
   planningLayers.map(({ id, defaultVisible }) => [id, defaultVisible !== false])
 
 const defaultVisibility = (city) =>
-  Object.fromEntries([...cityLayers[city].map(({ id }) => [id, true]), ...planningDefaults()])
+  Object.fromEntries([
+    ...cityLayers[city].map(({ id, defaultVisible }) => [id, defaultVisible !== false]),
+    ...planningDefaults(),
+  ])
 
 // Cities whose plot layout can be narrowed by scheme (yojana) and sector. Lucknow has its own schema and its own layers; another city
 // with several schemes adds its entry here (and its names to lib/vrindavan.js-style matching).
@@ -125,6 +144,15 @@ function App() {
   const [propertyStatusEnabled, setPropertyStatusEnabled] = useState(false)
   const [selectionLoading, setSelectionLoading] = useState(false)
   const [visibleLayers, setVisibleLayers] = useState(() => defaultVisibility(city))
+  const [dssMode, setDssMode] = useState(false)
+  const [selectedDssRecordId, setSelectedDssRecordId] = useState(null)
+  const dss = useDssAnalysis(city, dssMode)
+  const activeDssSelection = dssMode && city === 'lucknow' ? dss.mapSelection : null
+  const dssRowSelection = useMemo(() => (
+    selectedDssRecordId != null && activeDssSelection
+      ? { ...activeDssSelection, gid: selectedDssRecordId }
+      : null
+  ), [activeDssSelection, selectedDssRecordId])
 
   // ---- narrowing the plot layout by scheme (yojana) and sector -------------------------------------------------------------
   const hasLayoutScope = LAYOUT_SCOPE_CITIES.includes(city)
@@ -164,7 +192,6 @@ function App() {
     }
     return Object.fromEntries(Object.entries(filters).filter(([, cql]) => cql))
   }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector])
-
   // Zoom to what was just selected: the sector's boundary, else the checked schemes' boundaries, else (nothing has a boundary) the
   // plots themselves. Everything checked again = back to the city view.
   function focusOnScope(keys, sector) {
@@ -226,7 +253,13 @@ function App() {
   const mapLayers = useMemo(() => [...layers, ...activePlanningLayers], [layers, activePlanningLayers])
   // the panel lists layers in the same order they are drawn on the map, topmost first
   const panelLayers = useMemo(() => topFirst(layers), [layers])
-  const panelPlanningLayers = useMemo(() => topFirst(activePlanningLayers), [activePlanningLayers])
+  const panelPlanningLayers = useMemo(() => {
+    const ordered = topFirst(activePlanningLayers)
+    return [
+      ...ordered.filter(({ id }) => id === 'vrindavan-masterplan-2031'),
+      ...ordered.filter(({ id }) => id !== 'vrindavan-masterplan-2031'),
+    ]
+  }, [activePlanningLayers])
   const activeLayoutLayer = activePlanningLayers.find(
     ({ id }) => id === 'vrindavan-layout' && visibleLayers[id],
   )
@@ -258,6 +291,7 @@ function App() {
   }, [])
 
   function handleCityChange(nextCity) {
+    setSelectedDssRecordId(null)
     setCity(nextCity)
     setSelectedLulcCategory('')
     setPropertyStatusEnabled(false)
@@ -265,6 +299,39 @@ function App() {
     setSelectedSector(null)
     setFocusRequest(null)
     setVisibleLayers(defaultVisibility(nextCity))
+  }
+
+  function handleSearchReset() {
+    setSelectedLulcCategory(null)
+    setPropertyStatusEnabled(false)
+    setSelectedSchemes(null)
+    setSelectedSector(null)
+    setFocusRequest({ id: Date.now(), targets: [], reset: true })
+  }
+
+  function handleDssToggle() {
+    if (dssMode) setSelectedDssRecordId(null)
+    setDssMode(!dssMode)
+  }
+
+  function handleDssApply(filters) {
+    setSelectedDssRecordId(null)
+    dss.applyFilters(filters)
+  }
+
+  function handleDssReset() {
+    setSelectedDssRecordId(null)
+    dss.resetFilters()
+  }
+
+  function handleDssChartSelect(selection) {
+    setSelectedDssRecordId(null)
+    dss.selectChart(selection)
+  }
+
+  function handleDssPageChange(page) {
+    setSelectedDssRecordId(null)
+    dss.setPage(page)
   }
 
   function handleLayerToggle(layerId) {
@@ -300,29 +367,52 @@ function App() {
           <MapActionsToolbar
             map={mapInstance}
             city={city}
+            dssMode={dssMode}
+            onDssToggle={handleDssToggle}
+            dssTableExportEnabled={city === 'lucknow' && dss.status === 'ready'}
+            onDssTableExport={dss.exportTableRecords}
+            onSearchReset={handleSearchReset}
             lulcLayer={cityLayers[city].find(({ id }) => id.includes('lulc'))?.layer}
             cadastralLayer={cityLayers[city].find(({ id }) => id.includes('cadastral'))?.layer}
             layoutLayer={activeLayoutLayer?.layer}
           />
           <BasemapSwitcher selectedBasemap={basemap} onBasemapChange={setBasemap} />
         </div>
-        <div className="map-workspace">
-          <CityLayerPanel
-            city={city}
-            layers={panelLayers}
-            planningLayers={panelPlanningLayers}
-            visibleLayers={visibleLayers}
-            propertyStatusEnabled={propertyStatusEnabled}
-            onPropertyStatusToggle={() => {
-              setPropertyStatusEnabled((enabled) => !enabled)
-              setSelectedLulcCategory(null)
-            }}
-            onCityChange={handleCityChange}
-            onLayerToggle={handleLayerToggle}
-            layerTransparency={layerTransparency}
-            onLayerTransparencyChange={handleLayerTransparencyChange}
-            layoutScope={layoutScope}
-          />
+        {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
+        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}`}>
+          {dssMode ? (
+            <DssExplorer
+              key={JSON.stringify(dss.filters)}
+              city={city}
+              analyses={dss.analyses}
+              status={dss.status}
+              error={dss.error}
+              filters={dss.filters}
+              filterOptions={dss.filterOptions}
+              filterOptionsLoading={dss.filterOptionsLoading}
+              filterOptionsError={dss.filterOptionsError}
+              onApply={handleDssApply}
+              onDraftChange={dss.updateDraft}
+              onReset={handleDssReset}
+            />
+          ) : (
+            <CityLayerPanel
+              city={city}
+              layers={panelLayers}
+              planningLayers={panelPlanningLayers}
+              visibleLayers={visibleLayers}
+              propertyStatusEnabled={propertyStatusEnabled}
+              onPropertyStatusToggle={() => {
+                setPropertyStatusEnabled((enabled) => !enabled)
+                setSelectedLulcCategory(null)
+              }}
+              onCityChange={handleCityChange}
+              onLayerToggle={handleLayerToggle}
+              layerTransparency={layerTransparency}
+              onLayerTransparencyChange={handleLayerTransparencyChange}
+              layoutScope={layoutScope}
+            />
+          )}
           <MapContainer
             basemap={basemap}
             city={city}
@@ -336,33 +426,55 @@ function App() {
             onSelectionLoadingChange={setSelectionLoading}
             layerFilters={layerFilters}
             focusRequest={focusRequest}
+            dssSelection={activeDssSelection}
+            dssRowSelection={dssRowSelection}
           />
-          <LulcChart
-            city={city}
-            layer={chartLayer}
-            categoryProperty={chartCategoryProperty}
-            chartTitle={
-              isLayoutChart
-                ? propertyStatusEnabled
-                  ? 'Layout by Property Status'
-                  : zoomLevel >= 16
-                    ? 'Area by Property Type'
-                    : 'Area by Scheme Name'
-                : 'LULC by class'
-            }
-            selectedCategory={selectedLulcCategory}
-            onCategorySelect={handleCategorySelect}
-            highlightLoading={selectionLoading}
-            cqlFilter={isLayoutChart ? layerFilters['vrindavan-layout'] ?? '' : ''}
-            layoutChartScope={isLayoutChart && catalog ? {
-              schemeValues: selectedSchemes === null ? null : catalog.schemes
-                .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
-              includeUnspecified: activeSchemeKeys.includes('unspecified'),
-              sectorValues: selectedSector === null ? null :
-                catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
-            } : null}
-          />
+          {dssMode ? (
+            <DssResults
+              result={dss.result}
+              status={dss.status}
+              error={dss.error}
+              filters={dss.filters}
+              onChartSelect={handleDssChartSelect}
+            />
+          ) : (
+            <LulcChart
+              city={city}
+              layer={chartLayer}
+              categoryProperty={chartCategoryProperty}
+              chartTitle={
+                isLayoutChart
+                  ? propertyStatusEnabled
+                    ? 'Layout by Property Status'
+                    : zoomLevel >= 16
+                      ? 'Area by Property Type'
+                      : 'Area by Scheme Name'
+                  : 'LULC by class'
+              }
+              selectedCategory={selectedLulcCategory}
+              onCategorySelect={handleCategorySelect}
+              highlightLoading={selectionLoading}
+              cqlFilter={isLayoutChart ? layerFilters['vrindavan-layout'] ?? '' : ''}
+              layoutChartScope={isLayoutChart && catalog ? {
+                schemeValues: selectedSchemes === null ? null : catalog.schemes
+                  .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
+                includeUnspecified: activeSchemeKeys.includes('unspecified'),
+                sectorValues: selectedSector === null ? null :
+                  catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
+              } : null}
+            />
+          )}
         </div>
+        {dssMode && (
+          <DssPropertyRecords
+            result={dss.result}
+            status={dss.status}
+            error={dss.error}
+            city={city}
+            onPageChange={handleDssPageChange}
+            onRecordSelect={(record) => setSelectedDssRecordId(record.gisParcelId)}
+          />
+        )}
       </main>
       <Footer />
     </div>

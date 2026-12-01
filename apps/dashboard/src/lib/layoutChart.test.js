@@ -15,6 +15,13 @@ describe('layout chart totals', () => {
     expect(buildLayoutChartClasses(rows, 'property_t').map(({ name, area }) => [name, area]))
       .toEqual([['Residential', 4], ['Null', 4], ['Commercial', 2]])
   })
+  it('combines property type values that differ only by case or surrounding spaces', () => {
+    expect(buildLayoutChartClasses([
+      { property_t: 'Vacant', area_ha: 0.01 },
+      { property_t: ' vacant ', area_ha: 0.02 },
+      { property_t: 'VACANT', area_ha: 0.03 },
+    ], 'property_t')).toEqual([{ name: 'Vacant', area: 0.06, subclasses: [] }])
+  })
   it('matches checked schemes and exact sector values', () => {
     expect(buildLayoutChartClasses(rows, 'property_t', {
       schemeValues: ['A'], sectorValues: ['Sector-6'], includeUnspecified: false,

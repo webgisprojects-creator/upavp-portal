@@ -40,8 +40,8 @@
 .site-header__partner-logos img,
 .site-header__logo {
   display: block;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   padding: 3px;
   border: 1px solid rgb(255 255 255 / 85%);
   border-radius: 50%;
@@ -112,6 +112,18 @@
   color: #657487;
   font-size: 12px;
 }
+
+
+@media (max-width: 480px) {
+  .site-header {
+    flex-wrap: wrap;
+  }
+
+  .site-header__identity {
+    flex: 1 1 160px;
+  }
+}
+
 
 @media (max-width: 480px) {
   .site-header {
