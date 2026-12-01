@@ -17,7 +17,7 @@ LAYERS = {
     'vrindavan_layout': ('vrindavan_layout_default', ['vrindavan_layout_status', 'vrindavan_layout_outline', 'vrindavan_layout_type', 'vrindavan_layout_scheme']),
     'vrindavan_roads': ('vr_roads', []),
     'vrindavan_railway': ('vrindavan_railway', []),
-    'vrindavan_cadastral': ('vr_cadastral', []),
+    'vrindavan_cadastral': ('vr_cadastral_village', []),
     'vrindavan_landuse': ('vr_landuse', []),
     'sector_boundary': ('vr_sector_boundary', []),
     'vrindavan_village_boundary': ('vr_village_boundary', []),

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
 import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
+import { NOTIFICATION_TINTS, VILLAGE_COLORS } from '../config/villageColors.js'
 import { DSS_THEMES } from '../config/dssThemes.js'
 import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
 import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
@@ -78,6 +79,27 @@ function LanduseLegend() {
   )
 }
 
+// the village cadastral: an outline colour per village, a tint for how the land stands in the acquisition
+function CadastralLegend() {
+  return (
+    <section className="map-legend__section" aria-label="Village cadastral">
+      <em>Village cadastral (zoom in)</em>
+      {VILLAGE_COLORS.map(({ village, color }) => (
+        <div className="map-legend__row" key={village}>
+          <LineSwatch color={color} width={2} />
+          <span>{village}</span>
+        </div>
+      ))}
+      {NOTIFICATION_TINTS.map(({ value, label, color }) => (
+        <div className="map-legend__row" key={value}>
+          <span className="map-legend__swatch" style={{ backgroundColor: color, opacity: 0.45 }} />
+          <span>{label}</span>
+        </div>
+      ))}
+    </section>
+  )
+}
+
 function MasterplanLegend() {
   return (
     <section className="map-legend__section" aria-label="Masterplan 2031 land use">
@@ -100,7 +122,8 @@ function MasterplanLegend() {
 function MapLegend({ plots, items, dss, showMasterplan }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan) return null
-  const lines = items.filter(({ id }) => OVERLAY_SYMBOLS[id])
+  const showCadastral = items.some(({ id }) => id === 'vrindavan-village-cadastral')
+  const lines = items.filter(({ id }) => OVERLAY_SYMBOLS[id] && id !== 'vrindavan-village-cadastral')
   const showLanduse = items.some(({ id }) => id === 'vrindavan-landuse')
   const pictures = items.filter(({ id }) => !OVERLAY_SYMBOLS[id] && id !== 'vrindavan-landuse')
   return (
@@ -114,6 +137,7 @@ function MapLegend({ plots, items, dss, showMasterplan }) {
           {dss && <DssLegend {...dss} />}
           {plots && <PlotLegend mode={plots} />}
           {showLanduse && <LanduseLegend />}
+          {showCadastral && <CadastralLegend />}
           {showMasterplan && <MasterplanLegend />}
           {lines.length > 0 && (
             <section className="map-legend__section" aria-label="Boundaries and routes">
