@@ -3,11 +3,11 @@
 // `spellings` is how the data writes the scheme; capitals do not matter.
 // `key` is the scheme key of lib/vrindavan.js.
 export const SCHEME_CLASSES = [
-  { key: '1', label: 'Vrindavan Yojana No.-1', color: '#5bc9ee', spellings: ['Vrindavan Yojna 1'] },
-  { key: '2-1', label: 'Vrindavan Yojana No.-2, Part-I', color: '#7be61e', spellings: ['Vrindavan Yojna 2- Part 1'] },
-  { key: '2-2', label: 'Vrindavan Yojana No.-2, Part-II', color: '#7a6cf0', spellings: ['Vrindavan Yojna 2- Part 2'] },
-  { key: '3', label: 'Vrindavan Yojana No.-3', color: '#e6c378', spellings: ['Vrindavan Yojna 3'] },
-  { key: '4', label: 'Vrindavan Yojana No.-4', color: '#23c865', spellings: ['Vrindavan Yojna 4'] },
+  { key: '1', label: 'Vrindavan Yojana No.-1', color: '#5bc9ee', spellings: ['Vrindavan Yojana No.-1'] },
+  { key: '2-1', label: 'Vrindavan Yojana No.-2, Part-I', color: '#7be61e', spellings: ['Vrindavan Yojana No.-2, Part-I'] },
+  { key: '2-2', label: 'Vrindavan Yojana No.-2, Part-II', color: '#7a6cf0', spellings: ['Vrindavan Yojana No.-2, Part-II'] },
+  { key: '3', label: 'Vrindavan Yojana No.-3', color: '#e6c378', spellings: ['Vrindavan Yojana No.-3'] },
+  { key: '4', label: 'Vrindavan Yojana No.-4', color: '#23c865', spellings: ['Vrindavan Yojana No.-4'] },
 ]
 
 // plots without a scheme (or with a name not in the list): neutral grey = "not recorded"

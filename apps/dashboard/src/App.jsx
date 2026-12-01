@@ -20,8 +20,6 @@ import LulcChart from './components/LulcChart.jsx'
 import MapContainer from './components/MapContainer.jsx'
 import MapActionsToolbar from './components/MapActionsToolbar.jsx'
 import './App.css'
-import { LAYOUT_OUTLINE_SLD } from './config/layoutOutline.js'
-import { MASTERPLAN_STYLE } from './config/masterplanClasses.js'
 
 const cityLayers = {
   katra: [
@@ -76,17 +74,15 @@ const cityLayers = {
       id: 'vrindavan-village-cadastral',
       name: 'Village Cadastral',
       layer: 'Planning:vrindavan_cadastral',
-      style: 'Planning:vr_cadastral',
       defaultVisible: false,
     },
     {
       id: 'vrindavan-village-boundary',
       name: 'Village Boundary',
       layer: 'Planning:vrindavan_village_boundary',
-      style: 'Planning:vr_village_boundary',
     },
-    { id: 'dhara-28', name: 'Dhara 28 Layer', layer: 'Planning:dhara28', style: 'Planning:vr_dhara28' },
-    { id: 'dhara-32', name: 'Dhara 32 Layer', layer: 'Planning:dhara32', style: 'Planning:vr_dhara32' },
+    { id: 'dhara-28', name: 'Dhara 28 Layer', layer: 'Planning:dhara28' },
+    { id: 'dhara-32', name: 'Dhara 32 Layer', layer: 'Planning:dhara32' },
   ],
 }
 
@@ -98,7 +94,6 @@ const planningLayers = [
     id: 'vrindavan-masterplan-2031',
     name: 'Masterplan 2031',
     layer: 'Planning:masterplan_2031_lucknow',
-    style: MASTERPLAN_STYLE,
     defaultVisible: false,
   },
   {
@@ -107,7 +102,7 @@ const planningLayers = [
     layer: 'Planning:vrindavan_layout',
     zoomStyle: {
       threshold: 16,
-      style: 'Planning:vrindavan_layout_type',
+      style: '', // the layer's default style on the map server changes by itself at this zoom
       statusStyle: 'Planning:vrindavan_layout_status',
     },
   },
@@ -117,10 +112,10 @@ const planningLayers = [
     layer: 'Planning:vrindavan_sector_6_landuse',
     defaultVisible: false,
   },
-  { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads', style: 'Planning:vr_roads' },
+  { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads' },
   { id: 'vrindavan-railway', name: 'Railway Line', layer: 'Planning:vrindavan_railway' },
-  { id: 'vrindavan-scheme-boundary', name: 'Vrindavan Scheme Boundary', layer: 'Planning:vrindavan_scheme_boundary', style: 'Planning:vr_scheme_boundary' },
-  { id: 'vrindavan-sector-boundary', name: 'Vrindavan Sector Boundary', layer: 'Planning:sector_boundary', style: 'Planning:vr_sector_boundary' },
+  { id: 'vrindavan-scheme-boundary', name: 'Vrindavan Scheme Boundary', layer: 'Planning:vrindavan_scheme_boundary' },
+  { id: 'vrindavan-sector-boundary', name: 'Vrindavan Sector Boundary', layer: 'Planning:sector_boundary' },
 ]
 
 const planningDefaults = () =>
@@ -261,7 +256,7 @@ function App() {
   const outlinePlots = dssMode || Boolean(visibleLayers['vrindavan-masterplan-2031'])
   const mapLayers = useMemo(() => [...layers, ...activePlanningLayers].map((item) =>
     outlinePlots && item.id === 'vrindavan-layout'
-      ? { ...item, zoomStyle: undefined, sldBody: LAYOUT_OUTLINE_SLD, outline: true }
+      ? { ...item, zoomStyle: undefined, style: 'Planning:vrindavan_layout_outline', outline: true }
       : item), [layers, activePlanningLayers, outlinePlots])
   // the panel lists layers in the same order they are drawn on the map, topmost first
   const panelLayers = useMemo(() => topFirst(layers), [layers])

@@ -4,8 +4,6 @@
 // public red, green areas green, transport grey, water light blue). Solid fills only: patterns turn into noise on a web map.
 //
 // Each entry: [value in the table column `type`, colour, name shown to people (optional)]
-export const MASTERPLAN_STYLE = 'Planning:masterplan2031_lucknow_v2'
-
 export const MASTERPLAN_GROUPS = [
   { id: 'residential', label: 'Residential', classes: [
     ['Residential', '#ffe45c'], ['Rural Abadi', '#e9b55b', 'Rural abadi'], ['Built up Area', '#f4cd57', 'Built-up area'],

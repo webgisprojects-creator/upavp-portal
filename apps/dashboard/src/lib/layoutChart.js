@@ -35,5 +35,8 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     totals.set(key, (totals.get(key) || 0) + area)
   }
   return [...totals].map(([key, area]) => ({ name: names.get(key), area, subclasses: [] }))
-    .sort((a, b) => b.area - a.area)
+    // schemes are a numbered series: list them in order (not recorded last); other charts list the largest first
+    .sort(categoryProperty === LAYOUT_FIELDS.scheme
+      ? (a, b) => Number(a.name === 'Unspecified') - Number(b.name === 'Unspecified') || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+      : (a, b) => b.area - a.area)
 }

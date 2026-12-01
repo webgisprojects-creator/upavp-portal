@@ -7,9 +7,9 @@ const rows = [
   { scheme: null, sector: null, property_t: null, status: null, area_ha: 4 },
 ]
 describe('layout chart totals', () => {
-  it('aggregates all schemes including missing names', () => {
+  it('lists schemes in ascending order, missing names last', () => {
     expect(buildLayoutChartClasses(rows, 'scheme').map(({ name, area }) => [name, area]))
-      .toEqual([['Unspecified', 4], ['A', 3], ['B', 3]])
+      .toEqual([['A', 3], ['B', 3], ['Unspecified', 4]])
   })
   it('retains property type totals without geometry', () => {
     expect(buildLayoutChartClasses(rows, 'property_t').map(({ name, area }) => [name, area]))

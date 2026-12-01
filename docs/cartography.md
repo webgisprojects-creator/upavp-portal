@@ -1,5 +1,9 @@
 # Vrindavan map: what appears at which zoom
 
+The styling lives on the map server: every layer's DEFAULT style there is the portal's style (published with
+`infra/geoserver-local/publish-styles.py`). The dashboard names a style only for two modes of the plot layer:
+`vrindavan_layout_status` (Property Status switched on) and `vrindavan_layout_outline` (under the Masterplan or DSS).
+
 One filled layer at a time (plots, Masterplan, or the DSS selection); everything else is lines. Hybrid place names stay on top.
 
 | Zoom (about) | Scale | Colour fills | Lines | Names |
@@ -25,4 +29,4 @@ One filled layer at a time (plots, Masterplan, or the DSS selection); everything
 Styles are generated: `node geoserver/tools/make_overlay_styles.mjs`, `make_plot_styles.mjs`, `make_scheme_style.mjs`, `make_masterplan_style.mjs`.
 Names of different layers are drawn separately by the map server, so two layers' names can still meet in places.
 
-Roads: grey with edges; orange dash-dot centre line from zoom 16; red edge-to-edge width arrows with the width in metres from zoom 17 (lanes from 18); the name runs along the road. Drawing columns: `infra/geoserver-local/road-labels.sql`. The popup shows the clicked latitude and longitude with Google Maps and Street View links.
+Roads: grey with edges; orange dash-dot centre line from zoom 16; red edge-to-edge width arrows with the width in metres from zoom 17 (lanes from 18); the name runs along the road. Drawing columns: `infra/geoserver-local/road-labels.sql`. A road's popup section shows the clicked latitude and longitude with a Street View button (roads only).
