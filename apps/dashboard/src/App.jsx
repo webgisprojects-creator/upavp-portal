@@ -135,7 +135,11 @@ const SCHEME_BOUNDARY_LAYER = 'Planning:vrindavan_scheme_boundary'
 const SECTOR_BOUNDARY_LAYER = 'Planning:sector_boundary'
 
 function App() {
-  const [basemap, setBasemap] = useState('hybrid')
+  const [basemap, setBasemapChoice] = useState('hybrid')
+  // place names (Esri labels) on top of the imagery: on for Hybrid, off for Satellite, until the viewer decides otherwise
+  const [placeNamesChoice, setPlaceNamesChoice] = useState(null)
+  const placeNames = placeNamesChoice ?? basemap === 'hybrid'
+  const setBasemap = (id) => { setBasemapChoice(id); setPlaceNamesChoice(null) }
   const [city, setCity] = useState(() => readInitialCity(Object.keys(cityLayers))) // survives a refresh
   const [mapInstance, setMapInstance] = useState(null)
   const [zoomLevel, setZoomLevel] = useState(14.5)
@@ -395,7 +399,7 @@ function App() {
             cadastralLayer={cityLayers[city].find(({ id }) => id.includes('cadastral'))?.layer}
             layoutLayer={activeLayoutLayer?.layer}
           />
-          <BasemapSwitcher selectedBasemap={basemap} onBasemapChange={setBasemap} />
+          <BasemapSwitcher selectedBasemap={basemap} onBasemapChange={setBasemap} placeNames={placeNames} onPlaceNamesChange={setPlaceNamesChoice} />
         </div>
         {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
         {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={handleDssReset} />}
@@ -436,6 +440,7 @@ function App() {
           )}
           <MapContainer
             basemap={basemap}
+            placeNames={placeNames}
             city={city}
             layers={mapLayers}
             visibleLayers={visibleLayers}

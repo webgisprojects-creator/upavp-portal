@@ -93,7 +93,7 @@ function createBaseLayers() {
         crossOrigin: 'anonymous',
       }),
       extent: ORTHOPHOTO.extent, // no requests outside the imagery
-      minZoom: ORTHOPHOTO.minZoom - 0.01,
+      minZoom: ORTHOPHOTO.showFromZoom - 0.01,
       zIndex: BASEMAP_Z_INDEX.orthophoto,
       visible: true, // the portal opens on Hybrid
     }),
@@ -136,6 +136,7 @@ async function fetchCategoryGeometry(layer, cqlFilter, signal) {
 
 function MapContainer({
   basemap,
+  placeNames,
   city,
   layers,
   visibleLayers,
@@ -365,8 +366,8 @@ function MapContainer({
     baseLayers.satellite.setVisible(basemap === 'satellite')
     baseLayers.hybridImagery.setVisible(basemap === 'hybrid')
     baseLayers.orthophoto.setVisible(showsOrthophoto(basemap))
-    baseLayers.hybridLabels.setVisible(basemap === 'hybrid')
-  }, [basemap])
+    baseLayers.hybridLabels.setVisible(showsOrthophoto(basemap) && Boolean(placeNames))
+  }, [basemap, placeNames])
 
   useEffect(() => {
     const map = mapRef.current

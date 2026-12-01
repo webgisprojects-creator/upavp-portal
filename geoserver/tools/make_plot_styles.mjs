@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs'
 import { DSS_THEMES } from '../../apps/dashboard/src/config/dssThemes.js'
 import { readFileSync } from 'node:fs'
+import { sldFillOpacity } from '../../apps/dashboard/src/config/zoomOpacity.js'
 
 const css = (name, value) => `<CssParameter name="${name}">${value}</CssParameter>`
 const equals = (column, value) =>
@@ -12,8 +13,8 @@ const blank = (column) => `<ogc:Or><ogc:PropertyIsNull><ogc:PropertyName>${colum
 // written exactly as in the data: the map server compares capitals, whatever matchCase says
 const VALUES = { allotted: ['Alloted', 'Allotted'], vacant: ['Vacant'], park: ['Park'], residential: ['Residential'], 'non residential': ['Non Residential'] }
 const symbol = (color) =>
-  `<PolygonSymbolizer><Fill>${css('fill', color)}</Fill><Stroke>${css('stroke', '#3a3a3a')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
-const hatched = () => `<PolygonSymbolizer><Fill>${css('fill', '#ffffff')}</Fill></PolygonSymbolizer><PolygonSymbolizer><Fill><GraphicFill><Graphic><Mark><WellKnownName>shape://slash</WellKnownName><Stroke>${css('stroke', '#90a4ae')}${css('stroke-width', 0.8)}</Stroke></Mark><Size>10</Size></Graphic></GraphicFill></Fill><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
+  `<PolygonSymbolizer><Fill>${css('fill', color)}${sldFillOpacity('plots')}</Fill><Stroke>${css('stroke', '#3a3a3a')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
+const hatched = () => `<PolygonSymbolizer><Fill>${css('fill', '#ffffff')}${sldFillOpacity('plots')}</Fill></PolygonSymbolizer><PolygonSymbolizer><Fill><GraphicFill><Graphic><Mark><WellKnownName>shape://slash</WellKnownName><Stroke>${css('stroke', '#90a4ae')}${css('stroke-width', 0.8)}</Stroke></Mark><Size>10</Size></Graphic></GraphicFill></Fill><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
 const label = (column, scales, size) => `      <Rule><Name>${column} labels</Name>${scales}
         <TextSymbolizer><Label><ogc:PropertyName>${column}</ogc:PropertyName></Label>
           <Font>${css('font-family', 'SansSerif')}${css('font-size', size)}${css('font-weight', 'bold')}</Font>

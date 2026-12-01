@@ -7,6 +7,7 @@ export const ORTHOPHOTO = {
   url: `${PORTAL}/ortho/{z}/{x}/{y}.webp`,
   extent: [9010159.3,3092556.5,9013520.1,3097060.7], // EPSG:3857
   minZoom: 13,
+  showFromZoom: 16, // zoomed further out the plain satellite image is used: the photo's edge would show as a faint rectangle
   maxZoom: 20, // finest tiles; the map enlarges them when zoomed further
 }
 

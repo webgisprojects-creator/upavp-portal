@@ -2,6 +2,7 @@
 //   node geoserver/tools/make_scheme_style.mjs
 import { writeFileSync } from 'node:fs'
 import { NO_SCHEME, SCHEME_CLASSES } from '../../apps/dashboard/src/config/schemeColors.js'
+import { sldFillOpacity } from '../../apps/dashboard/src/config/zoomOpacity.js'
 
 const esc = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const css = (name, value) => `<CssParameter name="${name}">${value}</CssParameter>`
@@ -9,9 +10,9 @@ const equals = (value) =>
   `<ogc:PropertyIsEqualTo matchCase="false"><ogc:PropertyName>scheme</ogc:PropertyName><ogc:Literal>${esc(value)}</ogc:Literal></ogc:PropertyIsEqualTo>`
 // thin outline: at city zoom thousands of small plots must show their colour, not a mass of dark lines
 const symbol = (color) =>
-  `<PolygonSymbolizer><Fill>${css('fill', color)}</Fill><Stroke>${css('stroke', '#55595e')}${css('stroke-width', 0.25)}</Stroke></PolygonSymbolizer>`
+  `<PolygonSymbolizer><Fill>${css('fill', color)}${sldFillOpacity('plots')}</Fill><Stroke>${css('stroke', '#55595e')}${css('stroke-width', 0.25)}</Stroke></PolygonSymbolizer>`
 
-const hatched = () => `<PolygonSymbolizer><Fill>${css('fill', '#ffffff')}</Fill></PolygonSymbolizer><PolygonSymbolizer><Fill><GraphicFill><Graphic><Mark><WellKnownName>shape://slash</WellKnownName><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 1)}</Stroke></Mark><Size>8</Size></Graphic></GraphicFill></Fill><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
+const hatched = () => `<PolygonSymbolizer><Fill>${css('fill', '#ffffff')}${sldFillOpacity('plots')}</Fill></PolygonSymbolizer><PolygonSymbolizer><Fill><GraphicFill><Graphic><Mark><WellKnownName>shape://slash</WellKnownName><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 1)}</Stroke></Mark><Size>8</Size></Graphic></GraphicFill></Fill><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
 
 const rules = SCHEME_CLASSES.map(({ label, color, spellings }) => {
   const filter = spellings.length === 1 ? equals(spellings[0]) : `<ogc:Or>${spellings.map(equals).join('')}</ogc:Or>`
