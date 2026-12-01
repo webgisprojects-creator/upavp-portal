@@ -2,19 +2,19 @@
 //
 // The data is inconsistent, so this file is the one place that knows how to match things up:
 //   * layout `scheme` has 8 spellings ("VRINDAVAN YOJANA NO.-2, PART- II", "Vrindavan Yojna No.- 3", ...) and 5,438 plots with none
-//   * the scheme BOUNDARY layer names the same schemes differently ("Vrindavan Yonjna 2 Part 1")
+//   * the scheme BOUNDARY layer (field yojana_num) uses the same names as the plots since 2026-12-02
 //   * layout `sector` is "Sector-10" / "Sector 8" / "Sector-9"; the sector boundary layer has clean "Sector 1" ... "Sector 20"
 // Pure functions only (no network, no React), so they are unit-tested against the real values.
 import { BOUNDARY_FIELDS, LAYOUT_FIELDS } from '../config/layoutFields.js'
 
 // Canonical schemes. `boundary` = the exact name in the scheme boundary layer (field yojana_num); null = no boundary polygon exists.
 export const SCHEMES = [
-  { key: '1', label: 'Vrindavan Yojana No.-1', boundary: 'Vrindavan Yojana 1' },
-  { key: '2-1', label: 'Vrindavan Yojana No.-2, Part-I', boundary: 'Vrindavan Yonjna 2 Part 1' },
-  { key: '2-2', label: 'Vrindavan Yojana No.-2, Part-II', boundary: 'Vrindavan Yojana 2 Part 2' },
+  { key: '1', label: 'Vrindavan Yojana No.-1', boundary: 'Vrindavan Yojana No.-1' },
+  { key: '2-1', label: 'Vrindavan Yojana No.-2, Part-I', boundary: 'Vrindavan Yojana No.-2, Part-I' },
+  { key: '2-2', label: 'Vrindavan Yojana No.-2, Part-II', boundary: 'Vrindavan Yojana No.-2, Part-II' },
   { key: '2', label: 'Vrindavan Yojana No.-2 (part not stated)', boundary: null },
-  { key: '3', label: 'Vrindavan Yojana No.-3', boundary: 'Vrindavan Yojana 3' },
-  { key: '4', label: 'Vrindavan Yojana No.-4', boundary: 'Vrindavan Yojana 4' },
+  { key: '3', label: 'Vrindavan Yojana No.-3', boundary: 'Vrindavan Yojana No.-3' },
+  { key: '4', label: 'Vrindavan Yojana No.-4', boundary: 'Vrindavan Yojana No.-4' },
 ]
 export const UNSPECIFIED_KEY = 'unspecified'
 export const OTHER_KEY = 'other'

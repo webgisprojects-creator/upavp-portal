@@ -440,7 +440,7 @@ function buildCharts(rows, analysis) {
     sector: {
       title: 'Plots by sector',
       type: 'bar',
-      groups: buildSourceValueGroups(rows, 'sector', 'sector'),
+      groups: ascending(buildSourceValueGroups(rows, 'sector', 'sector').map((group) => ({ ...group, value: group.key }))),
     },
     propertyForm: {
       title: 'Property form',
@@ -473,6 +473,12 @@ function buildSchemeSummary(rows) {
     schemes.set(name, summary)
   }
   return [...schemes.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+}
+
+// schemes and sectors are numbered series: ascending, with "not recorded" last
+function ascending(options) {
+  const blank = ({ value }) => Number(value === SOURCE_VALUE_BLANK)
+  return [...options].sort((a, b) => blank(a) - blank(b) || a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }))
 }
 
 function buildColumnOptions(rows, getValue) {
@@ -522,8 +528,8 @@ function buildFilterOptions(baseRows, filters) {
     )
     return baseRows.filter((row) => matchesFilters(row, precedingFilters))
   }
-  const schemes = buildColumnOptions(facetRows('scheme'), ({ raw }) => raw.scheme)
-  const sectors = buildColumnOptions(facetRows('sector'), ({ raw }) => raw.sector)
+  const schemes = ascending(buildColumnOptions(facetRows('scheme'), ({ raw }) => raw.scheme))
+  const sectors = ascending(buildColumnOptions(facetRows('sector'), ({ raw }) => raw.sector))
   const administrativeStatusRows = facetRows('administrativeStatus')
   const administrativeStatuses = STATUS_OPTIONS.map((option) => ({
     ...option,

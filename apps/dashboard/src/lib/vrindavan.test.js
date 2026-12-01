@@ -73,7 +73,7 @@ describe('CQL filters', () => {
   })
 
   it('shows the boundaries of the checked schemes only, by the boundary layer\'s own spelling', () => {
-    expect(schemeBoundaryFilter(['2-1'], catalog)).toBe("yojana_num IN ('Vrindavan Yonjna 2 Part 1')")
+    expect(schemeBoundaryFilter(['2-1'], catalog)).toBe("yojana_num IN ('Vrindavan Yojana No.-2, Part-I')")
     expect(schemeBoundaryFilter(['2'], catalog)).toBe('EXCLUDE') // no boundary polygon exists for "part not stated"
   })
 
