@@ -58,7 +58,9 @@ describe('layer drawing order', () => {
       'vrindavan-scheme-boundary',
     ]
     expect(topFirst(order.map((id) => ({ id }))).map(({ id }) => id)).toEqual([...order].reverse())
-    expect(drawOrder('dhara-28')).toBe(drawOrder('dhara-32'))
+    // Dhara 32 lies inside Dhara 28, so it is drawn just above it, and both stay under the scheme boundary
+    expect(drawOrder('dhara-32')).toBeGreaterThan(drawOrder('dhara-28'))
+    expect(drawOrder('dhara-32')).toBeLessThan(drawOrder('vrindavan-scheme-boundary'))
   })
 
   it('draws every village boundary outline above the plots', () => {
