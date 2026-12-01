@@ -15,7 +15,7 @@ const VALUES = { allotted: ['Alloted', 'Allotted'], vacant: ['Vacant'], park: ['
 // Public land (parks, green belt, schools, utilities, roads, railway land) is told apart by the column `nature`, which the database
 // works out from the editable rules in lucknow.category_nature. Nothing is guessed here: change a rule, refresh, and the map,
 // the charts and the analysis all follow.
-const NATURE_OF_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', 'public-utility': 'utility', road: 'road', 'railway-land': 'railway-land' }
+const NATURE_OF_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', 'public-utility': 'utility', road: 'road', 'railway-land': 'railway-land', water: 'water', village: 'village', reserved: 'reserved' }
 const natureIs = (value) => `<ogc:PropertyIsEqualTo><ogc:PropertyName>nature</ogc:PropertyName><ogc:Literal>${value}</ogc:Literal></ogc:PropertyIsEqualTo>`
 const symbol = (color) =>
   `<PolygonSymbolizer><Fill>${css('fill', color)}${sldFillOpacity('plots')}</Fill><Stroke>${css('stroke', '#3a3a3a')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`

@@ -44,6 +44,9 @@ export const DSS_THEMES = {
       { key: 'public-utility', label: 'Utility and services', color: '#8d6b4c', publicLand: true },
       { key: 'road', label: 'Road inside the layout', color: '#9aa5ad', publicLand: true },
       { key: 'railway-land', label: 'Railway land', color: '#6b7280', publicLand: true },
+      { key: 'water', label: 'Canal and water', color: '#4fb0de', publicLand: true },
+      { key: 'village', label: 'Existing village / encroachment', color: '#c2185b', publicLand: true },
+      { key: 'reserved', label: 'Land not yet planned', color: '#cdbfa6', publicLand: true },
       { key: 'other', label: 'Other', color: '#8e5bb0' },
       { key: 'unknown', label: 'Type not recorded', color: '#ffffff', missing: true },
     ],
@@ -67,7 +70,7 @@ export const DSS_THEMES = {
 // the class a plot's value belongs to
 // `nature` is the plot's nature from the database (rules in lucknow.category_nature): a park, a green belt, a school, a transformer or
 // a road is not "type not recorded", it is public land, not a property for sale.
-const NATURE_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', utility: 'public-utility', road: 'road', 'railway-land': 'railway-land' }
+const NATURE_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', utility: 'public-utility', road: 'road', 'railway-land': 'railway-land', water: 'water', village: 'village', reserved: 'reserved' }
 
 export function themeKey(themeId, value, nature) {
   const text = String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ')

@@ -44,7 +44,7 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
       : (a, b) => b.area - a.area)
 }
 
-const NATURE_NAMES = { park: 'Parks', 'green-belt': 'Green belt', institutional: 'Schools, hospitals and community', utility: 'Utilities', road: 'Roads', 'railway-land': 'Railway land' }
+const NATURE_NAMES = { park: 'Parks', 'green-belt': 'Green belt', institutional: 'Schools, hospitals and community', utility: 'Utilities', road: 'Roads', 'railway-land': 'Railway land', water: 'Canal and water', village: 'Existing village and encroachment', reserved: 'Land not yet planned' }
 
 // the public land the type and status charts leave out: [{ name, area }] largest first, same scope as the chart
 export function buildPublicLand(rows, scope = null) {

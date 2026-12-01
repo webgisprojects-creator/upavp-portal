@@ -679,7 +679,7 @@ function normalizeBoundingBox(value) {
 
 const PROPERTY_TYPE_KEYS = ['residential', 'non residential', 'vacant']
 // the dashboard's colour class of each kind of public land (config/dssThemes.js)
-const NATURE_THEME_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', utility: 'public-utility', road: 'road', 'railway-land': 'railway-land' }
+const NATURE_THEME_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', utility: 'public-utility', road: 'road', 'railway-land': 'railway-land', water: 'water', village: 'village', reserved: 'reserved' }
 const filled = (value) => value != null && String(value).trim() !== ''
 
 // how many selected plots fall in each colour class of the map (same keys as the dashboard's config/dssThemes.js)
