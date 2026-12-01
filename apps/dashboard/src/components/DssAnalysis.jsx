@@ -497,14 +497,20 @@ export function DssExplorer({
 export function DssSummary({ result, status, error }) {
   const kpis = result?.kpis
   const metrics = [
-    { label: 'Total Property Records', value: status === 'ready' ? formatNumber(result.counts.spatialFeatureCount, 0) : '—' },
+    {
+      label: 'Properties',
+      value: status === 'ready' ? formatNumber(kpis.propertyParcelCount ?? result.counts.spatialFeatureCount, 0) : '—',
+      note: status === 'ready' && kpis.publicLandParcelCount
+        ? `+ ${formatNumber(kpis.publicLandParcelCount, 0)} public land plots (parks, schools, roads...) shown, not counted`
+        : '',
+    },
     { label: 'Allotted Properties ', value: status === 'ready' ? formatNumber(kpis.allottedParcelCount, 0) : '—' },
     { label: 'Vacant Spaces ', value: status === 'ready' ? formatNumber(kpis.vacantParcelCount, 0) : '—' },
     {
       label: 'Recorded area (m²)',
       value: status === 'ready' ? formatNumber(kpis.totalArea, 2) : '—',
       note: status === 'ready'
-        ? `Entered for ${formatNumber(kpis.areaRecordCount, 0)} of ${formatNumber(kpis.spatialFeatureCount, 0)} records`
+        ? `Entered for ${formatNumber(kpis.areaRecordCount, 0)} of ${formatNumber(kpis.propertyParcelCount ?? kpis.spatialFeatureCount, 0)} properties`
         : '',
     },
   ]
@@ -769,7 +775,7 @@ export function DssResults({ result, status, error, filters, onChartSelect }) {
       ) : result ? (
         <>
           <p className="dss-results__note">
-            {formatNumber(result.counts.spatialFeatureCount, 0)} plots in this selection.
+            {formatNumber(result.counts.spatialFeatureCount, 0)} plots in this selection{result.kpis?.publicLandParcelCount ? ` (${formatNumber(result.kpis.publicLandParcelCount, 0)} are public land, not counted below)` : ''}.
           </p>
           {result.charts.map((chart) => (
             <DssChart
