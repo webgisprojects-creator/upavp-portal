@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { filterLayoutPopupProperties } from '../lib/layoutPopup.js'
-import { mapsUrl, streetViewUrl } from '../lib/streetView.js'
+import { streetViewUrl } from '../lib/streetView.js'
 import '../style/MapPopup.css'
 
 const propertyLabels = {
@@ -77,17 +77,6 @@ function MapPopup({ popup, onClose }) {
             </button>
           </div>
           <div className="map-popup__body" aria-live="polite">
-            {popup.location && (
-              <section className="map-popup__location">
-                <span>
-                  Latitude <b>{popup.location.lat.toFixed(6)}</b> · Longitude <b>{popup.location.lon.toFixed(6)}</b>
-                </span>
-                <span className="map-popup__location-actions">
-                  <a href={streetViewUrl(popup.location)} target="_blank" rel="noopener noreferrer">Open Street View</a>
-                  <a href={mapsUrl(popup.location)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
-                </span>
-              </section>
-            )}
             {popup.loading && <p className="map-popup__message">Loading feature details…</p>}
             {!popup.loading && popup.error && (
               <p className="map-popup__message map-popup__message--error">{popup.error}</p>
@@ -124,6 +113,14 @@ function MapPopup({ popup, onClose }) {
                         </button>
                       )}
                     </div>
+                    {feature.location && (
+                      <div className="map-popup__location">
+                        <span>
+                          Latitude <b>{feature.location.lat.toFixed(6)}</b> · Longitude <b>{feature.location.lon.toFixed(6)}</b>
+                        </span>
+                        <a href={streetViewUrl(feature.location)} target="_blank" rel="noopener noreferrer">Open Street View</a>
+                      </div>
+                    )}
                     {properties.length ? (
                       <dl>
                         {properties.map(([key, value]) => (

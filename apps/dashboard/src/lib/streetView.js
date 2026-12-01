@@ -11,7 +11,3 @@ export function clickedLocation(coordinate, projection) {
 export function streetViewUrl({ lat, lon }) {
   return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}`
 }
-
-export function mapsUrl({ lat, lon }) {
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
-}

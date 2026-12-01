@@ -259,7 +259,7 @@ function MapContainer({
         { layerFilter: (layer) => layer === dssLayer, hitTolerance: 4 },
       )
       const location = clickedLocation(event.coordinate, map.getView().getProjection())
-      setPopup({ loading: true, features: [], error: '', location })
+      setPopup({ loading: true, features: [], error: '' })
       const { layers: currentLayers, visibleLayers: currentVisibility, dssSelection: selection } = layerConfigRef.current
       const activeLayers = topFirst(currentLayers)
         .filter(({ id }) => currentVisibility[id])
@@ -299,7 +299,8 @@ function MapContainer({
             const properties = feature.properties ?? {}
             if (item.id === 'vrindavan-layout') return { layerName: item.name, properties }
             const rows = item.id === 'vrindavan-masterplan-2031' ? masterplanRows(properties) : layerRows(item.id, properties)
-            return { layerName: item.name, rows }
+            // only a road gets a Street View position: that is where imagery is taken from
+            return { layerName: item.name, rows, location: item.id === 'vrindavan-roads' ? location : undefined }
           }),
           highlightFeatures: new GeoJSON().readFeatures(data, { featureProjection: map.getView().getProjection() }),
         }
@@ -316,7 +317,7 @@ function MapContainer({
       const failed = [record, ...answers].find(({ status }) => status === 'rejected')
       if (dssFeature) highlightSource.addFeature(dssFeature.clone())
       else highlightSource.addFeatures(found.filter(({ item }) => item.id === 'vrindavan-layout').flatMap(({ highlightFeatures }) => highlightFeatures))
-      setPopup({ loading: false, features, location, error: !features.length && failed ? failed.reason?.message ?? 'Unable to read this location.' : '' })
+      setPopup({ loading: false, features, error: !features.length && failed ? failed.reason?.message ?? 'Unable to read this location.' : '' })
     })
 
     return () => {
@@ -786,7 +787,7 @@ function MapContainer({
       <div className="map-container__canvas" ref={targetRef} />
       <MapLegend
         plots={plotLayer && !plotLayer.outline && visibleLayers[plotLayer.id]
-          ? ({ [plotLayer.zoomStyle?.style]: 'propertyType', [plotLayer.zoomStyle?.statusStyle]: 'status' })[layerStyleForZoom(plotLayer, legendZoom, propertyStatusEnabled)] ?? 'scheme'
+          ? propertyStatusEnabled ? 'status' : legendZoom >= (plotLayer.zoomStyle?.threshold ?? Infinity) ? 'propertyType' : 'scheme'
           : null}
         items={mapLegendItems}
         showMasterplan={showMasterplan}
