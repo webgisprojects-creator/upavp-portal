@@ -14,9 +14,9 @@
 //   scheme          3 px red dashed line             -> the project outline: the most important line, never covered
 // Basemap imagery is drawn first; the Esri place-name labels of the "Hybrid" basemap are drawn above the data
 // (they are transparent), because under the opaque LULC they were never visible.
-// Highlights and search overlays keep their own, higher z-indexes (900 and up, set where they are created).
+// The place names stay on top of everything, including highlights and selected plots (z-indexes 850-1000).
 
-export const BASEMAP_Z_INDEX = { imagery: 0, labels: 100 }
+export const BASEMAP_Z_INDEX = { imagery: 0, labels: 2000 }
 
 const DATA_Z_INDEX = { masterplan: 1, villagearea: 5, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
 const DEFAULT_Z_INDEX = 15
@@ -48,7 +48,8 @@ export function hasOpacitySlider(id) {
 }
 
 export function hasMapLegend(id) {
-  return LEGEND_ROLES.has(layerRole(id))
+  // the Vrindavan roads and railway line have their own legend entries (the other cities' railway layers do not)
+  return id === 'vrindavan-railway' || id === 'vrindavan-roads' || LEGEND_ROLES.has(layerRole(id))
 }
 
 // Same order as the map, topmost first - used for the layer panel, the legend and the click-to-identify popup.

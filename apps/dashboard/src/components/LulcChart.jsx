@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
 import { buildLayoutChartClasses } from '../lib/layoutChart.js'
 import { DSS_COLORS } from '../config/dssColors.js'
+import { schemeColor } from '../config/schemeColors.js'
+import { schemeKey } from '../lib/vrindavan.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
 import { getArea } from 'ol/sphere.js'
 import { LAYOUT_FIELDS, findSchemeField, normalizeFieldName } from '../config/layoutFields.js'
@@ -29,13 +31,6 @@ const cityNames = {
 }
 
 const classColors = {
-  'vrindavan yojana no.-1': '#5bc9ee',
-  'vrindavan yojana no.-2': '#df2648',
-  'vrindavan yojana no.-2, part- ii': '#4a38ec',
-  'vrindavan yojana no.-2, part-i': '#7be61e',
-  'vrindavan yojna no.- 3': '#e6c378',
-  'vrindavan yojna no.-4': '#23c865',
-  unspecified: '#eac7ec',
   agriculture: '#20db28',
   'agriculture land': '#20db28',
   'agricultural land': '#20db28',
@@ -101,6 +96,7 @@ function getClassColor(name, index, categoryProperty) {
   if (categoryProperty === LAYOUT_FIELDS.propertyType && propertyTypeColors[normalizedName]) {
     return propertyTypeColors[normalizedName]
   }
+  if (categoryProperty === LAYOUT_FIELDS.scheme) return schemeColor(schemeKey(normalizedName === 'unspecified' ? '' : name))
   if (classColors[normalizedName]) return classColors[normalizedName]
   if (normalizedName.includes('canal')) return classColors.canal
   if (normalizedName.includes('water') || normalizedName.includes('drain')) return '#376de4'

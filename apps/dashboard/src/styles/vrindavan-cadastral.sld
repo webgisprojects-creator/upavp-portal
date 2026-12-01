@@ -10,11 +10,11 @@
       <Name>Vrindavan_cadastral</Name>
       <FeatureTypeStyle>
         <Rule>
-          <Name>BARAULIKHALILABAD</Name>
+          <Name>Barauli Khalilabad</Name>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
               <ogc:PropertyName>revenue_vi</ogc:PropertyName>
-              <ogc:Literal>BARAULIKHALILABAD</ogc:Literal>
+              <ogc:Literal>Barauli Khalilabad</ogc:Literal>
             </ogc:PropertyIsEqualTo>
           </ogc:Filter>
           <PolygonSymbolizer>
@@ -67,11 +67,11 @@
           </PolygonSymbolizer>
         </Rule>
         <Rule>
-          <Name>Upper part</Name>
+          <Name>Kharika</Name>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
               <ogc:PropertyName>revenue_vi</ogc:PropertyName>
-              <ogc:Literal>Upper part</ogc:Literal>
+              <ogc:Literal>Kharika</ogc:Literal>
             </ogc:PropertyIsEqualTo>
           </ogc:Filter>
           <PolygonSymbolizer>
