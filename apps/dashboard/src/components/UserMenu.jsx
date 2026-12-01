@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LogOut, UserRound } from 'lucide-react'
 import { LOGIN_PATH, fetchSessionUser, signOut } from '../lib/session.js'
 
 const RECHECK_MS = 60_000
@@ -42,8 +43,8 @@ function UserMenu() {
   if (!user) return null
   return (
     <div className="user-menu">
-      <span className="user-menu__name" title={user.role}>{user.fullName || user.username}</span>
-      <button type="button" className="user-menu__signout" onClick={handleSignOut}>Sign out</button>
+      <span className="user-menu__name" title={user.role}><UserRound size={16} aria-hidden="true" />{user.fullName || user.username}</span>
+      <button type="button" className="user-menu__signout" onClick={handleSignOut} aria-label="Sign out"><LogOut size={16} aria-hidden="true" /><span>Sign out</span></button>
       {error && <span className="user-menu__error" role="alert">{error}</span>}
     </div>
   )

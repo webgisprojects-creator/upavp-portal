@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
@@ -19,7 +20,9 @@ import Header from './components/Header.jsx'
 import LulcChart from './components/LulcChart.jsx'
 import MapContainer from './components/MapContainer.jsx'
 import MapActionsToolbar from './components/MapActionsToolbar.jsx'
+import './style/tokens.css'
 import './App.css'
+import './style/shell.css'
 
 const cityLayers = {
   katra: [
@@ -137,6 +140,8 @@ const SECTOR_BOUNDARY_LAYER = 'Planning:sector_boundary'
 function App() {
   const [basemap, setBasemapChoice] = useState('hybrid')
   // place names (Esri labels) on top of the imagery: on for Hybrid, off for Satellite, until the viewer decides otherwise
+  const [leftOpen, setLeftOpen] = useState(true)
+  const [rightOpen, setRightOpen] = useState(true)
   const [placeNamesChoice, setPlaceNamesChoice] = useState(null)
   const placeNames = placeNamesChoice ?? basemap === 'hybrid'
   const setBasemap = (id) => { setBasemapChoice(id); setPlaceNamesChoice(null) }
@@ -385,7 +390,7 @@ function App() {
   return (
     <div className="app-shell">
       <Header />
-      <main className="main-content">
+      <main className={`main-content${dssMode ? ' main-content--dss' : ''}`}>
         <div className="map-toolbar">
           <MapActionsToolbar
             map={mapInstance}
@@ -403,7 +408,7 @@ function App() {
         </div>
         {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
         {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={handleDssReset} />}
-        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}`}>
+        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}${leftOpen ? '' : ' panel-left-closed'}${rightOpen ? '' : ' panel-right-closed'}`}>
           {dssMode ? (
             <DssExplorer
               city={city}
@@ -438,6 +443,26 @@ function App() {
               layoutScope={layoutScope}
             />
           )}
+          <button
+            type="button"
+            className="panel-handle panel-handle--left"
+            style={{ left: leftOpen ? 'var(--panel-left)' : 0 }}
+            aria-label={leftOpen ? 'Hide the layers panel' : 'Show the layers panel'}
+            aria-expanded={leftOpen}
+            onClick={() => setLeftOpen((open) => !open)}
+          >
+            {leftOpen ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="panel-handle panel-handle--right"
+            style={{ right: rightOpen ? 'var(--panel-right)' : 0 }}
+            aria-label={rightOpen ? 'Hide the insights panel' : 'Show the insights panel'}
+            aria-expanded={rightOpen}
+            onClick={() => setRightOpen((open) => !open)}
+          >
+            {rightOpen ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}
+          </button>
           <MapContainer
             basemap={basemap}
             placeNames={placeNames}

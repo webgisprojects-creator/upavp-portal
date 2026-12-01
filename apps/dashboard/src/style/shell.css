@@ -1,0 +1,88 @@
+/* App shell: the page is exactly one screen tall, the map takes what is left, panels scroll inside themselves. */
+.app-shell { height: 100dvh; min-height: 0; background: var(--surface-sunk); }
+
+.main-content { min-height: 0; padding: var(--s2) var(--s3) var(--s2); overflow: hidden; }
+
+.map-toolbar {
+  flex: none;
+  gap: var(--s3);
+  margin-bottom: var(--s2);
+}
+
+/* the workspace: layers | map | insights */
+.main-content .map-workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: var(--panel-left) minmax(0, 1fr) var(--panel-right);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-panel);
+  transition: grid-template-columns 200ms var(--ease);
+}
+
+.main-content .map-workspace.dss-workspace { grid-template-columns: var(--panel-left) minmax(0, 1fr) var(--panel-right); }
+
+.main-content .map-workspace.panel-left-closed { grid-template-columns: 0 minmax(0, 1fr) var(--panel-right); }
+.main-content .map-workspace.panel-right-closed { grid-template-columns: var(--panel-left) minmax(0, 1fr) 0; }
+.main-content .map-workspace.panel-left-closed.panel-right-closed { grid-template-columns: 0 minmax(0, 1fr) 0; }
+
+.layer-panel,
+.lulc-chart {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  min-width: 0;
+  padding: var(--s4);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.panel-left-closed .layer-panel,
+.panel-right-closed .lulc-chart,
+.panel-right-closed .dss-results { visibility: hidden; padding: 0; border: 0; }
+
+.map-container { height: 100%; }
+
+/* floating handles that open and close the side panels */
+.panel-handle {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-500);
+  cursor: pointer;
+  transform: translateY(-50%);
+  box-shadow: var(--shadow-panel);
+}
+.panel-handle:hover { color: var(--brand-700); }
+.panel-handle--left { left: 0; border-left: 0; border-radius: 0 var(--r-control) var(--r-control) 0; }
+.panel-handle--right { right: 0; border-right: 0; border-radius: var(--r-control) 0 0 var(--r-control); }
+
+.site-footer { padding: 6px var(--s4); font-size: var(--text-xs); color: var(--ink-400); }
+
+/* DSS mode: the page may scroll (map first, records below); the figures become one slim strip */
+.main-content--dss { overflow-y: auto; }
+.main-content--dss .map-workspace { flex: none; height: max(540px, calc(100dvh - 250px)); }
+.main-content--dss .dss-explorer,
+.main-content--dss .dss-results { max-height: none; height: 100%; padding: var(--s4); border-color: var(--line); }
+
+.dss-summary { gap: var(--s2); margin-bottom: var(--s2); }
+.dss-summary__card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-color: var(--line);
+  border-radius: var(--r-control);
+}
+.dss-summary__card span { font-size: var(--text-sm); font-weight: 600; color: var(--ink-500); }
+.dss-summary__card strong { font-size: var(--text-lg); color: var(--brand-700); font-variant-numeric: tabular-nums; }
+.dss-summary__card small, .dss-summary__card em { font-size: var(--text-xs); }
