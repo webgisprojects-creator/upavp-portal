@@ -44,7 +44,7 @@ POOL = [
 ]
 
 
-def build_resource(name: str, url: str, user: str, password: str) -> str:
+def build_resource(name: str, url: str, user: str, password: str, app_name: str = "geoserver-upavp-jndi") -> str:
     # NB: XML does not allow comments INSIDE a tag, so all explanations sit in one comment block above the element.
     doc = [f'  <!-- JNDI DataSource "{name}" (java:comp/env/{name}): ONE shared, read-only pool for every upavp_geo store.',
            "       Pool settings (Tomcat JDBC pool):"]
@@ -55,7 +55,9 @@ def build_resource(name: str, url: str, user: str, password: str) -> str:
         ("factory", "org.apache.tomcat.jdbc.pool.DataSourceFactory"), ("driverClassName", "org.postgresql.Driver"),
         ("url", url), ("username", user), ("password", password),
     ]
-    attrs = [f"      {key}={quoteattr(value)}" for key, value in fixed + [(k, v) for k, v, _ in POOL]]
+    pool = [(k, v) for k, v, _ in POOL]
+    pool = [(k, v.replace("geoserver-upavp-jndi", app_name)) for k, v in pool]    # shows in pg_stat_activity.application_name
+    attrs = [f"      {key}={quoteattr(value)}" for key, value in fixed + pool]
     return "\n".join(doc + ["  <Resource"] + attrs + ["  />"])
 
 
@@ -72,6 +74,7 @@ def main() -> int:
     ap.add_argument("--name", required=True)
     ap.add_argument("--url", required=True)
     ap.add_argument("--user", required=True)
+    ap.add_argument("--application-name", default="geoserver-upavp-jndi", help="name this pool shows as in pg_stat_activity")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -81,7 +84,7 @@ def main() -> int:
         return 2
 
     text = open(a.context, encoding="utf-8").read()
-    block = build_resource(a.name, a.url, a.user, password)
+    block = build_resource(a.name, a.url, a.user, password, a.application_name)
     pattern = existing_pattern(a.name)
     if pattern.search(text):
         new_text = pattern.sub(lambda _m: block + "\n", text, count=1)      # lambda: the password may contain backslashes

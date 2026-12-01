@@ -1,11 +1,11 @@
 // Writes geoserver/styles/planning/vr_cadastral_village.sld: the village cadastral (parcels, gata numbers) so that
 //   - every village has its own outline colour (you always know which village you are looking at),
-//   - the fill says how the land stands in the acquisition: Dhara 32 (final) red tint, Dhara 28 only amber tint, other none,
+//   - the fill says how the land stands in the acquisition: Dhara 32 (final) blue tint, Dhara 28 only amber tint, other none,
 //   - the drawing follows the zoom: far away only the tint (the Dhara outlines carry the picture), then outlines, then gata numbers.
 //   node geoserver/tools/make_cadastral_styles.mjs
 // Columns (layer vrindavan_cadastral_new / vrindavan_cadastral): village, notification, gata_no.
 import { writeFileSync } from 'node:fs'
-import { VILLAGE_COLORS } from '../../apps/dashboard/src/config/villageColors.js'
+import { NOTIFICATION_TINTS, VILLAGE_COLORS } from '../../apps/dashboard/src/config/villageColors.js'
 
 const css = (name, value) => `<CssParameter name="${name}">${value}</CssParameter>`
 const equals = (column, value) => `<ogc:PropertyIsEqualTo><ogc:PropertyName>${column}</ogc:PropertyName><ogc:Literal>${value}</ogc:Literal></ogc:PropertyIsEqualTo>`
@@ -14,10 +14,8 @@ const NEAR = 6500   // from about zoom 16.4 closer: parcel outlines
 const LABEL = 4500  // from about zoom 17 closer: gata numbers
 const scale = (min, max) => `${min ? `<MinScaleDenominator>${min}</MinScaleDenominator>` : ''}${max ? `<MaxScaleDenominator>${max}</MaxScaleDenominator>` : ''}`
 
-const tint = [
-  ['Dhara 32', '#d7191c', 0.2, 'Dhara 32: land finally declared'],
-  ['Dhara 28 only', '#ffd600', 0.24, 'Dhara 28 only: preliminary notification'],
-]
+const OPACITY = { 'Dhara 32': 0.2, 'Dhara 28 only': 0.24 }
+const tint = NOTIFICATION_TINTS.map(({ value, color, label }) => [value, color, OPACITY[value], label])
 const tintRules = tint.map(([value, color, opacity, title]) =>
   `      <Rule><Name>${title}</Name><Title>${title}</Title><ogc:Filter>${equals('notification', value)}</ogc:Filter>${scale(0, FAR)}<PolygonSymbolizer><Fill>${css('fill', color)}${css('fill-opacity', opacity)}</Fill></PolygonSymbolizer></Rule>`)
 

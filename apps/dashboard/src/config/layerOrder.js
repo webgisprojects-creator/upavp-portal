@@ -39,7 +39,8 @@ export function layerRole(id) {
 }
 
 export function drawOrder(id) {
-  return DATA_Z_INDEX[layerRole(id)] ?? DEFAULT_Z_INDEX
+  // Dhara 32 lies inside Dhara 28 and is drawn above it
+  return (DATA_Z_INDEX[layerRole(id)] ?? DEFAULT_Z_INDEX) + (id === 'dhara-32' ? 1 : 0)
 }
 
 // Filled and overlay layers that benefit from transparency control get a slider in the panel.

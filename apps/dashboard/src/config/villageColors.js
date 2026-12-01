@@ -12,6 +12,6 @@ export const VILLAGE_COLORS = [
 
 // how the land stands in the acquisition: the tint of the cadastral fill (same colours as the Dhara lines)
 export const NOTIFICATION_TINTS = [
-  { value: 'Dhara 32', label: 'Dhara 32: land finally declared', color: '#d7191c' },
+  { value: 'Dhara 32', label: 'Dhara 32: land finally declared', color: '#0d47a1' },
   { value: 'Dhara 28 only', label: 'Dhara 28 only: preliminary notification', color: '#ffd600' },
 ]

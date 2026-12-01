@@ -3,7 +3,7 @@
 <StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc">
   <NamedLayer><Name>Planning:vrindavan_cadastral</Name><UserStyle><Name>vr_cadastral_village</Name><Title>Village cadastral</Title>
     <FeatureTypeStyle>
-      <Rule><Name>Dhara 32: land finally declared</Name><Title>Dhara 32: land finally declared</Title><ogc:Filter><ogc:PropertyIsEqualTo><ogc:PropertyName>notification</ogc:PropertyName><ogc:Literal>Dhara 32</ogc:Literal></ogc:PropertyIsEqualTo></ogc:Filter><MaxScaleDenominator>17000</MaxScaleDenominator><PolygonSymbolizer><Fill><CssParameter name="fill">#d7191c</CssParameter><CssParameter name="fill-opacity">0.2</CssParameter></Fill></PolygonSymbolizer></Rule>
+      <Rule><Name>Dhara 32: land finally declared</Name><Title>Dhara 32: land finally declared</Title><ogc:Filter><ogc:PropertyIsEqualTo><ogc:PropertyName>notification</ogc:PropertyName><ogc:Literal>Dhara 32</ogc:Literal></ogc:PropertyIsEqualTo></ogc:Filter><MaxScaleDenominator>17000</MaxScaleDenominator><PolygonSymbolizer><Fill><CssParameter name="fill">#0d47a1</CssParameter><CssParameter name="fill-opacity">0.2</CssParameter></Fill></PolygonSymbolizer></Rule>
       <Rule><Name>Dhara 28 only: preliminary notification</Name><Title>Dhara 28 only: preliminary notification</Title><ogc:Filter><ogc:PropertyIsEqualTo><ogc:PropertyName>notification</ogc:PropertyName><ogc:Literal>Dhara 28 only</ogc:Literal></ogc:PropertyIsEqualTo></ogc:Filter><MaxScaleDenominator>17000</MaxScaleDenominator><PolygonSymbolizer><Fill><CssParameter name="fill">#ffd600</CssParameter><CssParameter name="fill-opacity">0.24</CssParameter></Fill></PolygonSymbolizer></Rule>
     </FeatureTypeStyle>
     <FeatureTypeStyle>
