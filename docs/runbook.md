@@ -62,6 +62,7 @@ After the PR is merged and CD has deployed it:
 2. Mark the cut-over so the sync script can never overwrite layers published on the dedicated server: `ssh db-primary 'sudo touch /var/lib/geoserver-upavp/CUTOVER_DONE'`
 3. From now on publish layers and edit styles on the DEDICATED GeoServer (it listens on 127.0.0.1 and the portal servers only; use an SSH tunnel: `ssh -L 8081:127.0.0.1:8081 db-primary`, then http://localhost:8081/geoserver/web/; admin password: `/root/upavp_geo_setup/geoserver_admin.txt` on db-primary, root only). Changes made on the shared GeoServer no longer reach the portal.
 4. The Masterplan 2031 layer and its colours are published with `infra/geoserver-local/publish-masterplan.sh` (style in `geoserver/styles/planning/`; the usage is at the top of the script). Run it again after changing the style or rebuilding the GeoServer.
+5. Vrindavan data tables (schema `lucknow`): `vrindavan_layout` (plots), `sector_boundary`, `vrindavan_roads`, `vrindavan_railway`. Replaced tables are kept in schema `lucknow_backup`. The plot colours by scheme are generated with `node geoserver/tools/make_scheme_style.mjs` from `apps/dashboard/src/config/schemeColors.js`; roads and railway styles are in `geoserver/styles/planning/`.
 4. Roll back = revert the PR (nginx points at the shared GeoServer again).
 
 Before the cut-over, `infra/geoserver-local/sync-config.sh` copies the UPAVP workspaces from the shared to the dedicated server (it refuses to run once the marker exists).

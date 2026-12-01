@@ -113,6 +113,8 @@ const planningLayers = [
     layer: 'Planning:vrindavan_sector_6_landuse',
     defaultVisible: false,
   },
+  { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads' },
+  { id: 'vrindavan-railway', name: 'Railway Line', layer: 'Planning:vrindavan_railway' },
   { id: 'vrindavan-scheme-boundary', name: 'Vrindavan Scheme Boundary', layer: 'Planning:vrindavan_scheme_boundary' },
   { id: 'vrindavan-sector-boundary', name: 'Vrindavan Sector Boundary', layer: 'Planning:sector_boundary' },
 ]

@@ -98,12 +98,17 @@ describe('layer drawing order', () => {
     expect(['vrindavan-sector6-landuse', 'katra-lulc', 'sikandra-railway'].some(hasMapLegend)).toBe(false)
   })
 
-  it('keeps all data above the basemap imagery but below the hybrid labels and the highlights', () => {
+  it('draws the Vrindavan railway line over the plots and lists it in the legend', () => {
+    expect(drawOrder('vrindavan-railway')).toBeGreaterThan(drawOrder('vrindavan-layout'))
+    expect(hasMapLegend('vrindavan-railway')).toBe(true)
+  })
+
+  it('keeps all data above the basemap imagery and the hybrid place names above the data and highlights', () => {
     for (const id of [...katra, ...sikandra, ...lucknow]) {
       expect(drawOrder(id)).toBeGreaterThan(BASEMAP_Z_INDEX.imagery)
       expect(drawOrder(id)).toBeLessThan(BASEMAP_Z_INDEX.labels)
     }
-    expect(BASEMAP_Z_INDEX.labels).toBeLessThan(900)
+    expect(BASEMAP_Z_INDEX.labels).toBeGreaterThan(1000)
   })
 
   it('lists layers topmost first without changing the input', () => {
