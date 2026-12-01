@@ -66,6 +66,8 @@ function selectRawColumns() {
           ${columns.layoutArea}::text AS area,
           ${columns.sourceArea}::text AS area_sq_m,
           ${columns.status}::text AS status,
+          nature::text AS nature,
+          counts_as_property::text AS counts_as_property,
           ${columns.sourceArea}::double precision AS source_area_sq_m`
 }
 

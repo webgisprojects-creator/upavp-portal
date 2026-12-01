@@ -318,3 +318,6 @@
 .selection-chip__swatch { flex: none; width: 14px; height: 14px; border: 2px solid #e53900; border-radius: 4px; background: rgb(255 235 59 / 60%); }
 .selection-chip button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--surface-sunk); color: var(--ink-500); cursor: pointer; }
 .selection-chip button:hover { background: var(--brand-100); color: var(--brand-700); }
+
+.lulc-chart__note { margin: var(--s4) 0 0; padding: var(--s3); border-radius: var(--r-control); background: var(--surface-sunk); color: var(--ink-700); font-size: var(--text-xs); line-height: 1.5; }
+.lulc-chart__note strong { display: block; margin-bottom: 2px; }

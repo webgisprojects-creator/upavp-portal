@@ -249,7 +249,7 @@ function MapContainer({
         const look = dssFeatureStyle({
           theme,
           value: feature.get(dssThemeProperty(theme)),
-          landUse: feature.get('landUse'),
+          nature: feature.get('nature'),
           zoom: map.getView().getZoom() ?? 0,
           selectedCount: selection?.featureCount ?? 0,
         })
@@ -740,7 +740,9 @@ function MapContainer({
         source.addFeatures(features)
         // The Vrindavan chart changes its categories at zoom 16: do not let the zoom-to-selection cross that level and
         // clear the selection it has just made.
-        const maxZoom = 17
+        const zoomStyled = layers.some((item) => item.zoomStyle && item.layer === selectedLayer.layer)
+        const zoomNow = mapInstance.getView().getZoom() ?? 0
+        const maxZoom = zoomStyled ? (zoomNow >= 16 ? 19 : 15.9) : 17
         const view = mapInstance.getView()
         const extent = source.getExtent()
         const fitZoom = view.getZoomForResolution(view.getResolutionForExtent(extent, mapInstance.getSize().map((n) => Math.max(n - 140, 50))))

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
-import { buildLayoutChartClasses } from '../lib/layoutChart.js'
+import { buildLayoutChartClasses, buildPublicLand } from '../lib/layoutChart.js'
 import { themeChartColor } from '../config/dssThemes.js'
 import { schemeColor } from '../config/schemeColors.js'
 import { schemeKey } from '../lib/vrindavan.js'
@@ -129,6 +129,7 @@ function LulcChart({
     classes: [],
     categoryProperty: '',
     subclassProperty: '',
+    publicLand: [],
     error: '',
   })
   const scopeKey = JSON.stringify(layoutChartScope)
@@ -163,7 +164,8 @@ function LulcChart({
           }
           if (controller.signal.aborted) return
           const classes = buildLayoutChartClasses(summary.rows, categoryProperty, JSON.parse(scopeKey))
-          const nextState = { key: requestKey, classes, categoryProperty, subclassProperty: '', error: '' }
+          const publicLand = categoryProperty === 'scheme' ? [] : buildPublicLand(summary.rows, JSON.parse(scopeKey))
+          const nextState = { key: requestKey, classes, categoryProperty, subclassProperty: '', publicLand, error: '' }
           chartCache.set(requestKey, { at: Date.now(), state: nextState })
           setChartState(nextState)
           return
@@ -553,6 +555,12 @@ function LulcChart({
               </div>
             ))}
           </div>
+          {chartState.publicLand?.length > 0 && (
+            <p className="lulc-chart__note">
+              <strong>Public land, shown on the map but not counted here:</strong>{' '}
+              {chartState.publicLand.map(({ name, area }) => `${name} ${area.toLocaleString(undefined, { maximumFractionDigits: 1 })} ha`).join(' · ')}
+            </p>
+          )}
         </div>
       )}
     </aside>

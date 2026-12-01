@@ -12,18 +12,11 @@ const blank = (column) => `<ogc:Or><ogc:PropertyIsNull><ogc:PropertyName>${colum
 // the ways the data writes a class (the status column spells "Alloted")
 // written exactly as in the data: the map server compares capitals, whatever matchCase says
 const VALUES = { allotted: ['Alloted', 'Allotted'], vacant: ['Vacant'], park: ['Park'], residential: ['Residential'], 'non residential': ['Non Residential'] }
-// Plots with no property type are mostly parks, schools, utilities and roads: not for sale, so there is nothing more to record.
-// They are told apart by the words of their category (the same ideas as the portal's land-use rules) and drawn in the colour of
-// their nature. Lower case first, because the map server compares capitals.
-const AMENITY_WORDS = {
-  park: ['park', 'green', 'garden', 'play', 'forest', 'plantation'],
-  institutional: ['school', 'college', 'institution', 'hospital', 'health', 'nursing', 'community', 'police', 'trauma', 'convention', 'creche', 'anganwadi', 'dispensary', 'library', 'temple', 'mosque', 'church', 'religious', 'club', 'heritage', 'cultural'],
-  'public-utility': ['utility', 'oht', 'tubewell', 'substation', 'sub station', 'power', 'toilet', 'kuda', 'tower', 'graveyard', 'bus ', 'parking', 'waste', 'sewage', 'stp', 'water tank', 'transformer'],
-  road: ['road'],
-}
-const like = (word) => `<ogc:PropertyIsLike wildCard="%" singleChar="_" escapeChar="!"><ogc:Function name="strToLowerCase"><ogc:PropertyName>category</ogc:PropertyName></ogc:Function><ogc:Literal>%${word}%</ogc:Literal></ogc:PropertyIsLike>`
-const anyOf = (words) => `<ogc:Or>${words.map(like).join('')}</ogc:Or>`
-const ALL_WORDS = Object.values(AMENITY_WORDS).flat()
+// Public land (parks, green belt, schools, utilities, roads, railway land) is told apart by the column `nature`, which the database
+// works out from the editable rules in lucknow.category_nature. Nothing is guessed here: change a rule, refresh, and the map,
+// the charts and the analysis all follow.
+const NATURE_OF_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', 'public-utility': 'utility', road: 'road', 'railway-land': 'railway-land' }
+const natureIs = (value) => `<ogc:PropertyIsEqualTo><ogc:PropertyName>nature</ogc:PropertyName><ogc:Literal>${value}</ogc:Literal></ogc:PropertyIsEqualTo>`
 const symbol = (color) =>
   `<PolygonSymbolizer><Fill>${css('fill', color)}${sldFillOpacity('plots')}</Fill><Stroke>${css('stroke', '#3a3a3a')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
 const hatched = () => `<PolygonSymbolizer><Fill>${css('fill', '#ffffff')}${sldFillOpacity('plots')}</Fill></PolygonSymbolizer><PolygonSymbolizer><Fill><GraphicFill><Graphic><Mark><WellKnownName>shape://slash</WellKnownName><Stroke>${css('stroke', '#90a4ae')}${css('stroke-width', 0.8)}</Stroke></Mark><Size>10</Size></Graphic></GraphicFill></Fill><Stroke>${css('stroke', '#37474f')}${css('stroke-width', 0.7)}</Stroke></PolygonSymbolizer>`
@@ -38,21 +31,23 @@ const label = (column, scales, size) => `      <Rule><Name>${column} labels</Nam
 function style(name, title, themeId, column) {
   const rules = DSS_THEMES[themeId].classes.map(({ key, label: text, color, missing }) => {
     let filter = '<ElseFilter/>'
-    const amenity = themeId === 'propertyType' ? AMENITY_WORDS[key] : undefined
-    if (amenity) {
-      // a category that fits two groups belongs to the first one only (park, then institutional, then utility, then road)
-      const earlier = Object.values(AMENITY_WORDS).slice(0, Object.keys(AMENITY_WORDS).indexOf(key)).flat()
-      const mine = `<ogc:And>${blank(column)}${anyOf(amenity)}${earlier.length ? `<ogc:Not>${anyOf(earlier)}</ogc:Not>` : ''}</ogc:And>`
-      filter = `<ogc:Filter>${key === 'park' ? `<ogc:Or>${equals(column, 'Park')}${mine}</ogc:Or>` : mine}</ogc:Filter>`
-    }
-    else if (key === 'unknown' && themeId === 'propertyType') filter = `<ogc:Filter><ogc:And>${blank(column)}<ogc:Not>${anyOf(ALL_WORDS)}</ogc:Not></ogc:And></ogc:Filter>`
+    const nature = themeId === 'propertyType' ? NATURE_OF_KEY[key] : undefined
+    if (nature) filter = `<ogc:Filter>${natureIs(nature)}</ogc:Filter>`
+    else if (key === 'unknown' && themeId === 'propertyType') filter = `<ogc:Filter><ogc:And>${blank(column)}<ogc:PropertyIsNull><ogc:PropertyName>nature</ogc:PropertyName></ogc:PropertyIsNull></ogc:And></ogc:Filter>`
     else if (key === 'unknown') filter = `<ogc:Filter>${blank(column)}</ogc:Filter>`
     else if (key !== 'other') {
       const values = VALUES[key] ?? [key]
       filter = `<ogc:Filter>${values.length > 1 ? `<ogc:Or>${values.map((v) => equals(column, v)).join('')}</ogc:Or>` : equals(column, values[0])}</ogc:Filter>`
     }
+    // by allotment status, public land has no status: it is drawn in one neutral colour (rule below) and kept out of the others
+    if (themeId === 'status' && filter.startsWith('<ogc:Filter>')) {
+      filter = filter.replace('<ogc:Filter>', '<ogc:Filter><ogc:And><ogc:PropertyIsNull><ogc:PropertyName>nature</ogc:PropertyName></ogc:PropertyIsNull>').replace('</ogc:Filter>', '</ogc:And></ogc:Filter>')
+    }
     return `      <Rule><Name>${text}</Name><Title>${text}</Title>${filter}${missing ? hatched() : symbol(color)}</Rule>`
   })
+  if (themeId === 'status') {
+    rules.unshift(`      <Rule><Name>Public land, no status</Name><Title>Public land (parks, schools, roads...): no status</Title><ogc:Filter><ogc:Not><ogc:PropertyIsNull><ogc:PropertyName>nature</ogc:PropertyName></ogc:PropertyIsNull></ogc:Not></ogc:Filter>${symbol('#cfd8dc')}</Rule>`)
+  }
   const sld = `<?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated by geoserver/tools/make_plot_styles.mjs from apps/dashboard/src/config/dssThemes.js. Do not edit by hand. -->
 <StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc">

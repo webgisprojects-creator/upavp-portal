@@ -11,6 +11,9 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
       if (!scope.schemeValues.includes(row.scheme) && !(scope.includeUnspecified && unspecified)) continue
     }
     if (scope?.sectorValues != null && !scope.sectorValues.includes(row.sector)) continue
+    // public land (parks, green belt, schools, utilities, roads, railway land) is not a property: the type and status charts leave it
+    // out, the scheme chart (the area of the scheme) keeps it
+    if (row.counts_as_property === false && categoryProperty !== LAYOUT_FIELDS.scheme) continue
     const raw = String(row[categoryProperty] ?? '').trim()
     let name = raw || (isPropertyType ? 'Null' : categoryProperty === 'status' ? 'Other or unspecified' : 'Unspecified')
     if (isPropertyType) {
@@ -39,4 +42,22 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     .sort(categoryProperty === LAYOUT_FIELDS.scheme
       ? (a, b) => Number(a.name === 'Unspecified') - Number(b.name === 'Unspecified') || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
       : (a, b) => b.area - a.area)
+}
+
+const NATURE_NAMES = { park: 'Parks', 'green-belt': 'Green belt', institutional: 'Schools, hospitals and community', utility: 'Utilities', road: 'Roads', 'railway-land': 'Railway land' }
+
+// the public land the type and status charts leave out: [{ name, area }] largest first, same scope as the chart
+export function buildPublicLand(rows, scope = null) {
+  const totals = new Map()
+  for (const row of rows) {
+    if (row.counts_as_property !== false) continue
+    if (scope?.schemeValues != null) {
+      const unspecified = row.scheme == null || row.scheme === ''
+      if (!scope.schemeValues.includes(row.scheme) && !(scope.includeUnspecified && unspecified)) continue
+    }
+    if (scope?.sectorValues != null && !scope.sectorValues.includes(row.sector)) continue
+    const name = NATURE_NAMES[row.nature] ?? 'Other public land'
+    totals.set(name, (totals.get(name) || 0) + Number(row.area_ha || 0))
+  }
+  return [...totals].map(([name, area]) => ({ name, area })).sort((a, b) => b.area - a.area)
 }

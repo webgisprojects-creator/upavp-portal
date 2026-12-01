@@ -18,8 +18,9 @@ describe('DSS parcel colours', () => {
   })
 
   it('names a plot without a property type by its nature', () => {
-    const colour = (landUse) => dssFeatureStyle({ theme: 'propertyType', value: '', landUse, zoom: 17, selectedCount: 20 })
-    expect(colour('open-space').fillColor).toBe(themeColor('propertyType', 'park'))
+    const colour = (nature) => dssFeatureStyle({ theme: 'propertyType', value: '', nature, zoom: 17, selectedCount: 20 })
+    expect(colour('park').fillColor).toBe(themeColor('propertyType', 'x', 'park'))
+    expect(colour('green-belt').fillColor).not.toBe(colour('park').fillColor)
     expect(colour('institutional').fillColor).not.toBe(colour(undefined).fillColor)
     expect(colour(undefined).missing).toBe(true)
   })

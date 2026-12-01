@@ -5,8 +5,8 @@ import { opacityAtZoom } from '../config/zoomOpacity.js'
 export const DOT_MAX_FEATURES = 600
 export const DOT_BELOW_ZOOM = 16
 
-export function dssFeatureStyle({ theme, value, landUse, zoom, selectedCount }) {
-  const { color: fillColor, missing = false } = themeClass(theme, value ?? '', landUse)
+export function dssFeatureStyle({ theme, value, nature, zoom, selectedCount }) {
+  const { color: fillColor, missing = false } = themeClass(theme, value ?? '', nature)
   return {
     fillColor,
     fillOpacity: opacityAtZoom('plots', zoom), // the same as the map server's plot styles: lighter when zoomed in
