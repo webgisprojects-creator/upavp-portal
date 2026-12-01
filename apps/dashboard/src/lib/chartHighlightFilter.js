@@ -10,7 +10,10 @@ export function buildChartHighlightFilter(selection, scopeFilter = '') {
   const normalizedProperty = `strToLowerCase(${trimmedProperty})`
   let filter
 
-  if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Null') {
+  const fromCategory = categoryProperty === LAYOUT_FIELDS.propertyType ? /^(.*) \(from category\)$/.exec(className) : null
+  if (fromCategory) {
+    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND property_type_inferred='${escapeCqlValue(fromCategory[1])}' AND counts_as_property = true`
+  } else if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Null') {
     // parks, schools, utilities and roads have no property type by nature: they are public land, not "not recorded"
     filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND counts_as_property = true`
   } else if (categoryProperty === LAYOUT_FIELDS.propertyType) {

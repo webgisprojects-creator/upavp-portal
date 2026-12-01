@@ -14,7 +14,10 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     // public land (parks, green belt, schools, utilities, roads, railway land) is not a property: the type and status charts leave it
     // out, the scheme chart (the area of the scheme) keeps it
     if (row.counts_as_property === false && categoryProperty !== LAYOUT_FIELDS.scheme) continue
-    const raw = String(row[categoryProperty] ?? '').trim()
+    let raw = String(row[categoryProperty] ?? '').trim()
+    // no recorded type but a clear category: counted as that type, named so that it is not mistaken for a PEMS record
+    const inferred = isPropertyType && (!raw || raw.toLowerCase() === 'null') ? row.property_type_inferred : null
+    if (inferred) raw = inferred
     let name = raw || (isPropertyType ? 'Null' : categoryProperty === 'status' ? 'Other or unspecified' : 'Unspecified')
     if (isPropertyType) {
       const normalized = raw.toLowerCase()
@@ -33,6 +36,7 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     }
     const area = Number(row.area_ha)
     if (!Number.isFinite(area) || area < 0) throw new Error('Backend returned an invalid chart area.')
+    if (inferred) name = `${name} (from category)`
     const key = isPropertyType ? name.toLowerCase() : name
     names.set(key, names.get(key) ?? name)
     totals.set(key, (totals.get(key) || 0) + area)

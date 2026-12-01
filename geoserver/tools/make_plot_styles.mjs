@@ -33,11 +33,16 @@ function style(name, title, themeId, column) {
     let filter = '<ElseFilter/>'
     const nature = themeId === 'propertyType' ? NATURE_OF_KEY[key] : undefined
     if (nature) filter = `<ogc:Filter>${natureIs(nature)}</ogc:Filter>`
-    else if (key === 'unknown' && themeId === 'propertyType') filter = `<ogc:Filter><ogc:And>${blank(column)}<ogc:PropertyIsNull><ogc:PropertyName>nature</ogc:PropertyName></ogc:PropertyIsNull></ogc:And></ogc:Filter>`
+    else if (key === 'unknown' && themeId === 'propertyType') filter = `<ogc:Filter><ogc:And>${blank(column)}<ogc:PropertyIsNull><ogc:PropertyName>nature</ogc:PropertyName></ogc:PropertyIsNull><ogc:PropertyIsNull><ogc:PropertyName>property_type_inferred</ogc:PropertyName></ogc:PropertyIsNull></ogc:And></ogc:Filter>`
     else if (key === 'unknown') filter = `<ogc:Filter>${blank(column)}</ogc:Filter>`
     else if (key !== 'other') {
       const values = VALUES[key] ?? [key]
       filter = `<ogc:Filter>${values.length > 1 ? `<ogc:Or>${values.map((v) => equals(column, v)).join('')}</ogc:Or>` : equals(column, values[0])}</ogc:Filter>`
+    }
+    // a plot with no recorded type but a clear category (db/infer-property-type.sql) is drawn as the type its category says
+    if (themeId === 'propertyType' && (key === 'residential' || key === 'non residential')) {
+      const inferred = key === 'residential' ? 'Residential' : 'Non Residential'
+      filter = filter.replace('</ogc:Filter>', '').replace('<ogc:Filter>', `<ogc:Filter><ogc:Or>`) + `<ogc:And>${blank(column)}<ogc:PropertyIsEqualTo><ogc:PropertyName>property_type_inferred</ogc:PropertyName><ogc:Literal>${inferred}</ogc:Literal></ogc:PropertyIsEqualTo></ogc:And></ogc:Or></ogc:Filter>`
     }
     // by allotment status, public land has no status: it is drawn in one neutral colour (rule below) and kept out of the others
     if (themeId === 'status' && filter.startsWith('<ogc:Filter>')) {

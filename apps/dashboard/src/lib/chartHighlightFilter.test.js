@@ -9,6 +9,11 @@ describe('chart highlight filters', () => {
       .toBe("(property_t IS NULL OR strTrim(property_t)='' OR strToLowerCase(strTrim(property_t))='null') AND counts_as_property = true")
   })
 
+  it('highlights plots whose type was worked out from the category', () => {
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (from category)' }))
+      .toContain("property_type_inferred='Residential'")
+  })
+
   it('matches normalized property statuses and adds active layout scope', () => {
     expect(buildChartHighlightFilter(
       { categoryProperty: 'status', className: 'Alloted' },
