@@ -321,3 +321,9 @@
 
 .lulc-chart__note { margin: var(--s4) 0 0; padding: var(--s3); border-radius: var(--r-control); background: var(--surface-sunk); color: var(--ink-700); font-size: var(--text-xs); line-height: 1.5; }
 .lulc-chart__note strong { display: block; margin-bottom: 2px; }
+
+.lulc-chart--empty { display: grid; align-content: start; gap: var(--s3); }
+.lulc-chart--empty h2 { margin: 0; font-size: var(--text-lg); color: var(--ink-900); }
+.lulc-chart--empty p { margin: 0; color: var(--ink-500); font-size: var(--text-sm); line-height: 1.5; }
+.lulc-chart__action { min-height: var(--control-h); padding: 0 var(--s4); border: 0; border-radius: var(--r-control); background: var(--brand-700); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.lulc-chart__action:hover { background: var(--brand-800); }

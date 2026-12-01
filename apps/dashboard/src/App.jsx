@@ -513,6 +513,12 @@ function App() {
               filters={dss.filters}
               onChartSelect={handleDssChartSelect}
             />
+          ) : city === 'lucknow' && !isLayoutChart ? (
+            <aside className="lulc-chart lulc-chart--empty" aria-label="Chart">
+              <h2>Charts follow a layer</h2>
+              <p>The area chart and its highlight work on the Vrindavan Plot Layout. Switch it on to see plots by scheme, type or status.</p>
+              <button type="button" className="lulc-chart__action" onClick={() => handleLayerToggle('vrindavan-layout')}>Show Vrindavan Plot Layout</button>
+            </aside>
           ) : (
             <LulcChart
               city={city}

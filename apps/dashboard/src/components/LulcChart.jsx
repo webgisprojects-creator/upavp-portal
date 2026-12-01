@@ -401,7 +401,7 @@ function LulcChart({
       <div className="lulc-chart__header">
         <div>
           <h2>{chartTitle}</h2>
-          <p>{cityNames[city]}</p><hr></hr>
+          <p>{dataLabel === 'layout' ? `Vrindavan Plot Layout · ${cityNames[city]}` : cityNames[city]}</p><hr></hr>
            <p>Select a category to highlight its area on the map.</p>
         </div>
       </div>
