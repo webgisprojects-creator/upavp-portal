@@ -61,6 +61,7 @@ After the PR is merged and CD has deployed it:
 1. Check one small image through the portal: `curl -s -o /dev/null -w '%{http_code} %{content_type}\n' 'https://27.100.38.133/AwasVikas/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image/png&LAYERS=Planning:vrindavan_layout&STYLES=&WIDTH=64&HEIGHT=64&SRS=EPSG:3857&BBOX=9012015,3093779,9013415,3095179'`
 2. Mark the cut-over so the sync script can never overwrite layers published on the dedicated server: `ssh db-primary 'sudo touch /var/lib/geoserver-upavp/CUTOVER_DONE'`
 3. From now on publish layers and edit styles on the DEDICATED GeoServer (it listens on 127.0.0.1 and the portal servers only; use an SSH tunnel: `ssh -L 8081:127.0.0.1:8081 db-primary`, then http://localhost:8081/geoserver/web/; admin password: `/root/upavp_geo_setup/geoserver_admin.txt` on db-primary, root only). Changes made on the shared GeoServer no longer reach the portal.
+4. The Masterplan 2031 layer and its colours are published with `infra/geoserver-local/publish-masterplan.sh` (style in `geoserver/styles/planning/`; the usage is at the top of the script). Run it again after changing the style or rebuilding the GeoServer.
 4. Roll back = revert the PR (nginx points at the shared GeoServer again).
 
 Before the cut-over, `infra/geoserver-local/sync-config.sh` copies the UPAVP workspaces from the shared to the dedicated server (it refuses to run once the marker exists).

@@ -12,6 +12,7 @@ const lucknow = [
   'vrindavan-sector-boundary',
   'dhara-28',
   'dhara-32',
+  'vrindavan-masterplan-2031',
   'vrindavan-scheme-boundary',
 ]
 
@@ -35,8 +36,19 @@ describe('layer drawing order', () => {
     expect(drawOrder('vrindavan-scheme-boundary')).toBeGreaterThan(drawOrder('vrindavan-layout'))
   })
 
-  it('orders the whole Vrindavan stack: village area < layout < sector 6 land use < cadastral < sector boundary < Dhara < scheme', () => {
+  it('keeps the Masterplan behind every thematic layer but above the basemap', () => {
+    expect(layerRole('vrindavan-masterplan-2031')).toBe('masterplan')
+    expect(drawOrder('vrindavan-masterplan-2031')).toBeGreaterThan(BASEMAP_Z_INDEX.imagery)
+    for (const id of lucknow.filter((layerId) => layerId !== 'vrindavan-masterplan-2031')) {
+      expect(drawOrder('vrindavan-masterplan-2031')).toBeLessThan(drawOrder(id))
+    }
+    expect(drawOrder('vrindavan-scheme-boundary')).toBeGreaterThan(drawOrder('vrindavan-masterplan-2031'))
+    expect(hasMapLegend('vrindavan-masterplan-2031')).toBe(true)
+  })
+
+  it('orders the whole Vrindavan stack: Masterplan < village area < layout < sector 6 land use < cadastral < sector boundary < Dhara < scheme', () => {
     const order = [
+      'vrindavan-masterplan-2031',
       'vrindavan-village-boundary',
       'vrindavan-layout',
       'vrindavan-sector6-landuse',
@@ -63,12 +75,19 @@ describe('layer drawing order', () => {
   })
 
   it('offers a transparency slider only for the opaque filled layers', () => {
-    expect(['katra-lulc', 'vrindavan-layout', 'vrindavan-sector6-landuse', 'vrindavan-village-boundary'].every(hasOpacitySlider)).toBe(true)
+    expect([
+      'katra-lulc',
+      'vrindavan-layout',
+      'vrindavan-sector6-landuse',
+      'vrindavan-village-boundary',
+      'vrindavan-masterplan-2031',
+    ].every(hasOpacitySlider)).toBe(true)
     expect(['katra-cadastral', 'katra-village', 'katra-scheme', 'dhara-28', 'dhara-32', 'vrindavan-village-cadastral'].some(hasOpacitySlider)).toBe(false)
   })
 
-  it('limits the map legend to the boundary and cadastral layers shown in the reference', () => {
+  it('includes the zoom-styled plot layout in the map legend', () => {
     expect([
+      'vrindavan-layout',
       'vrindavan-scheme-boundary',
       'dhara-28',
       'dhara-32',
@@ -76,7 +95,7 @@ describe('layer drawing order', () => {
       'vrindavan-village-cadastral',
       'vrindavan-village-boundary',
     ].every(hasMapLegend)).toBe(true)
-    expect(['vrindavan-layout', 'vrindavan-sector6-landuse', 'katra-lulc', 'sikandra-railway'].some(hasMapLegend)).toBe(false)
+    expect(['vrindavan-sector6-landuse', 'katra-lulc', 'sikandra-railway'].some(hasMapLegend)).toBe(false)
   })
 
   it('keeps all data above the basemap imagery but below the hybrid labels and the highlights', () => {

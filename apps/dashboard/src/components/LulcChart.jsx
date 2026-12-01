@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { squareMetersToHectares } from '../lib/areaUnits.js'
 import { buildLayoutChartClasses } from '../lib/layoutChart.js'
+import { DSS_COLORS } from '../config/dssColors.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
 import { getArea } from 'ol/sphere.js'
 import { LAYOUT_FIELDS, findSchemeField, normalizeFieldName } from '../config/layoutFields.js'
@@ -70,16 +72,16 @@ const classColors = {
 }
 
 const propertyTypeColors = {
-  'non residential': '#1376d2',
-  residential: '#d363d5',
-  vacant: '#915609',
-  null: '#d7f5ab',
+  'non residential': DSS_COLORS.propertyType['non residential'],
+  residential: DSS_COLORS.propertyType.residential,
+  vacant: DSS_COLORS.propertyType.vacant,
+  null: DSS_COLORS.propertyType.null,
 }
 
 const propertyStatusColors = {
-  alloted: '#18ced5',
-  vacant: '#e18a13',
-  'other or unspecified': '#e1c58f',
+  alloted: DSS_COLORS.administrativeStatus.allotted,
+  vacant: DSS_COLORS.administrativeStatus.vacant,
+  'other or unspecified': DSS_COLORS.administrativeStatus.other,
 }
 
 const fallbackColors = [
@@ -321,7 +323,7 @@ function LulcChart({
             areaValue != null && areaValue !== '' && Number.isFinite(area)
               ? area
               : feature.getGeometry()
-                ? getArea(feature.getGeometry(), { projection: 'EPSG:3857' }) / 10000
+                ? squareMetersToHectares(getArea(feature.getGeometry(), { projection: 'EPSG:3857' }))
                 : 0
           const classTotals = totals.get(landUseClass) ?? { area: 0, subclasses: new Map() }
           classTotals.area += areaInHectares
@@ -446,7 +448,7 @@ function LulcChart({
           <div
             className="lulc-chart__donut"
             role="group"
-            aria-label={`LULC areas by class, total ${totalArea.toFixed(1)} hectares`}
+            aria-label={`LULC areas by class, total ${totalArea.toLocaleString()} hectares`}
           >
             <svg viewBox="0 0 180 180">
               <circle

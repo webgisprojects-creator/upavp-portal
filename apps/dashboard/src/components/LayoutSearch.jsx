@@ -22,7 +22,7 @@ async function fetchLayout(path, parameters, signal) {
   return data
 }
 
-function LayoutSearch({ map, layer }) {
+function LayoutSearch({ map, layer, onReset }) {
   const highlightSourceRef = useRef(null)
   const requestRef = useRef(null)
   const [schemes, setSchemes] = useState([])
@@ -140,6 +140,19 @@ function LayoutSearch({ map, layer }) {
     }
   }
 
+  function handleReset() {
+    requestRef.current?.abort()
+    requestRef.current = null
+    highlightSourceRef.current?.clear()
+    setSelectedScheme('')
+    setSelectedSector('')
+    setSelectedPlot('')
+    setSectors([])
+    setPlots([])
+    setStatus({ loading: false, error: '', message: '' })
+    onReset?.()
+  }
+
   return (
     <form className="cadastral-search" onSubmit={handleSearch}>
       <div className="cadastral-search__field">
@@ -205,6 +218,13 @@ function LayoutSearch({ map, layer }) {
         disabled={!map || !selectedScheme || !selectedSector || !selectedPlot || status.loading}
       >
         Search
+      </button>
+      <button
+        className="cadastral-search__reset"
+        type="button"
+        onClick={handleReset}
+      >
+        Reset
       </button>
       {status.error && (
         <span className="cadastral-search__status cadastral-search__status--error" role="alert">

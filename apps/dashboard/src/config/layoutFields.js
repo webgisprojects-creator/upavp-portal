@@ -1,6 +1,7 @@
 // Column names of the Vrindavan layout layer (Planning:vrindavan_layout = table lucknow.vrindavan_layout).
 // They live in ONE place because the table was rebuilt once with different column names
-// (propertyty -> property_t, propertyst -> status) and the code, the SLD styles and the database must always agree.
+// (propertyty -> property_t, propertyst -> status). The table also has a `propertyt` column with different values:
+// the map styles colour by `property_t`, so change this only together with the two SLDs.
 // If the table changes again: change it here, then check the two SLDs in the Planning workspace
 // (vrindavan_PropertyType_label_plot_cat, vrindavan_Alloted_label_plot_cat).
 export const LAYOUT_FIELDS = {

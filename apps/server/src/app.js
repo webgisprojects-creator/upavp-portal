@@ -20,6 +20,7 @@ const auth = createAuthRouter(createAuthService(authRepository), { disabled: aut
 const app = express()
 
 app.disable('x-powered-by')
+app.use('/api/dss', express.json({ limit: '16kb' })) // filter values can be long
 app.use(express.json({ limit: '4kb' }))
 
 // open: health (used by the deploy checks) and sign-in. Everything after requireAuth needs a signed-in user.

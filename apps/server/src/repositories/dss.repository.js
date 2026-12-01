@@ -1,0 +1,186 @@
+import { pool } from '../config/db.js'
+
+function quoteIdentifier(identifier) {
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(identifier)) {
+    throw new Error(`Invalid PostgreSQL identifier: ${identifier}`)
+  }
+  return `"${identifier}"`
+}
+
+function qualifiedTable(schema, table) {
+  return `${quoteIdentifier(schema)}.${quoteIdentifier(table)}`
+}
+
+const table = qualifiedTable(
+  process.env.LAYOUT_SCHEMA || 'lucknow',
+  process.env.LAYOUT_TABLE || 'vrindavan_layout',
+)
+
+const columns = {
+  id: quoteIdentifier(process.env.LAYOUT_ID_FIELD || 'gid'),
+  propertyNumber: quoteIdentifier(process.env.LAYOUT_PROPERTY_NUMBER_FIELD || 'plot_no_'),
+  scheme: quoteIdentifier(process.env.LAYOUT_SCHEME_FIELD || 'scheme'),
+  sector: quoteIdentifier(process.env.LAYOUT_SECTOR_FIELD || 'sector'),
+  category: quoteIdentifier(process.env.LAYOUT_CATEGORY_FIELD || 'category'),
+  category1: quoteIdentifier(process.env.LAYOUT_CATEGORY_1_FIELD || 'category_1'),
+  landUse: quoteIdentifier(process.env.LAYOUT_LAND_USE_FIELD || 'landusenam'),
+  propertyId: quoteIdentifier(process.env.LAYOUT_PROPERTY_ID_FIELD || 'property_n'),
+  uniquePropertyId: quoteIdentifier(process.env.LAYOUT_UNIQUE_PROPERTY_FIELD || 'uniqueprop'),
+  enclaveA: quoteIdentifier(process.env.LAYOUT_ENCLAVE_A_FIELD || 'enclavena'),
+  enclaveName: quoteIdentifier(process.env.LAYOUT_ENCLAVE_NAME_FIELD || 'enclavenam'),
+  propertyType: quoteIdentifier(process.env.LAYOUT_PROPERTYT_FIELD || 'propertyt'),
+  propertyTypeLegacy: quoteIdentifier(process.env.LAYOUT_PROPERTY_T_FIELD || 'property_t'),
+  propertyCost: quoteIdentifier(process.env.LAYOUT_PROPERTY_COST_FIELD || 'propertyco'),
+  paidAmount: quoteIdentifier(process.env.LAYOUT_PAID_AMOUNT_FIELD || 'paidamount'),
+  layoutArea: quoteIdentifier(process.env.LAYOUT_AREA_TEXT_FIELD || 'area'),
+  status: quoteIdentifier(process.env.LAYOUT_STATUS_FIELD || 'status'),
+  geometry: quoteIdentifier(process.env.LAYOUT_GEOMETRY_FIELD || 'geom'),
+  sourceArea: quoteIdentifier(process.env.LAYOUT_AREA_FIELD || 'area_sq_m'),
+}
+
+let recordsCache = { at: 0, rows: null }
+let recordsRequest = null
+const RECORD_CACHE_MS = 5 * 60_000
+const SELECTION_EXTENT_CACHE_MS = 5 * 60_000
+const MAX_SELECTION_EXTENT_CACHE_ENTRIES = 12
+const selectionExtentCache = new Map()
+const selectionExtentRequests = new Map()
+const mapFeatureRequests = new Map()
+
+function selectRawColumns() {
+  return `${columns.id}::text AS gid,
+          ${columns.propertyNumber}::text AS plot_no_,
+          ${columns.scheme}::text AS scheme,
+          ${columns.sector}::text AS sector,
+          ${columns.category}::text AS category,
+          ${columns.category1}::text AS category_1,
+          ${columns.landUse}::text AS landusenam,
+          ${columns.propertyId}::text AS property_n,
+          ${columns.uniquePropertyId}::text AS uniqueprop,
+          ${columns.enclaveA}::text AS enclavena,
+          ${columns.enclaveName}::text AS enclavenam,
+          ${columns.propertyTypeLegacy}::text AS property_t,
+          ${columns.propertyType}::text AS propertyt,
+          ${columns.propertyCost}::text AS propertyco,
+          ${columns.paidAmount}::text AS paidamount,
+          ${columns.layoutArea}::text AS area,
+          ${columns.sourceArea}::text AS area_sq_m,
+          ${columns.status}::text AS status,
+          ${columns.sourceArea}::double precision AS source_area_sq_m`
+}
+
+export async function getDssLayoutRecords() {
+  if (recordsCache.rows && Date.now() - recordsCache.at < RECORD_CACHE_MS) return recordsCache.rows
+  if (recordsRequest) return recordsRequest
+  recordsRequest = pool.query(
+    `SELECT ${selectRawColumns()}
+     FROM ${table}
+     ORDER BY ${columns.id}`,
+  ).then((result) => {
+    recordsCache = { at: Date.now(), rows: result.rows }
+    return result.rows
+  }).finally(() => {
+    recordsRequest = null
+  })
+  return recordsRequest
+}
+
+export async function getDssSelectionExtent(ids) {
+  if (!ids.length) return null
+  const cacheKey = ids.join(',')
+  const cached = selectionExtentCache.get(cacheKey)
+  if (cached && Date.now() - cached.at < SELECTION_EXTENT_CACHE_MS) return cached.extent
+  if (cached) selectionExtentCache.delete(cacheKey)
+  if (selectionExtentRequests.has(cacheKey)) return selectionExtentRequests.get(cacheKey)
+
+  const request = pool.query(
+    `SELECT ST_XMin(extent)::double precision AS min_x,
+            ST_YMin(extent)::double precision AS min_y,
+            ST_XMax(extent)::double precision AS max_x,
+            ST_YMax(extent)::double precision AS max_y
+     FROM (
+       SELECT ST_Extent(ST_Transform(${columns.geometry}, 4326)) AS extent
+       FROM ${table}
+       WHERE ${columns.id} = ANY($1::bigint[])
+         AND ${columns.geometry} IS NOT NULL
+         AND NOT ST_IsEmpty(${columns.geometry})
+     ) selected`,
+    [ids],
+  ).then((result) => {
+    const row = result.rows[0]
+    const extent = !row || row.min_x == null || row.min_y == null || row.max_x == null || row.max_y == null
+      ? null
+      : [row.min_x, row.min_y, row.max_x, row.max_y].map(Number)
+
+    selectionExtentCache.set(cacheKey, { at: Date.now(), extent })
+    if (selectionExtentCache.size > MAX_SELECTION_EXTENT_CACHE_ENTRIES) {
+      selectionExtentCache.delete(selectionExtentCache.keys().next().value)
+    }
+    return extent
+  }).finally(() => {
+    selectionExtentRequests.delete(cacheKey)
+  })
+  selectionExtentRequests.set(cacheKey, request)
+  return request
+}
+
+export async function getDssMapFeatures(ids, bbox = null, simplifyToleranceMeters = 0) {
+  if (!ids.length) return []
+  const requestKey = JSON.stringify([ids, bbox, simplifyToleranceMeters])
+  if (mapFeatureRequests.has(requestKey)) return mapFeatureRequests.get(requestKey)
+
+  const candidateEnvelope = `ST_Transform(ST_MakeEnvelope($2, $3, $4, $5, 4326), ST_SRID(${columns.geometry}))`
+  const selectedEnvelope = `ST_Transform(ST_MakeEnvelope($2, $3, $4, $5, 4326), ST_SRID(valid_geometry))`
+  const bboxClause = bbox
+    ? `AND ${columns.geometry} && ${candidateEnvelope}`
+    : ''
+  const intersectsClause = bbox
+    ? `WHERE ST_Intersects(valid_geometry, ${selectedEnvelope})`
+    : ''
+  const toleranceParameter = bbox ? '$6' : '$2'
+  const values = bbox ? [ids, ...bbox, simplifyToleranceMeters] : [ids, simplifyToleranceMeters]
+  const request = pool.query(
+    `WITH candidates AS MATERIALIZED (
+       SELECT ${columns.id}::text AS gid,
+              ${columns.geometry} AS source_geometry
+       FROM ${table}
+       WHERE ${columns.id} = ANY($1::bigint[])
+         AND ${columns.geometry} IS NOT NULL
+         AND NOT ST_IsEmpty(${columns.geometry})
+         ${bboxClause}
+     ),
+     valid_candidates AS MATERIALIZED (
+       SELECT gid,
+              ST_MakeValid(source_geometry) AS valid_geometry
+       FROM candidates
+     ),
+     selected AS MATERIALIZED (
+       SELECT gid,
+              ST_Transform(valid_geometry, 3857) AS geometry
+       FROM valid_candidates
+       ${intersectsClause}
+     ),
+     simplified AS MATERIALIZED (
+       SELECT gid,
+              geometry,
+              ST_SimplifyPreserveTopology(geometry, ${toleranceParameter}::double precision) AS simplified_geometry
+       FROM selected
+     )
+     SELECT gid,
+            ST_AsGeoJSON(ST_Transform(
+              CASE
+                WHEN ${toleranceParameter}::double precision > 0 AND NOT ST_IsEmpty(simplified_geometry)
+                  THEN simplified_geometry
+                ELSE geometry
+              END,
+              4326
+            )) AS geometry
+     FROM simplified
+     ORDER BY gid`,
+    values,
+  ).then((result) => result.rows).finally(() => {
+    mapFeatureRequests.delete(requestKey)
+  })
+  mapFeatureRequests.set(requestKey, request)
+  return request
+}

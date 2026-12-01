@@ -18,7 +18,7 @@
 .cadastral-search__field label {
   padding-left: 2px;
   color: #42566b;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -60,6 +60,24 @@
 
 .cadastral-search__submit:hover:not(:disabled) {
   background: #174f7b;
+}
+
+.cadastral-search__reset {
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 1px solid #cbd6df;
+  border-radius: 5px;
+  background: #f7f9fb;
+  color: #42566b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cadastral-search__reset:hover {
+  border-color: #9eafbd;
+  background: #edf2f6;
 }
 
 .cadastral-search__submit:disabled {

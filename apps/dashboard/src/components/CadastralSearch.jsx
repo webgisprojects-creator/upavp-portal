@@ -27,7 +27,7 @@ async function fetchApi(path, parameters, signal) {
   return data
 }
 
-function CadastralSearch({ map, city, layer }) {
+function CadastralSearch({ map, city, layer, onReset }) {
   const highlightSourceRef = useRef(null)
   const requestRef = useRef(null)
   const [selectedVillage, setSelectedVillage] = useState('')
@@ -181,6 +181,17 @@ function CadastralSearch({ map, city, layer }) {
     }
   }
 
+  function handleReset() {
+    requestRef.current?.abort()
+    requestRef.current = null
+    highlightSourceRef.current?.clear()
+    setSelectedVillage('')
+    setSelectedGata('')
+    setGataNumbers([])
+    setStatus({ loading: false, error: '' })
+    onReset?.()
+  }
+
   return (
     <form className="cadastral-search" onSubmit={handleSearch}>
       <div className="cadastral-search__field cadastral-search__village">
@@ -226,6 +237,13 @@ function CadastralSearch({ map, city, layer }) {
         disabled={!map || !selectedVillage || !selectedGata || status.loading}
       >
          Search
+      </button>
+      <button
+        className="cadastral-search__reset"
+        type="button"
+        onClick={handleReset}
+      >
+        Reset
       </button>
       {status.error && <span className="cadastral-search__status cadastral-search__status--error" role="alert">{status.error}</span>}
       {status.message && <span className="cadastral-search__status" role="status">{status.message}</span>}

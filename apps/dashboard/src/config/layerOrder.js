@@ -2,6 +2,7 @@
 // switched on or first created in (OpenLayers otherwise stacks by creation order).
 //
 // Reasoning (what each SLD actually draws):
+//   masterplan      planning background               -> below every thematic layer
 //   villagearea     Vrindavan village polygons, FILLED dark blue -> the very bottom: the plots are drawn over them
 //   lulc / layout   opaque FILLED polygons          -> the thematic base, everything else must sit above them
 //   landuse         filled plot land use (Vrindavan sector 6) -> just above the layout it refines
@@ -17,9 +18,9 @@
 
 export const BASEMAP_Z_INDEX = { imagery: 0, labels: 100 }
 
-const DATA_Z_INDEX = { villagearea: 5, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
+const DATA_Z_INDEX = { masterplan: 1, villagearea: 5, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
 const DEFAULT_Z_INDEX = 15
-const LEGEND_ROLES = new Set(['villagearea', 'cadastral', 'sector', 'village', 'dhara', 'scheme'])
+const LEGEND_ROLES = new Set(['villagearea', 'layout', 'cadastral', 'sector', 'village', 'dhara', 'masterplan', 'scheme'])
 
 export function layerRole(id) {
   // Lucknow's "Village Boundary" is a FILLED layer (unlike the 3 px black village lines of the other cities), so it is a base layer
@@ -31,6 +32,7 @@ export function layerRole(id) {
   if (id.includes('cadastral')) return 'cadastral'
   if (id.includes('sector')) return 'sector' // after 'landuse': the sector 6 land use layer is a filled layer, not an outline
   if (id.includes('dhara')) return 'dhara'
+  if (id.includes('masterplan')) return 'masterplan'
   if (id.includes('village')) return 'village'
   if (id.includes('scheme')) return 'scheme'
   return 'other'
@@ -40,9 +42,9 @@ export function drawOrder(id) {
   return DATA_Z_INDEX[layerRole(id)] ?? DEFAULT_Z_INDEX
 }
 
-// Opaque filled layers get a transparency slider in the panel (so the basemap can be seen through them).
+// Filled and overlay layers that benefit from transparency control get a slider in the panel.
 export function hasOpacitySlider(id) {
-  return ['lulc', 'layout', 'landuse', 'villagearea'].includes(layerRole(id))
+  return ['lulc', 'layout', 'landuse', 'villagearea', 'masterplan'].includes(layerRole(id))
 }
 
 export function hasMapLegend(id) {

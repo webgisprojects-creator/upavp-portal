@@ -35,11 +35,15 @@ Sign-in is checked by the server (`apps/server`, tables in schema `auth`, nginx 
 The **UPAVP Geo Dashboard**: React 19 + OpenLayers 10 + Vite 8, served at `/AwasVikas/` (the login page redirects there).
 Per city (Katra, Majhola, Hardoi, Ayodhya, Barabanki, Sikandra, Unnao) it shows land use / land cover, cadastral, scheme and village
 boundaries from workspace `Landuse_LULC`; for Lucknow it shows the Vrindavan layout and scheme boundary from workspace `Planning`.
-Layers are single-image WMS requests (`ImageWMS`) through the same-origin `/geoserver/wms` proxy; charts, search boxes and the
-feature-info popup read the same layers through WFS. Basemaps: OSM, Esri satellite, Esri hybrid.
+Layers are single-image WMS requests (`ImageWMS`) through the same-origin `/AwasVikas/geoserver/wms` proxy (the Lucknow
+Masterplan 2031 layer `Planning:masterplan_2031_lucknow` must be published on the dedicated GeoServer). Charts, search boxes and
+the feature-info popup read supported layers through WFS. Basemaps: OSM, Esri satellite, Esri hybrid.
+Lucknow's DSS analysis reads layout records through the API. Prepared records are reused while the repository's source cache is valid;
+viewport map responses contain only geometry and style fields (simplified for the current map resolution), while full popup details are
+loaded on demand when a parcel is clicked.
 * `src/config/layoutFields.js` - **the database column names the Vrindavan layout code depends on** (unit-tested). The SLD styles in
   GeoServer name the same columns, so a renamed column must be changed in both places (see runbook).
-* `src/config/layerOrder.js` - **the drawing order of the map layers**, bottom to top: basemap imagery, LULC / Vrindavan layout (opaque filled
+* `src/config/layerOrder.js` - **the drawing order of the map layers**, bottom to top: basemap imagery, Masterplan 2031 background, LULC / Vrindavan layout (opaque filled
   areas), railway, cadastral (thin parcel lines), village boundary (thick black line + names), **scheme boundary (red dashed, always on top)**,
   then the Esri place-name labels of the Hybrid basemap, then highlights / search overlays (z-index 900+). The layer panel, the legend and the
   click-to-identify popup list layers in the same order, topmost first. A new layer type must be given a place in that file (a test checks it).
@@ -47,7 +51,8 @@ feature-info popup read the same layers through WFS. Basemaps: OSM, Esri satelli
 
 ### nginx site (`infra/nginx/upavp-portal.conf`)
 Serves both apps, proxies **only** read-only OGC requests to GeoServer (`wms|wfs|ows`, GET/HEAD/OPTIONS; the GeoServer web UI and REST API
-return 404), keeps a persistent connection to GeoServer, and caches finished `GetMap` image tiles (server 2 days, browser 1 day).
+return 404), and exposes the search/chart API (GET) and the read-only DSS analysis API (`/AwasVikas/api/dss/`, GET and POST) to
+signed-in visitors.
 
 ### Database (`db/`)
 `upavp_geo` is its own database with its own roles - nothing is shared with the other projects on db-primary.

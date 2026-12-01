@@ -69,12 +69,14 @@ export const layoutColumns = {
 // The totals only change when data is loaded, but computing them scans the whole table: keep the answer for 60 s.
 const CHART_CACHE_MS = 60_000
 let chartCache = { at: 0, rows: null }
+let chartRequest = null
 
 export async function getLayoutChartData() {
   if (chartCache.rows && Date.now() - chartCache.at < CHART_CACHE_MS) return chartCache.rows
+  if (chartRequest) return chartRequest
   const typeColumn = quoteIdentifier(process.env.LAYOUT_PROPERTY_TYPE_FIELD || 'property_t')
   const statusColumn = quoteIdentifier(process.env.LAYOUT_STATUS_FIELD || 'status')
-  const result = await pool.query(
+  chartRequest = pool.query(
     `SELECT ${schemeColumn}::text AS scheme,
             ${sectorColumn}::text AS sector,
             ${typeColumn}::text AS property_t,
@@ -84,8 +86,12 @@ export async function getLayoutChartData() {
               / 10000.0 AS area_ha
      FROM ${layoutTable}
      GROUP BY 1, 2, 3, 4`,
-  )
-  const rows = result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) }))
-  chartCache = { at: Date.now(), rows }
-  return rows
+  ).then((result) => {
+    const rows = result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) }))
+    chartCache = { at: Date.now(), rows }
+    return rows
+  }).finally(() => {
+    chartRequest = null
+  })
+  return chartRequest
 }
