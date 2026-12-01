@@ -61,6 +61,8 @@ expect_code 401 "/AwasVikas/geoserver/Planning/wfs?service=WFS&request=GetFeatur
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'Content-Type: application/json' -d '{}' "$BASE/AwasVikas/api/dss/query")"
 [ "$code" = 401 ] && pass "closed without sign-in: /AwasVikas/api/dss/query ($code)" || fail "/AwasVikas/api/dss/query returned $code (expected 401)"
 
+expect_code 401 /AwasVikas/ortho/ortho.json
+
 # a wrong password is refused (a user that does not exist, so no real account is ever locked by this test)
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'Content-Type: application/json' \
   -d '{"username":"smoke-test","password":"not-a-real-password"}' "$BASE/AwasVikas/api/auth/login")"

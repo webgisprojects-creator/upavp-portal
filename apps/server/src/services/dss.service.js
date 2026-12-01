@@ -66,6 +66,7 @@ const MAIN_CATEGORY_KEYS = new Set([
   'needs-review',
   'plot-use-not-stated',
   'existing-structures',
+  'road',
   'unclassified',
 ])
 

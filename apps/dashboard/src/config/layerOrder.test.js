@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, layerRole, topFirst } from './layerOrder.js'
+import { BASEMAP_Z_INDEX, autoTransparency, drawOrder, hasMapLegend, hasOpacitySlider, layerRole, topFirst } from './layerOrder.js'
 
 // ids exactly as App.jsx defines them
 const katra = ['katra-lulc', 'katra-cadastral', 'katra-scheme', 'katra-village']
@@ -109,6 +109,13 @@ describe('layer drawing order', () => {
       expect(drawOrder(id)).toBeLessThan(BASEMAP_Z_INDEX.labels)
     }
     expect(BASEMAP_Z_INDEX.labels).toBeGreaterThan(1000)
+  })
+
+  it('starts each filled layer a little more transparent than the one above it', () => {
+    expect(autoTransparency(['vrindavan-layout'])).toEqual({ 'vrindavan-layout': 0 })
+    expect(autoTransparency(['vrindavan-masterplan-2031', 'vrindavan-layout', 'vrindavan-sector6-landuse']))
+      .toEqual({ 'vrindavan-sector6-landuse': 0, 'vrindavan-layout': 15, 'vrindavan-masterplan-2031': 30 })
+    expect(autoTransparency([])).toEqual({})
   })
 
   it('lists layers topmost first without changing the input', () => {

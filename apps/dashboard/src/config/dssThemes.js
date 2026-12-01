@@ -15,6 +15,7 @@ export const DSS_THEMES = {
       { key: 'non-residential-untyped', label: 'Non-residential, use not stated', color: '#7a6cf0' },
       { key: 'plot-use-not-stated', label: 'Plot, use not stated', color: '#4fc3d9' },
       { key: 'existing-structures', label: 'Existing structures / encroachment', color: '#c2185b' },
+      { key: 'road', label: 'Road inside the layout', color: '#9aa5ad' },
       { key: 'needs-review', label: 'Records disagree', color: '#f48fb1' },
       { key: 'unclassified', label: 'Land use not recorded', color: '#ffffff', missing: true },
     ],

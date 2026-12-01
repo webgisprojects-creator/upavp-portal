@@ -95,3 +95,11 @@ Keep this table filled in (do **not** put passwords here):
 | Database credentials | `/root/upavp_geo_setup/credentials.txt` on db-primary (root only) or the team password manager |
 | GeoServer admin | GeoServer owner (shared with another portal) |
 | GitHub admin | repository owner |
+
+## Orthophoto (satellite view of Vrindavan)
+
+Tiles live on pre-production in `/var/www/upavp-ortho` (not part of a release). To replace the imagery:
+1. `python geoserver/tools/make_ortho_tiles.py <folder of .tif + .tfw> <empty folder>` (UTM 44N by default).
+2. Upload the folder to `/var/www/upavp-ortho.new`, then swap it with `/var/www/upavp-ortho`.
+3. Copy `extent3857`, `minZoom`, `maxZoom` from its `ortho.json` into `apps/dashboard/src/config/orthophoto.js` and release.
+Browsers keep tiles for a month; use a new folder name and address if a replacement must show immediately.

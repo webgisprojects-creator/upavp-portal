@@ -16,7 +16,7 @@
 // (they are transparent), because under the opaque LULC they were never visible.
 // The place names stay on top of everything, including highlights and selected plots (z-indexes 850-1000).
 
-export const BASEMAP_Z_INDEX = { imagery: 0, labels: 2000 }
+export const BASEMAP_Z_INDEX = { imagery: 0, orthophoto: 0.5, labels: 2000 }
 
 const DATA_Z_INDEX = { masterplan: 1, villagearea: 38, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
 const DEFAULT_Z_INDEX = 15
@@ -45,6 +45,16 @@ export function drawOrder(id) {
 // Filled and overlay layers that benefit from transparency control get a slider in the panel.
 export function hasOpacitySlider(id) {
   return ['lulc', 'layout', 'landuse', 'villagearea', 'masterplan'].includes(layerRole(id))
+}
+
+// The starting transparency of every filled layer that is switched on, so layers lying on each other stay readable
+// without the viewer touching anything: the topmost filled layer is solid, each one below it is 15 points more transparent
+// (at most 45), because the layer underneath is what the layer above has to let through. A layer on its own is never
+// made transparent. The viewer's own slider setting replaces this until reset. Works for any scheme added later: it only
+// needs the layer ids, their draw order and which of them are filled.
+export function autoTransparency(filledVisibleIds) {
+  const ranked = [...filledVisibleIds].sort((a, b) => drawOrder(b) - drawOrder(a))
+  return Object.fromEntries(ranked.map((id, rank) => [id, Math.min(rank * 15, 45)]))
 }
 
 export function hasMapLegend(id) {

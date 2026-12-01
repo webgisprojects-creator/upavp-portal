@@ -734,22 +734,43 @@ height: 73vh;
 }
 
 .layer-panel__transparency {
-  display: grid;
-  grid-template-columns: auto minmax(60px, 1fr) 34px;
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 4px 10px 28px;
+  max-width: 190px;
+  padding: 0 4px 8px 28px;
   color: #69798a;
   font-size: 11px;
 }
 
+.layer-panel__reset {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e8eef4;
+  color: #1e6398;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.layer-panel__reset:hover { background: #d3e1ee; }
+.layer-panel__reset:focus-visible { outline: 2px solid #1e6398; outline-offset: 1px; }
+
 .layer-panel__transparency input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  height: 14px;
   margin: 0;
   accent-color: #1e6398;
+  cursor: pointer;
 }
 
 .layer-panel__transparency output {
+  min-width: 28px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

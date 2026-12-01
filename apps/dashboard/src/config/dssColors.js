@@ -21,6 +21,7 @@ export const DSS_COLORS = Object.freeze({
     'mixed-use': '#c85e26',
     'non-residential-untyped': '#1376d2',
     'needs-review': '#e1c58f',
+    road: '#9aa5ad',
     unclassified: '#d7f5ab',
   }),
 })
