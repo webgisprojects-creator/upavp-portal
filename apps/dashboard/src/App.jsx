@@ -112,9 +112,9 @@ const planningLayers = [
     },
   },
   {
-    id: 'vrindavan-sector6-landuse',
-    name: 'Vrindavan Sector 6 Land Use',
-    layer: 'Planning:vrindavan_sector_6_landuse',
+    id: 'vrindavan-landuse',
+    name: 'Land use (all sectors)',
+    layer: 'Planning:vrindavan_landuse',
     defaultVisible: false,
   },
   { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads' },

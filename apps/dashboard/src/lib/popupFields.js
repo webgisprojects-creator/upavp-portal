@@ -46,6 +46,7 @@ const COLUMN_NAMES = {
 // the columns that mean something for each boundary / road layer: [column, name shown]
 const LAYER_FIELDS = {
   'vrindavan-roads': [['row_label', 'Road width']],
+  'vrindavan-landuse': [['landuse', 'Land use'], ['subclass', 'Sub-class'], ['sector_name', 'Sector'], ['built_status', 'Built or not'], ['landuse_code', 'Code'], ['area_ha', 'Area (hectare)']],
   'vrindavan-railway': [['rail_type', 'Type']],
   'vrindavan-sector-boundary': [['sector_no_', 'Sector']],
   'vrindavan-scheme-boundary': [['yojana_num', 'Scheme']],

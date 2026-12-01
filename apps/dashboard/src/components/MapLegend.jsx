@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
+import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
 import { DSS_THEMES } from '../config/dssThemes.js'
 import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
 import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
@@ -58,6 +59,25 @@ function DssLegend({ theme, onThemeChange, counts }) {
   )
 }
 
+function LanduseLegend() {
+  const groups = [...new Set(LANDUSE_CLASSES.map(({ group }) => group))]
+  return (
+    <section className="map-legend__section" aria-label="Land use of the sectors">
+      <em>Land use of the sectors</em>
+      {groups.map((group) => (
+        <details key={group} className="map-legend__group">
+          <summary>
+            <Swatch color={LANDUSE_CLASSES.find((item) => item.group === group).color} />
+            <span>{group}</span>
+          </summary>
+          {LANDUSE_CLASSES.filter((item) => item.group === group).map(({ value, color }) => <Row key={value} label={value} color={color} />)}
+        </details>
+      ))}
+      <Row label={LANDUSE_NOT_RECORDED.label} color={LANDUSE_NOT_RECORDED.color} missing />
+    </section>
+  )
+}
+
 function MasterplanLegend() {
   return (
     <section className="map-legend__section" aria-label="Masterplan 2031 land use">
@@ -81,7 +101,8 @@ function MapLegend({ plots, items, dss, showMasterplan }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan) return null
   const lines = items.filter(({ id }) => OVERLAY_SYMBOLS[id])
-  const pictures = items.filter(({ id }) => !OVERLAY_SYMBOLS[id])
+  const showLanduse = items.some(({ id }) => id === 'vrindavan-landuse')
+  const pictures = items.filter(({ id }) => !OVERLAY_SYMBOLS[id] && id !== 'vrindavan-landuse')
   return (
     <div className={`map-legend${open ? '' : ' map-legend--closed'}`} aria-label="Map legend">
       <button className="map-legend__toggle" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
@@ -92,6 +113,7 @@ function MapLegend({ plots, items, dss, showMasterplan }) {
         <>
           {dss && <DssLegend {...dss} />}
           {plots && <PlotLegend mode={plots} />}
+          {showLanduse && <LanduseLegend />}
           {showMasterplan && <MasterplanLegend />}
           {lines.length > 0 && (
             <section className="map-legend__section" aria-label="Boundaries and routes">

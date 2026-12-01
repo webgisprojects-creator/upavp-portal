@@ -18,12 +18,12 @@ export const LAYER_INFO = {
     writes: 'Plot type from zoom 17, plot numbers from zoom 18',
     clickable: 'Plot record: category, area, status, payment',
   },
-  'vrindavan-sector6-landuse': {
+  'vrindavan-landuse': {
     group: 'plots',
-    summary: 'Approved land use of Sector 6 (residential, commercial, green and so on).',
-    source: 'Sector 6 land-use plan.',
-    writes: 'Colours only',
-    clickable: 'Land-use class',
+    summary: 'What each block of the 20 sectors is used for (residential, commercial, parks, institutions, utilities), and whether it is built.',
+    source: 'Land-use file of the GIS team (all sectors), classes cleaned.',
+    writes: 'Land-use names from zoom 16',
+    clickable: 'Land use, sub-class, sector, built or not built',
   },
   'vrindavan-masterplan-2031': {
     group: 'plots',
