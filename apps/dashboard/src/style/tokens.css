@@ -25,7 +25,7 @@
   --focus: #1763a0;
 
   /* type */
-  --font: 'Segoe UI', 'Noto Sans', 'Noto Sans Devanagari', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Segoe UI', 'Noto Sans Devanagari', 'Noto Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;

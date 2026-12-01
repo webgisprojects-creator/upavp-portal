@@ -129,9 +129,10 @@
 
 .site-header__title {
   color: #fff;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif;
 }
 
 @media (max-width: 720px) {
