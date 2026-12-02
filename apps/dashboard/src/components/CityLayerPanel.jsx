@@ -1,3 +1,4 @@
+import { opacityAtZoom } from '../config/zoomOpacity.js'
 import { useEffect, useRef, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { drawOrder } from '../config/layerOrder.js'
@@ -158,6 +159,14 @@ function CitySelect({ city, onCityChange }) {
   )
 }
 
+// What the slider shows: the transparency the person actually SEES. Automatically, a layer's fill also thins out as the map zooms in
+// (config/zoomOpacity.js), so the number includes that; once the person moves the slider their value is used as it is.
+const RAMP_OF = { 'vrindavan-layout': 'plots', 'vrindavan-landuse': 'landuse', 'vrindavan-masterplan-2031': 'masterplan' }
+function shownTransparency(id, stacking, custom, zoom) {
+  if (custom || !RAMP_OF[id]) return stacking
+  return Math.min(100, Math.round(100 - (100 - stacking) * opacityAtZoom(RAMP_OF[id], zoom)))
+}
+
 function CityLayerPanel({
   city,
   layers,
@@ -169,6 +178,7 @@ function CityLayerPanel({
   onLayerToggle,
   layerTransparency,
   customTransparency = {},
+  zoom = 15,
   onLayerTransparencyChange,
   onLayerTransparencyReset,
   layoutScope,
@@ -214,7 +224,7 @@ function CityLayerPanel({
                 key={item.id}
                 item={item}
                 visible={Boolean(visibleLayers[item.id])}
-                transparency={layerTransparency[item.id] ?? 0}
+                transparency={shownTransparency(item.id, layerTransparency[item.id] ?? 0, customTransparency[item.id] !== undefined, zoom)}
                 custom={customTransparency[item.id] !== undefined}
                 onToggle={() => onLayerToggle(item.id)}
                 onTransparency={(value) => onLayerTransparencyChange(item.id, value)}

@@ -68,7 +68,7 @@ function LayerCard({ item, visible, transparency, custom, onToggle, onTransparen
             title="Transparency"
             onChange={(event) => onTransparency(Number(event.target.value))}
           />
-          <output>{transparency}%</output>
+          <output className={custom ? 'is-custom' : ''}>{transparency}%{!custom && <em>auto</em>}</output>
           {custom && (
             <button
               type="button"

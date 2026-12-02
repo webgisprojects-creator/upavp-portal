@@ -33,5 +33,6 @@ export function sldFillOpacity(name) {
   const [closest, ...steps] = ZOOM_OPACITY[name]
   const args = [`<ogc:Function name="env"><ogc:Literal>wms_scale_denominator</ogc:Literal><ogc:Literal>8600</ogc:Literal></ogc:Function>`,
     `<ogc:Literal>${closest}</ogc:Literal>`, ...steps.flatMap(([from, value]) => [`<ogc:Literal>${from}</ogc:Literal>`, `<ogc:Literal>${value}</ogc:Literal>`])]
-  return `<CssParameter name="fill-opacity"><ogc:Function name="Categorize">${args.join('')}</ogc:Function></CssParameter>`
+  // `fo` (ENV=fo:0.4 in the request) replaces the ramp: the viewer's own slider value, 1 = solid. Without it the ramp applies.
+  return `<CssParameter name="fill-opacity"><ogc:Function name="env"><ogc:Literal>fo</ogc:Literal><ogc:Function name="Categorize">${args.join('')}</ogc:Function></ogc:Function></CssParameter>`
 }
