@@ -3,8 +3,14 @@
 -- 1. Shapes with NO plot number, NO type, NO category and NO status are not plots: they are road circles, dividers and leftover
 --    pieces. They stop counting as properties. Small ones (< 5,000 m2) are read as part of the road, large ones as land not yet planned.
 -- 2. The plot number carries a code after the slash (19B/K12, 15/GH01, 15/ITP02). Where PEMS has no type, the code gives one, but only
---    codes that matched the recorded type in 100% of the plots that do have one (checked: K, D, A, C, E, L = Residential;
---    CP, COM, COMM, GH, INS, PH, LSC, ITP = Non Residential). It never overwrites property_t.
+--    codes whose meaning is clear from the category text AND matched the recorded type in every plot that has one:
+--      Residential:     K, D, B, C, A, E (lane plots and houses)
+--      Non Residential: COM, COMM, CP (commercial), GH (group housing), INS, INST (institutional), LSC, L (local shopping centre),
+--                       CSC, NH (nursing home), PS, NS, SCH, HS (schools), HC (health centre), ITP (IT plot), HT (hotel plot),
+--                       VP (vegetable plot), ML
+--    Codes that are public land by their meaning: P = park, GB = green belt, UT and OHT = utility (not properties).
+--    Left alone on purpose: PR and PH (premium housing plot, but PEMS records them Non Residential: needs the Parishad's word).
+--    It never overwrites property_t.
 
 CREATE OR REPLACE FUNCTION lucknow.refresh_layout_nature() RETURNS void LANGUAGE sql AS $function$
   UPDATE lucknow.vrindavan_layout l SET nature = r.nature, counts_as_property = COALESCE(r.counts_as_property, true)
@@ -12,6 +18,9 @@ CREATE OR REPLACE FUNCTION lucknow.refresh_layout_nature() RETURNS void LANGUAGE
   LEFT JOIN LATERAL (
     SELECT x.nature, x.counts_as_property FROM (
       SELECT 'park'::text AS nature, false AS counts_as_property, 0 AS priority WHERE lower(trim(COALESCE(t.property_t, ''))) = 'park'
+      UNION ALL
+      SELECT CASE upper(substring(t.plot_no_ from '/\s*([A-Za-z]+)')) WHEN 'P' THEN 'park' WHEN 'GB' THEN 'green-belt' ELSE 'utility' END, false, 4
+       WHERE COALESCE(trim(t.property_t), '') IN ('', 'null') AND upper(substring(t.plot_no_ from '/\s*([A-Za-z]+)')) IN ('P', 'GB', 'UT', 'OHT')
       UNION ALL
       SELECT CASE WHEN ST_Area(t.geom::geography) < 5000 THEN 'road' ELSE 'reserved' END, false, 5
        WHERE COALESCE(trim(t.plot_no_), '') = '' AND COALESCE(trim(t.property_t), '') IN ('', 'null')
@@ -35,13 +44,16 @@ WHERE NOT EXISTS (SELECT 1 FROM lucknow.category_nature n WHERE n.pattern = v.pa
 
 SELECT lucknow.refresh_layout_nature();
 
+UPDATE lucknow.vrindavan_layout SET property_type_inferred = NULL WHERE property_type_inferred IS NOT NULL AND plot_no_ ~ '/' AND upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('L','PH','HT');
 UPDATE lucknow.vrindavan_layout SET property_type_inferred = CASE
-  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('K', 'D', 'A', 'C', 'E', 'L') THEN 'Residential'
-  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('CP', 'COM', 'COMM', 'GH', 'INS', 'PH', 'LSC', 'ITP') THEN 'Non Residential'
+  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('K', 'D', 'B', 'C', 'A', 'E') THEN 'Residential'
+  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('COM', 'COMM', 'CP', 'GH', 'INS', 'INST', 'LSC', 'L', 'CSC', 'NH', 'PS', 'NS', 'SCH', 'HS', 'HC', 'ITP', 'HT', 'VP', 'ML') THEN 'Non Residential'
   WHEN upper(trim(plot_no_)) IN ('COMMERCIAL', 'MULTIPLEX') THEN 'Non Residential'
   WHEN upper(trim(plot_no_)) = 'RESIDENTIAL' THEN 'Residential' END
 WHERE counts_as_property AND property_type_inferred IS NULL
   AND (property_t IS NULL OR trim(property_t) = '' OR lower(trim(property_t)) = 'null');
+
+UPDATE lucknow.vrindavan_layout SET property_type_inferred = NULL WHERE NOT counts_as_property AND property_type_inferred IS NOT NULL;
 
 SELECT counts_as_property, nature, COALESCE(property_type_inferred, '-') inferred, COUNT(*) plots,
        round((SUM(ST_Area(geom::geography)) / 10000)::numeric, 1) ha
