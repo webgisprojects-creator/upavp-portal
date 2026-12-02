@@ -36,7 +36,7 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     }
     const area = Number(row.area_ha)
     if (!Number.isFinite(area) || area < 0) throw new Error('Backend returned an invalid chart area.')
-    if (inferred) name = `${name} (from category)`
+    if (inferred) name = `${name} (inferred)`
     const key = isPropertyType ? name.toLowerCase() : name
     names.set(key, names.get(key) ?? name)
     totals.set(key, (totals.get(key) || 0) + area)

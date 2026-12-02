@@ -10,7 +10,7 @@ describe('chart highlight filters', () => {
   })
 
   it('highlights plots whose type was worked out from the category', () => {
-    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (from category)' }))
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (inferred)' }))
       .toContain("property_type_inferred='Residential'")
   })
 

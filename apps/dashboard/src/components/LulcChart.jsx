@@ -81,7 +81,7 @@ const shownName = (name) => (name === 'Null' || name === 'Unspecified' ? 'Not re
 function getClassColor(name, index, categoryProperty) {
   const normalizedName = name.trim().toLowerCase()
   if (categoryProperty === LAYOUT_FIELDS.propertyStatus) return themeChartColor('status', name)
-  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name.replace(' (from category)', ''))
+  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name.replace(' (inferred)', ''))
   if (categoryProperty === LAYOUT_FIELDS.scheme) return schemeColor(schemeKey(normalizedName === 'unspecified' ? '' : name))
   if (classColors[normalizedName]) return classColors[normalizedName]
   if (normalizedName.includes('canal')) return classColors.canal

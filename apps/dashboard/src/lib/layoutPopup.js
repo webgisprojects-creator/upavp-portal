@@ -38,7 +38,7 @@ export function plotNote(properties) {
   if (nature && NATURE_WORDS[nature]) return { tone: 'public', text: `Public land: ${NATURE_WORDS[nature]}. It is drawn on the map but is not a property for sale, so nothing more is recorded for it.` }
   const inferred = properties?.property_type_inferred
   const recorded = String(properties?.property_t ?? '').trim()
-  if (inferred && (!recorded || recorded.toLowerCase() === 'null')) return { tone: 'inferred', text: `Property type not recorded in PEMS. Read as ${inferred} from its category.` }
+  if (inferred && (!recorded || recorded.toLowerCase() === 'null')) return { tone: 'inferred', text: `Property type not recorded in PEMS. Read as ${inferred} from its plot number or category.` }
   return null
 }
 
