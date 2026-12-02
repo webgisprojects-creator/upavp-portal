@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
 import { buildLayoutChartClasses, buildPublicLand } from '../lib/layoutChart.js'
+import { ROAD_WIDTH_OPTIONS } from '../lib/vrindavan.js'
 import { themeChartColor } from '../config/dssThemes.js'
 import { schemeColor } from '../config/schemeColors.js'
 import { schemeKey } from '../lib/vrindavan.js'
@@ -401,7 +402,10 @@ function LulcChart({
       <div className="lulc-chart__header">
         <div>
           <h2>{chartTitle}</h2>
-          <p>{dataLabel === 'layout' ? `Vrindavan Plot Layout · ${cityNames[city]}` : cityNames[city]}</p><hr></hr>
+          <p>{dataLabel === 'layout' ? `Vrindavan Plot Layout · ${cityNames[city]}` : cityNames[city]}</p>
+          {dataLabel === 'layout' && layoutChartScope?.roadWidth && (
+            <p className="lulc-chart__filter">Only plots on roads: {ROAD_WIDTH_OPTIONS.find(({ value }) => value === layoutChartScope.roadWidth)?.label ?? layoutChartScope.roadWidth}</p>
+          )}<hr></hr>
            <p>Select a category to highlight its area on the map.</p>
         </div>
       </div>

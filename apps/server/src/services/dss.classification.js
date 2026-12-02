@@ -14,6 +14,7 @@ const sourceKeys = [
   'propertyt',
   'status',
   'housing_segment',
+  'blockname',
   'main_road_width_m',
   'plot_area_m2',
   'source_area_sq_m',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildCatalog, layoutFilter, schemeBoundaryFilter, schemeFilter, schemeKey, sectorBoundaryFilter, sectorFilter, sectorNumber,
+  buildCatalog, layoutFilter, roadWidthFilter, matchesRoadWidth, schemeBoundaryFilter, schemeFilter, schemeKey, sectorBoundaryFilter, sectorFilter, sectorNumber,
 } from './vrindavan.js'
 
 // The exact scheme / sector spellings found in lucknow.vrindavan_layout (counts as of 2026-10-29)
@@ -84,5 +84,21 @@ describe('CQL filters', () => {
     expect(sectorBoundaryFilter(null)).toBe('')
     expect(layoutFilter([], null, catalog)).toBe('EXCLUDE')
     expect(layoutFilter(['1'], 99, catalog)).toBe('EXCLUDE')
+  })
+})
+
+describe('road width of the plot', () => {
+  it('turns the choice into a CQL filter and joins it with the others', () => {
+    expect(roadWidthFilter('')).toBe('')
+    expect(roadWidthFilter('>=18')).toBe('main_road_width_m >= 18')
+    expect(roadWidthFilter('<9')).toBe('main_road_width_m < 9')
+    expect(roadWidthFilter("x; DROP")).toBe('')
+  })
+  it('matches rows the same way: no road, no match', () => {
+    expect(matchesRoadWidth(24, '>=18')).toBe(true)
+    expect(matchesRoadWidth(9, '>=18')).toBe(false)
+    expect(matchesRoadWidth(null, '>=18')).toBe(false)
+    expect(matchesRoadWidth(6, '<9')).toBe(true)
+    expect(matchesRoadWidth(null, '')).toBe(true)
   })
 })

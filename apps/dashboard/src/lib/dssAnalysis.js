@@ -14,6 +14,7 @@ export const DEFAULT_DSS_FILTERS = {
   sourcePropertyCo: '',
   sourceHousingSegment: '',
   sourceRoadWidth: '',
+  sourceBlock: '',
   sourceStatus: '',
   paymentStatus: '',
   paymentRangeBy: 'remainingAmount',
@@ -36,6 +37,7 @@ const QUERY_FILTER_KEYS = [
   'sourcePropertyCo',
   'sourceHousingSegment',
   'sourceRoadWidth',
+  'sourceBlock',
   'sourceStatus',
   'paymentStatus',
   'paymentRangeBy',
@@ -52,6 +54,7 @@ const SOURCE_VALUE_FILTERS = new Set([
   'sourcePropertyCo',
   'sourceHousingSegment',
   'sourceRoadWidth',
+  'sourceBlock',
   'sourceStatus',
 ])
 const SOURCE_VALUE_BLANK = '__DSS_SOURCE_BLANK__'
@@ -68,6 +71,7 @@ const CASCADING_FILTER_KEYS = [
   'sourcePropertyCo',
   'sourceHousingSegment',
   'sourceRoadWidth',
+  'sourceBlock',
   'paymentStatus',
 ]
 
