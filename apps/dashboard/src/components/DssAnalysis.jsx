@@ -31,6 +31,7 @@ const PAYMENT_RANGE_MODES = [
   ['remainingAmount', 'Remaining Amount (₹)'],
 ]
 const SOURCE_COLUMN_FILTERS = [
+  ['sourceRoadWidth', 'Main road width (m)'],
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
   ['sourceCategory', 'Category'],
   ['sourceCategory1', 'Sub-category'],
@@ -50,6 +51,7 @@ const FILTER_NAMES = {
   sourceLandUse: 'Land use',
   sourcePropertyCo: 'Property cost',
   sourceHousingSegment: 'Housing group',
+  sourceRoadWidth: 'Main road width',
   mainCategory: 'Land use',
   propertyForm: 'Property form',
   classificationStatus: 'Classification',
@@ -64,7 +66,7 @@ const COLUMN_LABELS = {
   'sourceValues.landusenam': 'Land use', 'sourceValues.property_t': 'Property type', 'sourceValues.propertyt': 'Registered type',
   'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
   remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
-  'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)',
+  'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)', 'sourceValues.plot_area_m2': 'Measured plot area (sq. m)', 'sourceValues.main_road_width_m': 'Main road width (m)',
 }
 
 function formatNumber(value, maximumFractionDigits = 1) {

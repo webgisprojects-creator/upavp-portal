@@ -386,3 +386,19 @@ test('map-feature requests require a viewport bbox', async () => {
     /bbox is required/i,
   )
 })
+
+test('road width analyses keep only properties on roads wide enough, and leave out public land', async () => {
+  const row = (gid, props) => ({ gid, plot_no_: `P-${gid}`, scheme: 'Vrindavan', sector: 'Sector 1', category: 'Commercial Plot', property_t: 'Non Residential',
+    status: 'Alloted', counts_as_property: 'true', main_road_width_m: '18', plot_area_m2: '600', ...props })
+  const rows = [
+    row(1, {}),                                   // commercial, 18 m road: counts
+    row(2, { main_road_width_m: '9' }),           // commercial on a 9 m road: no
+    row(3, { main_road_width_m: '' }),            // no road width known: never matches
+    row(4, { counts_as_property: 'false' }),      // public land: no
+  ]
+  const service = createDssService({ async getDssLayoutRecords() { return rows }, async getDssSelectionExtent() { return null }, async getDssMapFeatures() { return [] } })
+  const commercial = await service.query({ analysisId: 'commercial-wide-roads', filters: {} })
+  assert.equal(commercial.counts.sourceRecordCount, 1)
+  const large = await service.query({ analysisId: 'large-plots-wide-roads', filters: {} })
+  assert.equal(large.counts.sourceRecordCount, 1)
+})
