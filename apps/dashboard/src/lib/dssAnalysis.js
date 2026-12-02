@@ -125,23 +125,53 @@ export function buildDssFilterOptionsRequest(filters) {
   return { analysisId, filters: normalizedFilters }
 }
 
+// A choice narrows the options of every other filter (the server counts each filter's options with all the other choices applied).
+// The other choices are kept; reconcileDssFilters drops the ones the new choice makes impossible.
 export function updateDssFilter(filters, key, value) {
   const next = { ...filters, [key]: value }
-  const index = CASCADING_FILTER_KEYS.indexOf(key)
-  if (index >= 0) {
-    for (const dependentKey of CASCADING_FILTER_KEYS.slice(index + 1)) {
-      next[dependentKey] = ''
-    }
-    if (index < CASCADING_FILTER_KEYS.indexOf('paymentStatus')) {
-      next.paymentRangeBy = 'remainingAmount'
-      next.paymentRangeMin = ''
-      next.paymentRangeMax = ''
-    }
-  }
-  if (key === 'paymentStatus') {
+  if (key === 'paymentStatus' || CASCADING_FILTER_KEYS.includes(key)) {
+    // a payment range belongs to one payment status: any other choice starts it over
     next.paymentRangeBy = 'remainingAmount'
     next.paymentRangeMin = ''
     next.paymentRangeMax = ''
+    if (key !== 'paymentStatus' && next.paymentStatus === 'custom') next.paymentStatus = ''
+  }
+  return next
+}
+
+const BLANK_VALUE = '__DSS_SOURCE_BLANK__'
+// the option lists of a filter response, by filter key: { key: [value, ...] }
+function optionValues(options) {
+  const pick = (list, field = 'value') => (list ?? []).map((item) => String(item[field]))
+  return {
+    scheme: pick(options.schemes),
+    sector: pick(options.sectors),
+    mainCategory: pick(options.mainCategories, 'key'),
+    administrativeStatus: pick(options.administrativeStatuses, 'key'),
+    sourceAreaSqM: pick(options.sourceAreaValues),
+    ...Object.fromEntries(Object.entries(options.sourceValues ?? {}).map(([key, list]) => [key, pick(list)])),
+  }
+}
+
+// Keeps the filters consistent with each other after a choice (nested filters):
+//  1. a choice that the new options no longer contain is dropped (the filter just changed is always kept);
+//  2. a filter left with exactly ONE possible value is filled in for the person, so choosing a plot's sector or type fills in its scheme.
+// Returns the same object when nothing changed.
+export function reconcileDssFilters(filters, options, changedKey) {
+  if (!options) return filters
+  const lists = optionValues(options)
+  let next = filters
+  for (const [key, values] of Object.entries(lists)) {
+    if (key === changedKey || !(key in filters) || !filters[key]) continue
+    if (!values.includes(String(filters[key]))) next = { ...next, [key]: '' }
+  }
+  const choosing = Object.keys(lists).some((key) => key in next && next[key])
+  if (choosing) {
+    for (const [key, values] of Object.entries(lists)) {
+      if (!(key in next) || next[key] || key === 'sourceAreaSqM') continue // a lone recorded area is usually just 0: not worth filling in
+      const real = values.filter((value) => value !== BLANK_VALUE)
+      if (real.length === 1 && values.length === 1) next = { ...next, [key]: real[0] }
+    }
   }
   return next
 }
