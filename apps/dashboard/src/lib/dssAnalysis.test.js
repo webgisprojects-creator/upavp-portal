@@ -4,6 +4,7 @@ import {
   buildDssRequest,
   fetchDssWithRetry,
   mergeDssChartSelection,
+  reconcileDssFilters,
   updateDssFilter,
 } from './dssAnalysis.js'
 
@@ -90,37 +91,32 @@ describe('DSS selection helpers', () => {
     })
   })
 
-  it('clears dependent selections when an upstream filter changes', () => {
+  it('keeps the other choices when one changes, but starts a payment range over', () => {
     expect(updateDssFilter({
-      mainCategory: 'residential',
-      sourcePropertyT: 'Residential',
-      scheme: 'Vrindavan',
-      sector: 'Sector 1',
-      administrativeStatus: 'vacant',
-      sourceAreaSqM: '5000',
-      sourceCategory: 'PLOT',
-      sourceCategory1: 'Plot',
-      sourceLandUse: 'Residential',
-      sourcePropertyCo: '2500000',
-      paymentStatus: 'fully-paid',
-      paymentRangeBy: 'paidAmount',
-      paymentRangeMin: '10',
-      paymentRangeMax: '20',
+      sourcePropertyT: 'Residential', scheme: 'Vrindavan', sector: 'Sector 1', paymentStatus: 'custom',
+      paymentRangeBy: 'paidAmount', paymentRangeMin: '10', paymentRangeMax: '20',
     }, 'scheme', 'Vrindavan Extension')).toMatchObject({
-      sourcePropertyT: '',
-      scheme: 'Vrindavan Extension',
-      sector: '',
-      administrativeStatus: '',
-      sourceAreaSqM: '',
-      sourceCategory: '',
-      sourceCategory1: '',
-      sourceLandUse: '',
-      sourcePropertyCo: '',
-      paymentStatus: '',
-      paymentRangeBy: 'remainingAmount',
-      paymentRangeMin: '',
-      paymentRangeMax: '',
+      sourcePropertyT: 'Residential', scheme: 'Vrindavan Extension', sector: 'Sector 1', paymentStatus: '',
+      paymentRangeBy: 'remainingAmount', paymentRangeMin: '', paymentRangeMax: '',
     })
+  })
+
+  it('drops the choices that no longer exist among the options, keeping the one just changed', () => {
+    const filters = { scheme: 'A', sector: 'Sector 9', sourcePropertyT: 'Vacant', sourceCategory: 'PLOT' }
+    const options = {
+      schemes: [{ value: 'A' }], sectors: [{ value: 'Sector 1' }],
+      sourceValues: { sourcePropertyT: [{ value: 'Vacant' }], sourceCategory: [{ value: 'PLOT' }] },
+    }
+    expect(reconcileDssFilters(filters, options, 'sourcePropertyT')).toEqual({ scheme: 'A', sector: 'Sector 1', sourcePropertyT: 'Vacant', sourceCategory: 'PLOT' }) // Sector 9 is dropped, then the one remaining sector is filled in
+    const unchanged = { scheme: 'A' }
+    expect(reconcileDssFilters(unchanged, options, 'sector')).toBe(unchanged)
+  })
+
+  it('fills in a filter that has only one possible value left', () => {
+    const options = { schemes: [{ value: 'Vrindavan Yojana No.-4' }], sectors: [{ value: 'Sector 19' }, { value: 'Sector 20' }], sourceValues: { sourcePropertyT: [{ value: 'Vacant' }] } }
+    expect(reconcileDssFilters({ scheme: '', sector: 'Sector 19', sourcePropertyT: '', paymentStatus: '' }, options, 'sector')).toMatchObject({ scheme: 'Vrindavan Yojana No.-4', sector: 'Sector 19', sourcePropertyT: 'Vacant' })
+    // nothing chosen yet: nothing is filled in
+    expect(reconcileDssFilters({ scheme: '', sector: '' }, options, '')).toEqual({ scheme: '', sector: '' })
   })
 
   it('clears custom payment bounds when payment status changes', () => {
