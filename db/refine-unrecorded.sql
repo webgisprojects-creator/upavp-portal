@@ -4,8 +4,8 @@
 --    pieces. They stop counting as properties. Small ones (< 5,000 m2) are read as part of the road, large ones as land not yet planned.
 -- 2. The plot number carries a code after the slash (19B/K12, 15/GH01, 15/ITP02). Where PEMS has no type, the code gives one, but only
 --    codes whose meaning is clear from the category text AND matched the recorded type in every plot that has one:
---      Residential:     K, D, B, C, A, E (lane plots and houses)
---      Non Residential: COM, COMM, CP (commercial), GH (group housing), INS, INST (institutional), LSC, L (local shopping centre),
+--      Residential:     K, D, B, C, A, E (lane plots and houses), GH (group housing: a residential use)
+--      Non Residential: COM, COMM, CP (commercial), INS, INST (institutional), LSC, L (local shopping centre),
 --                       CSC, NH (nursing home), PS, NS, SCH, HS (schools), HC (health centre), ITP (IT plot), HT (hotel plot),
 --                       VP (vegetable plot), ML
 --    Codes that are public land by their meaning: P = park, GB = green belt, UT and OHT = utility (not properties).
@@ -46,13 +46,15 @@ SELECT lucknow.refresh_layout_nature();
 
 UPDATE lucknow.vrindavan_layout SET property_type_inferred = NULL WHERE property_type_inferred IS NOT NULL AND plot_no_ ~ '/' AND upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('L','PH','HT');
 UPDATE lucknow.vrindavan_layout SET property_type_inferred = CASE
-  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('K', 'D', 'B', 'C', 'A', 'E') THEN 'Residential'
-  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('COM', 'COMM', 'CP', 'GH', 'INS', 'INST', 'LSC', 'L', 'CSC', 'NH', 'PS', 'NS', 'SCH', 'HS', 'HC', 'ITP', 'HT', 'VP', 'ML') THEN 'Non Residential'
+  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('K', 'D', 'B', 'C', 'A', 'E', 'GH') THEN 'Residential'
+  WHEN upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) IN ('COM', 'COMM', 'CP', 'INS', 'INST', 'LSC', 'L', 'CSC', 'NH', 'PS', 'NS', 'SCH', 'HS', 'HC', 'ITP', 'HT', 'VP', 'ML') THEN 'Non Residential'
   WHEN upper(trim(plot_no_)) IN ('COMMERCIAL', 'MULTIPLEX') THEN 'Non Residential'
   WHEN upper(trim(plot_no_)) = 'RESIDENTIAL' THEN 'Residential' END
 WHERE counts_as_property AND property_type_inferred IS NULL
   AND (property_t IS NULL OR trim(property_t) = '' OR lower(trim(property_t)) = 'null');
 
+-- group housing is residential even though PEMS records the typed ones as Non Residential: read the untyped ones as Residential
+UPDATE lucknow.vrindavan_layout SET property_type_inferred = 'Residential' WHERE counts_as_property AND property_type_inferred = 'Non Residential' AND (category ~* 'group housing' OR upper(substring(plot_no_ from '/\s*([A-Za-z]+)')) = 'GH') AND COALESCE(trim(property_t),'') IN ('','null');
 UPDATE lucknow.vrindavan_layout SET property_type_inferred = NULL WHERE NOT counts_as_property AND property_type_inferred IS NOT NULL;
 
 SELECT counts_as_property, nature, COALESCE(property_type_inferred, '-') inferred, COUNT(*) plots,
