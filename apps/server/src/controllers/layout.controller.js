@@ -1,6 +1,7 @@
 import {
   checkDatabaseConnection,
   getLayoutChartData,
+  getLanduseChartData,
   getLayoutPlots,
   getLayoutSchemes,
   getLayoutSectors,
@@ -37,6 +38,9 @@ export async function search(req, res) {
   const sector = requiredQuery(req, 'sector')
   const plot = requiredQuery(req, 'plot')
   res.json(await searchLayout(scheme, sector, plot))
+}
+export async function landuseChart(_req, res) {
+  res.json({ items: await getLanduseChartData() })
 }
 export async function chartData(_req, res) {
   res.json({ items: await getLayoutChartData() })

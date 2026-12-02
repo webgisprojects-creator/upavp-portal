@@ -20,6 +20,7 @@ import { useDssAnalysis } from './lib/useDssAnalysis.js'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import LulcChart from './components/LulcChart.jsx'
+import LanduseChart from './components/LanduseChart.jsx'
 import MapContainer from './components/MapContainer.jsx'
 import MapActionsToolbar from './components/MapActionsToolbar.jsx'
 import '@fontsource/noto-sans-devanagari/devanagari-500.css'
@@ -513,6 +514,8 @@ function App() {
               filters={dss.filters}
               onChartSelect={handleDssChartSelect}
             />
+          ) : city === 'lucknow' && !isLayoutChart && visibleLayers['vrindavan-landuse'] ? (
+            <LanduseChart />
           ) : city === 'lucknow' && !isLayoutChart ? (
             <aside className="lulc-chart lulc-chart--empty" aria-label="Chart">
               <h2>Charts follow a layer</h2>

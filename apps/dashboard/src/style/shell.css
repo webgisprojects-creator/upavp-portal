@@ -331,3 +331,15 @@
 .map-popup__note { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-control); font-size: var(--text-sm); line-height: 1.45; }
 .map-popup__note--public { background: #e8f3ea; color: #1b4d2b; }
 .map-popup__note--inferred { background: #fff4dc; color: #6b4600; }
+
+/* Land use chart: one bar per class, same colours as the map */
+.landuse-total { margin: 0 0 var(--space-3, 12px); font-size: 0.875rem; color: var(--text-muted, #5b6573); }
+.landuse-total strong { color: var(--text, #1b2430); }
+.landuse-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; overflow-y: auto; }
+.landuse-bars li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 0.8125rem; }
+.landuse-bars__name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.landuse-bars__name i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.2); flex: none; }
+.landuse-bars__value { font-variant-numeric: tabular-nums; }
+.landuse-bars__track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.07); overflow: hidden; }
+.landuse-bars__track b { display: block; height: 100%; border-radius: 3px; }
+.landuse-bars__blocks { grid-column: 1 / -1; color: var(--text-muted, #5b6573); font-size: 0.75rem; }

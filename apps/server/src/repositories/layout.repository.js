@@ -71,6 +71,25 @@ const CHART_CACHE_MS = 60_000
 let chartCache = { at: 0, rows: null }
 let chartRequest = null
 
+// Land use of the Vrindavan sectors: hectares and block count per class (the Land use layer's own chart).
+const landuseTable = qualifiedTable(process.env.LAYOUT_SCHEMA || 'lucknow', process.env.LANDUSE_TABLE || 'vrindavan_landuse')
+let landuseCache = { at: 0, rows: null }
+
+export async function getLanduseChartData() {
+  if (landuseCache.rows && Date.now() - landuseCache.at < CHART_CACHE_MS) return landuseCache.rows
+  const result = await pool.query(
+    `SELECT NULLIF(BTRIM(landuse), '') AS landuse,
+            COUNT(*)::integer AS block_count,
+            COALESCE(SUM(area_ha), 0) AS area_ha
+     FROM ${landuseTable}
+     GROUP BY 1
+     ORDER BY area_ha DESC`,
+  )
+  const rows = result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) }))
+  landuseCache = { at: Date.now(), rows }
+  return rows
+}
+
 export async function getLayoutChartData() {
   if (chartCache.rows && Date.now() - chartCache.at < CHART_CACHE_MS) return chartCache.rows
   if (chartRequest) return chartRequest

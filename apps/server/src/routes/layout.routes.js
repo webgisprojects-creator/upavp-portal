@@ -5,6 +5,7 @@ import { asyncRoute } from '../utils/asyncRoute.js'
 const router = Router()
 
 router.get('/chart-data', asyncRoute(layoutController.chartData))
+router.get('/landuse-chart', asyncRoute(layoutController.landuseChart))
 router.get('/schemes', asyncRoute(layoutController.schemes))
 router.get('/sectors', asyncRoute(layoutController.sectors))
 router.get('/plots', asyncRoute(layoutController.plots))
