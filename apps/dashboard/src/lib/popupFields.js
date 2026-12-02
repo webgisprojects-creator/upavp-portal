@@ -51,6 +51,8 @@ const LAYER_FIELDS = {
   'vrindavan-sector-boundary': [['sector_no_', 'Sector']],
   'vrindavan-scheme-boundary': [['yojana_num', 'Scheme']],
   'vrindavan-village-boundary': [['name', 'Village']],
+  'dhara-28': [['name', 'Boundary'], ['villages', 'Villages'], ['area_ha', 'Area (hectare)']],
+  'dhara-32': [['name', 'Boundary'], ['villages', 'Villages'], ['area_ha', 'Area (hectare)']],
   'vrindavan-village-cadastral': [['vill_name', 'Village'], ['revenue_vi', 'Revenue village'], ['gata_no', 'Gata number'], ['category', 'Land type'], ['area_ha', 'Area (hectare)']],
 }
 

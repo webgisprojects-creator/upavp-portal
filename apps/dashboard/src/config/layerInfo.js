@@ -69,10 +69,10 @@ export const LAYER_INFO = {
   },
   'dhara-28': {
     group: 'boundaries',
-    summary: 'Land notified for acquisition (Section 28), preliminary notification.',
-    source: 'Acquisition notification.',
+    summary: 'Land notified for acquisition (Section 28), preliminary notification: the official boundary, one area per village.',
+    source: 'Section 28 boundary supplied by the Parishad.',
     writes: 'Line only',
-    clickable: 'Notification details',
+    clickable: 'Village and area',
   },
   'dhara-32': {
     group: 'boundaries',

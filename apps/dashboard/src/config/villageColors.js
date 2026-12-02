@@ -1,5 +1,5 @@
 // One outline colour per village of the scheme, used by the village cadastral on the map (geoserver/tools/make_cadastral_styles.mjs)
-// and by its legend. Muted mid tones, different in hue from the boundary lines (purple scheme, red and yellow Dhara, teal village,
+// and by its legend. Muted mid tones, different in hue from the boundary lines (purple scheme, black and dark red Dhara, teal village,
 // black sector), so a parcel line is never mistaken for a boundary. A new village adds a line here.
 export const VILLAGE_COLORS = [
   { village: 'Barauli Khalilabad', color: '#3b82c4' },
@@ -12,6 +12,6 @@ export const VILLAGE_COLORS = [
 
 // how the land stands in the acquisition: the tint of the cadastral fill (same colours as the Dhara lines)
 export const NOTIFICATION_TINTS = [
-  { value: 'Dhara 32', label: 'Dhara 32: land finally declared', color: '#0d47a1' },
-  { value: 'Dhara 28 only', label: 'Dhara 28 only: preliminary notification', color: '#ffd600' },
+  { value: 'Dhara 32', label: 'Dhara 32: land finally declared', color: '#212121' },
+  { value: 'Dhara 28 only', label: 'Dhara 28 only: preliminary notification', color: '#b71c1c' },
 ]

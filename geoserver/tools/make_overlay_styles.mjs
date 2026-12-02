@@ -4,7 +4,7 @@
 //
 //   Scheme boundary   purple, solid, widest           the project outline
 //   Dhara 32          red, solid                      final declaration
-//   Dhara 28          yellow, long dashes, dark edge  preliminary notification
+//   Dhara 28          dark red line, white edge       preliminary notification (official Section 28 boundary)
 //   Village boundary  teal, dash-dot, dark edge       administrative
 //   Sector boundary   black, short dashes             planning division
 // The colours were chosen to stay apart for colour-blind readers too, and every line also differs in pattern or width.

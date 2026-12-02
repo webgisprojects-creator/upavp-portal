@@ -3,7 +3,7 @@
 <StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc">
   <NamedLayer><Name>Planning:dhara28</Name><UserStyle><Name>vr_dhara28</Name>
     <FeatureTypeStyle>
-      <Rule><Name>Dhara 28 boundary</Name><Title>Dhara 28 boundary</Title><LineSymbolizer><Stroke><CssParameter name="stroke">#8a6d00</CssParameter><CssParameter name="stroke-width">10.2</CssParameter><CssParameter name="stroke-linecap">butt</CssParameter><CssParameter name="stroke-linejoin">round</CssParameter></Stroke></LineSymbolizer><LineSymbolizer><Stroke><CssParameter name="stroke">#ffd600</CssParameter><CssParameter name="stroke-width">8</CssParameter><CssParameter name="stroke-linecap">butt</CssParameter><CssParameter name="stroke-linejoin">round</CssParameter></Stroke></LineSymbolizer></Rule>
+      <Rule><Name>Dhara 28 boundary</Name><Title>Dhara 28 boundary</Title><LineSymbolizer><Stroke><CssParameter name="stroke">#ffffff</CssParameter><CssParameter name="stroke-width">5.4</CssParameter><CssParameter name="stroke-linecap">butt</CssParameter><CssParameter name="stroke-linejoin">round</CssParameter></Stroke></LineSymbolizer><LineSymbolizer><Stroke><CssParameter name="stroke">#8b0000</CssParameter><CssParameter name="stroke-width">3.2</CssParameter><CssParameter name="stroke-linecap">butt</CssParameter><CssParameter name="stroke-linejoin">round</CssParameter></Stroke></LineSymbolizer></Rule>
     </FeatureTypeStyle>
   </UserStyle></NamedLayer>
 </StyledLayerDescriptor>
