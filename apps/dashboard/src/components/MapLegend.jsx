@@ -83,10 +83,10 @@ function LanduseLegend() {
 function CadastralLegend() {
   return (
     <section className="map-legend__section" aria-label="Village cadastral">
-      <em>Village cadastral (zoom in)</em>
+      <em>Village cadastral: outline colour = village</em>
       {VILLAGE_COLORS.map(({ village, color }) => (
         <div className="map-legend__row" key={village}>
-          <LineSwatch color={color} width={2} />
+          <span className="map-legend__swatch map-legend__swatch--outline" style={{ borderColor: color }} />
           <span>{village}</span>
         </div>
       ))}
