@@ -526,20 +526,10 @@ function buildAreaOptions(rows) {
 }
 
 function buildFilterOptions(baseRows, filters) {
-  const facetRows = (filterKey) => {
-    const filterIndex = FILTER_OPTION_ORDER.indexOf(filterKey)
-    if (filterIndex < 0) {
-      return baseRows.filter((row) => matchesFilters(row, { ...filters, [filterKey]: null }))
-    }
-
-    const precedingFilters = Object.fromEntries(
-      Object.entries(filters).filter(([key]) => {
-        const selectedIndex = FILTER_OPTION_ORDER.indexOf(key)
-        return selectedIndex < 0 || selectedIndex < filterIndex
-      }),
-    )
-    return baseRows.filter((row) => matchesFilters(row, precedingFilters))
-  }
+  // faceted search: the options of a filter are counted with EVERY OTHER selection applied (its own selection is left out so
+  // the person can still switch it), so choosing a property type narrows the schemes and sectors just as choosing a scheme
+  // narrows the property types
+  const facetRows = (filterKey) => baseRows.filter((row) => matchesFilters(row, { ...filters, [filterKey]: null }))
   const schemes = ascending(buildColumnOptions(facetRows('scheme'), ({ raw }) => raw.scheme))
   const sectors = ascending(buildColumnOptions(facetRows('sector'), ({ raw }) => raw.sector))
   const administrativeStatusRows = facetRows('administrativeStatus')

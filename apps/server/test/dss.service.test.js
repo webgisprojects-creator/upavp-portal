@@ -258,7 +258,7 @@ test('property cost filter uses exact propertyco values and reports database cou
   assert.equal(result.analysis.availableFilters.includes('sourceStatus'), false)
 })
 
-test('filter options cascade from scheme and sector down to what the plot is', async () => {
+test('every filter narrows every other filter: options count with all the other choices applied', async () => {
   const { service } = createService()
   const options = await service.getFilterOptions({
     analysisId: 'layout-parcels',
@@ -269,11 +269,10 @@ test('filter options cascade from scheme and sector down to what the plot is', a
   })
 
   assert.deepEqual(options.schemes, [
-    { value: 'Vrindavan', label: 'Vrindavan', count: 3 },
+    { value: 'Vrindavan', label: 'Vrindavan', count: 1 }, // only the Residential plots count, whichever scheme is chosen
   ])
   assert.deepEqual(options.sectors, [
-    { value: 'Sector 1', label: 'Sector 1', count: 2 },
-    { value: 'Sector 2', label: 'Sector 2', count: 1 },
+    { value: 'Sector 2', label: 'Sector 2', count: 1 }, // the only Residential plot is in Sector 2
   ])
   assert.deepEqual(options.administrativeStatuses, [
     { key: 'unknown', label: 'Status not recorded', count: 1 },

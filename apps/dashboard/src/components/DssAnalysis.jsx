@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DSS_COLOR_STYLE } from '../config/dssColors.js'
 import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
-import { DEFAULT_DSS_FILTERS, updateDssFilter } from '../lib/dssAnalysis.js'
+import { DEFAULT_DSS_FILTERS, reconcileDssFilters, updateDssFilter } from '../lib/dssAnalysis.js'
 import '../style/DssAnalysis.css'
 
 const STATUS_OPTIONS = [
@@ -218,6 +218,7 @@ export function DssExplorer({
   onReset,
 }) {
   const [draft, setDraft] = useState(filters)
+  const lastChanged = useRef('')
   const [expanded, setExpanded] = useState(true)
   const available = city === 'lucknow'
   const currentAnalysis = analyses.find(({ id }) => id === draft.analysisId)
@@ -229,6 +230,13 @@ export function DssExplorer({
   useEffect(() => {
     setDraft(filters)
   }, [filters])
+
+  // after a choice, the options shrink to what still exists: choices that no longer exist are dropped
+  useEffect(() => {
+    if (!filterOptions || filterOptionsLoading) return
+    const pruned = reconcileDssFilters(filters, filterOptions, lastChanged.current)
+    if (pruned !== filters) { setDraft(pruned); onApply(pruned) }
+  }, [filterOptions]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     onDraftChange?.(draft)
@@ -244,6 +252,7 @@ export function DssExplorer({
 
   // a choice takes effect immediately (choices below it are cleared); only a custom payment range waits for its numbers
   function changeFilter(key, value) {
+    lastChanged.current = key
     const next = updateDssFilter(draft, key, value)
     setDraft(next)
     if (next.paymentStatus !== 'custom') onApply(next)
