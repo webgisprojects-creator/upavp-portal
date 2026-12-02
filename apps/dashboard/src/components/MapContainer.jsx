@@ -27,7 +27,9 @@ import { MISSING_LINE } from '../config/dssThemes.js'
 import { fetchDssWithRetry } from '../lib/dssAnalysis.js'
 import { getLegendGraphicUrl } from '../lib/legendGraphic.js'
 import { layerStyleForZoom } from '../lib/layerStyleForZoom.js'
+import { geometryStyle, labelRequest } from '../config/labelStyles.js'
 import MapInfoControl from './MapInfoControl.jsx'
+import SelectionChip from './SelectionChip.jsx'
 import MapPopup from './MapPopup.jsx'
 import { retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
@@ -141,6 +143,9 @@ function MapContainer({
   layers,
   visibleLayers,
   layerTransparency,
+  focusLayers = [],
+  onSelectionClear,
+  quietNames = [],
   selectedLulcCategory,
   propertyStatusEnabled,
   onMapReady,
@@ -158,6 +163,7 @@ function MapContainer({
   const mapRef = useRef(null)
   const baseLayersRef = useRef(null)
   const wmsLayersRef = useRef({})
+  const namesLayerRef = useRef(null)
   const highlightSourceRef = useRef(null)
   const categoryHighlightSourceRef = useRef(null)
   const layerConfigRef = useRef({ layers, visibleLayers, dssSelection, dssTheme })
@@ -205,6 +211,7 @@ function MapContainer({
       view: new View({
         center: fromLonLat((cityCenters[initialCityRef.current] ?? cityCenters.katra).center),
         zoom: (cityCenters[initialCityRef.current] ?? cityCenters.katra).zoom,
+        maxZoom: ORTHOPHOTO.maxZoom, // the imagery ends here: closer only blurs it
       }),
     })
     const highlightSource = new VectorSource()
@@ -222,10 +229,14 @@ function MapContainer({
     const categoryHighlightLayer = new VectorLayer({
       source: categoryHighlightSource,
       className: 'lulc-selected-category-layer',
-      style: new Style({
-        fill: new Fill({ color: 'rgba(255, 235, 59, 0.48)' }),
-        stroke: new Stroke({ color: '#e53900', width: 4 }),
-      }),
+      // a thin edge when zoomed out (thousands of plots), a firm one close up
+      style: () => {
+        const zoom = map.getView().getZoom() ?? 0
+        return new Style({
+          fill: new Fill({ color: 'rgba(255, 235, 59, 0.5)' }),
+          stroke: new Stroke({ color: '#e53900', width: zoom < 15 ? 0.8 : zoom < 17 ? 1.4 : 2 }),
+        })
+      },
     })
     categoryHighlightLayer.setZIndex(900)
     map.addLayer(categoryHighlightLayer)
@@ -239,6 +250,7 @@ function MapContainer({
         const look = dssFeatureStyle({
           theme,
           value: feature.get(dssThemeProperty(theme)),
+          nature: feature.get('nature'),
           zoom: map.getView().getZoom() ?? 0,
           selectedCount: selection?.featureCount ?? 0,
         })
@@ -354,6 +366,7 @@ function MapContainer({
       dssRowRequestRef.current?.abort()
       dssRowRequestRef.current = null
       wmsLayersRef.current = {}
+      namesLayerRef.current = null // the next map gets its own names layer
     }
   }, [onMapReady])
 
@@ -583,7 +596,7 @@ function MapContainer({
             LAYERS: item.layer,
             VERSION: '1.1.1',
             ...(item.sldBody ? { SLD_BODY: item.sldBody } : {}),
-            ...(item.style ? { STYLES: item.style } : {}),
+            ...(item.style || geometryStyle(item.id, '') ? { STYLES: geometryStyle(item.id, item.style) } : {}),
           },
           ratio: 1,
           serverType: 'geoserver',
@@ -617,11 +630,12 @@ function MapContainer({
         })
       }
       layer.setVisible(Boolean(visibleLayers[item.id]))
+      layer.setZIndex(drawOrder(item.id, focusLayers)) // the layer in focus comes to the front of its kind
       // keep the layer's style settings up to date (they change when the plots switch between filled and outline)
       const source = layer.getSource()
       const current = source.getParams()
       const wanted = { CQL_FILTER: layerFilters?.[item.id] ?? '', SLD_BODY: item.sldBody ?? '' } // '' = not used
-      if (!item.zoomStyle) wanted.STYLES = item.style ?? '' // zoom-styled layers get STYLES from the effect below
+      if (!item.zoomStyle) wanted.STYLES = geometryStyle(item.id, item.style ?? '') // zoom-styled layers get STYLES from the effect below
       if (Object.entries(wanted).some(([key, value]) => (current[key] ?? '') !== value)) {
         const params = { ...current, ...wanted }
         for (const key of ['CQL_FILTER', 'SLD_BODY']) if (!params[key]) delete params[key]
@@ -632,7 +646,40 @@ function MapContainer({
       const transparency = supportsTransparency ? layerTransparency[item.id] ?? 0 : 0
       layer.setOpacity(1 - transparency / 100)
     })
-  }, [layers, visibleLayers, layerTransparency, layerFilters])
+
+    // The names of all visible layers: one picture above every layer's shapes (config/labelStyles.js)
+    const request = labelRequest(layers, visibleLayers, layerFilters, quietNames)
+    let namesLayer = namesLayerRef.current
+    if (!namesLayer) {
+      namesLayer = new ImageLayer({
+        source: new ImageWMS({
+          url: geoserverUrl,
+          params: { LAYERS: '', VERSION: '1.1.1' },
+          ratio: 1,
+          serverType: 'geoserver',
+          crossOrigin: 'anonymous',
+          imageLoadFunction: retryingImageLoader,
+        }),
+        zIndex: 60, // above every layer's shapes (zones 1-59 in config/layerOrder.js), under the highlights
+        visible: false,
+        className: 'map-names-layer',
+      })
+      namesLayer.set('isNamesLayer', true)
+      namesLayerRef.current = namesLayer
+      map.addLayer(namesLayer)
+    }
+    namesLayer.setVisible(Boolean(request))
+    if (request) {
+      const source = namesLayer.getSource()
+      const current = source.getParams()
+      const same = ['LAYERS', 'STYLES', 'CQL_FILTER'].every((key) => (current[key] ?? '') === (request[key] ?? ''))
+      if (!same) {
+        const next = { ...current, ...request }
+        if (!request.CQL_FILTER) { delete next.CQL_FILTER; source.getParams().CQL_FILTER = undefined }
+        source.updateParams(next)
+      }
+    }
+  }, [layers, visibleLayers, layerTransparency, layerFilters, focusLayers, quietNames])
 
   useEffect(() => {
     if (!mapInstance) return undefined
@@ -645,7 +692,7 @@ function MapContainer({
         const layer = wmsLayersRef.current[item.id]
         if (!layer) return
 
-        const style = layerStyleForZoom(item, zoom, propertyStatusEnabled)
+        const style = geometryStyle(item.id, layerStyleForZoom(item, zoom, propertyStatusEnabled))
         const source = layer.getSource()
         // Fired for every animation frame of a zoom: reload the image only when the style really changes.
         if ((source.getParams().STYLES ?? '') !== style) source.updateParams({ STYLES: style })
@@ -697,11 +744,17 @@ function MapContainer({
         const zoomStyled = layers.some((item) => item.zoomStyle && item.layer === selectedLayer.layer)
         const zoomNow = mapInstance.getView().getZoom() ?? 0
         const maxZoom = zoomStyled ? (zoomNow >= 16 ? 19 : 15.9) : 17
-        mapInstance.getView().fit(source.getExtent(), {
-          padding: [70, 70, 70, 70],
-          maxZoom,
-          duration: 600,
-        })
+        const view = mapInstance.getView()
+        const extent = source.getExtent()
+        const fitZoom = view.getZoomForResolution(view.getResolutionForExtent(extent, mapInstance.getSize().map((n) => Math.max(n - 140, 50))))
+        if (zoomStyled && zoomNow >= 16 && fitZoom < 16) {
+          // the selection is spread over the whole scheme: staying at plot zoom keeps the highlight and the chart (zooming out
+          // below 16 would switch the chart to schemes and clear the selection)
+          const [cx, cy] = [(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2]
+          view.animate({ center: [cx, cy], zoom: Math.max(zoomNow, 16), duration: 600 })
+        } else {
+          view.fit(extent, { padding: [70, 70, 70, 70], maxZoom, duration: 600 })
+        }
       } catch (error) {
         if (controller.signal.aborted) return
         setSelectionError(
@@ -765,7 +818,7 @@ function MapContainer({
   const legendZoom = mapInstance?.getView().getZoom() ?? 0
   const plotLayer = layers.find(({ id }) => id === 'vrindavan-layout')
   const showMasterplan = Boolean(visibleLayers['vrindavan-masterplan-2031']) && layers.some(({ id }) => id === 'vrindavan-masterplan-2031')
-  const mapLegendItems = topFirst(layers)
+  const mapLegendItems = topFirst(layers, focusLayers)
     // the masterplan and the DSS selection have their own readable legends; outline plots need none
     .filter(({ id, outline }) => visibleLayers[id] && hasMapLegend(id) && !outline && id !== 'vrindavan-masterplan-2031')
     .filter(({ id }) => id !== 'vrindavan-layout')
@@ -803,6 +856,7 @@ function MapContainer({
       aria-label="Interactive map"
     >
       <div className="map-container__canvas" ref={targetRef} />
+      <SelectionChip selection={selectedLulcCategory || null} onClear={onSelectionClear} />
       <MapLegend
         plots={plotLayer && !plotLayer.outline && visibleLayers[plotLayer.id]
           ? propertyStatusEnabled ? 'status' : legendZoom >= (plotLayer.zoomStyle?.threshold ?? Infinity) ? 'propertyType' : 'scheme'

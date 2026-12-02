@@ -28,7 +28,7 @@
 .dss-panel-toggle:focus-visible,
 .dss-chart__group:focus-visible,
 .dss-property-records__pagination button:focus-visible {
-  outline: 2px solid #70b9e8;
+  outline: 2px solid #1763a0;
   outline-offset: 2px;
 }
 
@@ -84,27 +84,27 @@
   min-height: 0;
   padding: 18px 15px;
   overflow: auto;
-  background: #111315;
-  color: #eef2f5;
+  background: #ffffff;
+  color: #14212e;
   overflow-y: auto;
   max-height: 59vh;
   overscroll-behavior-y: contain;
-  scrollbar-color: #59636b #111315;
+  scrollbar-color: #c3ccd5 #ffffff;
   scrollbar-width: thin;
 }
 
 .dss-explorer {
-  border-right: 1px solid #2a2d30;
+  border-right: 1px solid #d8e0e8;
 }
 
 .dss-results {
-  border-left: 1px solid #2a2d30;
+  border-left: 1px solid #d8e0e8;
 }
 
 .dss-explorer h2,
 .dss-results h2 {
   margin: 0 0 24px;
-  color: #3296cf;
+  color: #1763a0;
   font-size: 14px;
   font-weight: 600;
 }
@@ -117,7 +117,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #3296cf;
+  color: #1763a0;
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -126,7 +126,7 @@
 }
 
 .dss-panel-toggle span:last-child {
-  color: #9da7ae;
+  color: #5a6b7b;
 }
 
 .dss-filters {
@@ -139,12 +139,12 @@
   gap: 10px;
   min-width: 0;
   padding: 10px;
-  border: 1px solid #34383c;
+  border: 1px solid #cdd6df;
   border-radius: 5px;
 }
 
 .dss-source-filters summary {
-  color: #c3c8cc;
+  color: #2f4254;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -152,7 +152,7 @@
 
 .dss-source-filters p {
   margin: 0;
-  color: #899198;
+  color: #6b7b8a;
   font-size: 10px;
 }
 
@@ -160,7 +160,7 @@
   display: grid;
   gap: 7px;
   min-width: 0;
-  color: #c3c8cc;
+  color: #2f4254;
   font-size: 11px;
   font-weight: 600;
 }
@@ -168,7 +168,7 @@
 .dss-filters label {
   display: grid;
   gap: 7px;
-  color: #c3c8cc;
+  color: #2f4254;
   font-size: 11px;
   font-weight: 600;
 }
@@ -177,10 +177,10 @@
   width: 100%;
   min-height: 36px;
   padding: 7px 9px;
-  border: 1px solid #34383c;
+  border: 1px solid #cdd6df;
   border-radius: 5px;
-  background: #191c1f;
-  color: #eef2f5;
+  background: #f3f6f9;
+  color: #14212e;
   font: inherit;
   font-size: 12px;
 }
@@ -199,10 +199,10 @@
   justify-content: space-between;
   gap: 8px;
   padding: 7px 9px;
-  border: 1px solid #34383c;
+  border: 1px solid #cdd6df;
   border-radius: 5px;
-  background: #191c1f;
-  color: #eef2f5;
+  background: #f3f6f9;
+  color: #14212e;
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -224,7 +224,7 @@
 .dss-propertyco-select__all:focus-visible,
 .dss-propertyco-select__search:focus-visible,
 .dss-propertyco-select__option:focus-visible {
-  outline: 2px solid #3296cf;
+  outline: 2px solid #1763a0;
   outline-offset: 2px;
 }
 
@@ -233,9 +233,9 @@
   gap: 6px;
   min-width: 0;
   padding: 7px;
-  border: 1px solid #34383c;
+  border: 1px solid #cdd6df;
   border-radius: 5px;
-  background: #191c1f;
+  background: #f3f6f9;
 }
 
 .dss-propertyco-select__toolbar {
@@ -250,23 +250,23 @@
   min-width: 0;
   min-height: 32px;
   padding: 6px 8px;
-  border: 1px solid #34383c;
+  border: 1px solid #cdd6df;
   border-radius: 4px;
-  background: #111315;
-  color: #eef2f5;
+  background: #ffffff;
+  color: #14212e;
   font: inherit;
   font-size: 11px;
 }
 
 .dss-propertyco-select__all {
-  color: #fff;
+  color: #1763a0;
   cursor: pointer;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .dss-propertyco-select__all[aria-pressed='true'] {
-  border-color: #3296cf;
+  border-color: #1763a0;
   background: #24323a;
 }
 
@@ -275,7 +275,7 @@
 }
 
 .dss-propertyco-select__search::placeholder {
-  color: #899198;
+  color: #6b7b8a;
 }
 
 .dss-propertyco-select__options {
@@ -283,7 +283,7 @@
   max-height: 190px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #59636b #111315;
+  scrollbar-color: #c3ccd5 #ffffff;
   scrollbar-width: thin;
 }
 
@@ -293,7 +293,7 @@
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #eef2f5;
+  color: #14212e;
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -310,12 +310,12 @@
 .dss-propertyco-select__empty {
   margin: 0;
   padding: 8px;
-  color: #aeb6bc;
+  color: #4a5c6d;
   font-size: 11px;
 }
 
 .dss-filters select:focus-visible {
-  outline: 2px solid #3296cf;
+  outline: 2px solid #1763a0;
   outline-offset: 2px;
 }
 
@@ -340,7 +340,7 @@
 
 .dss-payment-range legend {
   margin-bottom: 8px;
-  color: #c3c8cc;
+  color: #2f4254;
   font-size: 11px;
   font-weight: 600;
 }
@@ -355,7 +355,7 @@
 
 .dss-payment-range input[type='radio'] {
   margin: 0;
-  accent-color: #3296cf;
+  accent-color: #1763a0;
 }
 
 .dss-payment-range__bounds {
@@ -369,16 +369,16 @@
   min-width: 0;
   min-height: 36px;
   padding: 7px 9px;
-  border: 1px solid #34383c;
+  border: 1px solid #cdd6df;
   border-radius: 5px;
-  background: #191c1f;
-  color: #eef2f5;
+  background: #f3f6f9;
+  color: #14212e;
   font: inherit;
   font-size: 12px;
 }
 
 .dss-payment-range small {
-  color: #899198;
+  color: #6b7b8a;
   font-size: 10px;
   line-height: 1.4;
 }
@@ -391,9 +391,9 @@
 
 .dss-actions button {
   min-height: 36px;
-  border: 1px solid #3296cf;
+  border: 1px solid #1763a0;
   border-radius: 5px;
-  background: #3296cf;
+  background: #1763a0;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -409,7 +409,7 @@
 .dss-actions .dss-actions__reset {
   border-color: transparent;
   background: transparent;
-  color: #a4aaaf;
+  color: #5a6b7b;
 }
 
 .dss-actions .dss-actions__reset:hover:not(:disabled) {
@@ -419,18 +419,18 @@
 .dss-message,
 .dss-data-note {
   margin: 0;
-  color: #b6bdc3;
+  color: #3f5163;
   font-size: 11px;
   line-height: 1.5;
 }
 
 .dss-data-note {
   margin-top: 20px;
-  color: #899198;
+  color: #6b7b8a;
 }
 
 .dss-message--error {
-  color: #ff9a91;
+  color: #b3261e;
 }
 
 .dss-results h2 {
@@ -439,7 +439,7 @@
 
 .dss-results__subtitle {
   margin: 15px 0 9px;
-  color: #c1c6ca;
+  color: #2f4254;
   font-size: 11px;
 }
 
@@ -458,7 +458,7 @@
 .dss-bar-chart__value,
 .dss-bar-chart__label {
   overflow: hidden;
-  color: #aeb6bc;
+  color: #4a5c6d;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -473,7 +473,7 @@
   height: 13px;
   overflow: hidden;
   border-radius: 3px;
-  background: #25292c;
+  background: #eef2f6;
 }
 
 .dss-bar-chart__track span {
@@ -490,7 +490,7 @@
   margin: 12px auto;
   place-items: center;
   border-radius: 50%;
-  background: #25292c;
+  background: #eef2f6;
 }
 
 .dss-donut__center {
@@ -500,17 +500,17 @@
   align-content: center;
   justify-items: center;
   border-radius: 50%;
-  background: #111315;
+  background: #ffffff;
 }
 
 .dss-donut__center strong {
-  color: #c7dce8;
+  color: #2f4254;
   font-size: 16px;
 }
 
 .dss-donut__center span {
   margin-top: 2px;
-  color: #919ba3;
+  color: #5a6b7b;
   font-size: 10px;
 }
 
@@ -527,12 +527,12 @@
   grid-template-columns: 9px minmax(0, 1fr) auto;
   align-items: center;
   gap: 7px;
-  color: #b6bdc3;
+  color: #3f5163;
   font-size: 10px;
 }
 
 .dss-legend strong {
-  color: #e6eaed;
+  color: #14212e;
   font-variant-numeric: tabular-nums;
 }
 
@@ -556,7 +556,7 @@
 
 .dss-results__note {
   margin: 9px 0;
-  color: #aeb6bc;
+  color: #4a5c6d;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -580,7 +580,7 @@
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
-  color: #b6bdc3;
+  color: #3f5163;
   cursor: pointer;
   font: inherit;
   font-size: 10px;
@@ -592,7 +592,7 @@
 }
 
 .dss-chart__group[aria-pressed='true'] {
-  border-color: #3296cf;
+  border-color: #1763a0;
   background: #1c2a33;
   color: #fff;
 }
@@ -618,7 +618,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: 3px;
-  background: #25292c;
+  background: #eef2f6;
 }
 
 .dss-chart__bar span {
@@ -628,7 +628,7 @@
 }
 
 .dss-chart__group strong {
-  color: #e6eaed;
+  color: #14212e;
   font-variant-numeric: tabular-nums;
 }
 
@@ -636,7 +636,7 @@
   grid-column: 1 / -1;
   margin-top: 20px;
   overflow: hidden;
-  border-top: 1px solid #34383c;
+  border-top: 1px solid #cdd6df;
 }
 
 .dss-records--maximized {
@@ -645,9 +645,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #454b50;
+  border: 1px solid #b8c3ce;
   border-radius: 6px;
-  background: #111315;
+  background: #ffffff;
   box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
 }
 
@@ -658,14 +658,14 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  border-bottom: 1px solid #34383c;
+  border-bottom: 1px solid #cdd6df;
 }
 
 .dss-records__title {
   min-width: 0;
   flex: 1;
   margin: 0;
-  color: #eef2f5;
+  color: #14212e;
   font-size: 12px;
 }
 
@@ -681,10 +681,10 @@
   height: 24px;
   place-items: center;
   padding: 0;
-  border: 1px solid #59636b;
+  border: 1px solid #c3ccd5;
   border-radius: 3px;
   background: transparent;
-  color: #eef2f5;
+  color: #14212e;
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -692,7 +692,7 @@
 }
 
 .dss-records__control:hover {
-  background: #292d30;
+  background: #eef2f6;
 }
 
 .dss-records__control svg {
@@ -721,7 +721,7 @@
   padding: 8px 0;
   border: 0;
   background: transparent;
-  color: #eef2f5;
+  color: #14212e;
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -731,7 +731,7 @@
 
 .dss-records__note {
   margin: 0 0 8px;
-  color: #aeb6bc;
+  color: #4a5c6d;
   font-size: 10px;
   line-height: 1.4;
 }
@@ -746,14 +746,14 @@
   min-width: 0;
   table-layout: fixed;
   border-collapse: collapse;
-  color: #e1e6e9;
+  color: #14212e;
   font-size: 9px;
 }
 
 .dss-records th,
 .dss-records td {
   padding: 6px 2px;
-  border-bottom: 1px solid #292d30;
+  border-bottom: 1px solid #eef2f6;
   text-align: center;
   white-space: normal;
 }
@@ -782,8 +782,8 @@
 .dss-records th {
   position: sticky;
   top: 0;
-  background: #111315;
-  color: #d7e1e7;
+  background: #ffffff;
+  color: #2f4254;
   font-size: 8px;
   font-weight: 800;
   line-height: 1.2;
@@ -792,14 +792,14 @@
 }
 
 .dss-records tfoot th {
-  border-top: 1px solid #454b50;
+  border-top: 1px solid #b8c3ce;
   color: #fff;
 }
 
 .dss-records__empty,
 .dss-records__message {
   padding: 16px;
-  color: #b6bdc3;
+  color: #3f5163;
   text-align: center;
 }
 
@@ -851,7 +851,7 @@
 }
 
 .dss-records--maximized tbody tr:nth-child(even) {
-  background: rgb(255 255 255 / 4%);
+  background: rgb(20 33 46 / 4%);
 }
 
 .dss-records__message--error {
@@ -900,7 +900,7 @@
 }
 
 .dss-property-records__maximize:hover {
-  background: rgb(255 255 255 / 28%);
+  background: rgb(20 33 46 / 20%);
 }
 
 .dss-property-records__toggle > span:first-child {
@@ -1009,7 +1009,7 @@
 }
 
 .dss-property-records tbody tr:focus-visible {
-  outline: 2px solid #3296cf;
+  outline: 2px solid #1763a0;
   outline-offset: -2px;
 }
 
@@ -1040,7 +1040,7 @@
 }
 
 .dss-property-records__formula-info:focus-visible {
-  outline: 2px solid #3296cf;
+  outline: 2px solid #1763a0;
   outline-offset: 2px;
 }
 
@@ -1091,7 +1091,7 @@
 }
 
 .dss-property-records__page-jump input:focus-visible {
-  outline: 2px solid #3296cf;
+  outline: 2px solid #1763a0;
   outline-offset: 2px;
 }
 
@@ -1121,7 +1121,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 20px;
-    border-top: 1px solid #2a2d30;
+    border-top: 1px solid #d8e0e8;
     border-left: 0;
   }
 
@@ -1159,13 +1159,13 @@
 
   .dss-explorer {
     border-right: 0;
-    border-bottom: 1px solid #2a2d30;
+    border-bottom: 1px solid #d8e0e8;
   }
 
   .dss-results {
     grid-column: auto;
     grid-template-columns: minmax(0, 1fr);
-    border-top: 1px solid #2a2d30;
+    border-top: 1px solid #d8e0e8;
   }
 
   .dss-results h2,
@@ -1245,7 +1245,7 @@
 }
 
 .dss-message--pending {
-  color: #ffd27a;
+  color: #8a5200;
   font-weight: 700;
 }
 
@@ -1262,6 +1262,6 @@
 }
 
 .dss-missing {
-  color: #98a2ab;
+  color: #5a6b7b;
   font-style: italic;
 }

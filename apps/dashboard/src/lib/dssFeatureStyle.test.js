@@ -17,6 +17,14 @@ describe('DSS parcel colours', () => {
       .toBe(themeColor('status', 'vacant'))
   })
 
+  it('names a plot without a property type by its nature', () => {
+    const colour = (nature) => dssFeatureStyle({ theme: 'propertyType', value: '', nature, zoom: 17, selectedCount: 20 })
+    expect(colour('park').fillColor).toBe(themeColor('propertyType', 'x', 'park'))
+    expect(colour('green-belt').fillColor).not.toBe(colour('park').fillColor)
+    expect(colour('institutional').fillColor).not.toBe(colour(undefined).fillColor)
+    expect(colour(undefined).missing).toBe(true)
+  })
+
   it('adds dots only to small selections seen from far away', () => {
     expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 20 }).dot).toBe(true)
     expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 17, selectedCount: 20 }).dot).toBe(false)

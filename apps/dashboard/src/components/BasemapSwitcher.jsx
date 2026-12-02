@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { ChevronDown, Layers } from 'lucide-react'
+import { useDismiss } from '../lib/useDismiss.js'
 
 const basemaps = [
   { id: 'osm', label: 'OSM' },
@@ -9,10 +11,13 @@ const basemaps = [
 
 function BasemapSwitcher({ selectedBasemap, onBasemapChange, placeNames, onPlaceNamesChange }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const ref = useRef(null)
+  const close = useCallback(() => setMenuOpen(false), [])
+  useDismiss(menuOpen, ref, close)
   const selectedLabel = basemaps.find(({ id }) => id === selectedBasemap)?.label ?? 'Basemap'
 
   return (
-    <div className="map-actions__dropdown basemap-switcher">
+    <div className="map-actions__dropdown basemap-switcher" ref={ref}>
       <button
         aria-controls="basemap-menu"
         aria-expanded={menuOpen}
@@ -20,14 +25,10 @@ function BasemapSwitcher({ selectedBasemap, onBasemapChange, placeNames, onPlace
         type="button"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <svg aria-hidden="true" className="map-actions__trigger-icon" viewBox="0 0 16 16">
-          <path d="m2 4 4-2 4 2 4-2v10l-4 2-4-2-4 2zM6 2v10m4-8v10" />
-        </svg>
+        <Layers size={16} aria-hidden="true" />
         Basemap
         <span className="basemap-switcher__selected">{selectedLabel}</span>
-        <span className="map-actions__measure-chevron" aria-hidden="true">
-          {menuOpen ? '▴' : '▾'}
-        </span>
+        <ChevronDown size={14} aria-hidden="true" className="map-actions__chevron" />
       </button>
       <div
         className="map-actions__dropdown-menu map-actions__dropdown-options basemap-switcher__menu"

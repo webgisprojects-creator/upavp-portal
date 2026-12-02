@@ -134,7 +134,7 @@ test('chart-compatible status filters update the same map selection and report',
   assert.equal(result.counts.spatialFeatureCount, 1)
   assert.equal(result.records.items[0].administrativeStatus.key, 'vacant')
   assert.deepEqual(map.features.map(({ id }) => id), ['2'])
-  assert.deepEqual(map.features[0].properties, { property_t: null, status: 'Vacant', paymentStatus: map.features[0].properties.paymentStatus, landUse: map.features[0].properties.landUse })
+  assert.deepEqual(map.features[0].properties, { property_t: null, status: 'Vacant', paymentStatus: map.features[0].properties.paymentStatus, landUse: map.features[0].properties.landUse, nature: null })
   assert.ok(map.features[0].properties.paymentStatus)
   assert.ok(map.features[0].properties.landUse)
   assert.deepEqual(calls.find(({ type }) => type === 'features').ids, [2])

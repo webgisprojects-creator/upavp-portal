@@ -1,6 +1,9 @@
+import { ChevronLeft, ChevronRight, Layers, LayoutDashboard, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
+import { DEFAULT_VIEW, viewFocus, viewQuietNames, viewVisibility } from './config/mapViews.js'
+import ViewMenu from './components/ViewMenu.jsx'
 import { readInitialCity, rememberCity } from './lib/cityStore.js'
 import { loadLayoutCatalog } from './lib/layoutCatalog.js'
 import { layoutFilter, schemeBoundaryFilter, sectorBoundaryFilter } from './lib/vrindavan.js'
@@ -17,9 +20,14 @@ import { useDssAnalysis } from './lib/useDssAnalysis.js'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import LulcChart from './components/LulcChart.jsx'
+import LanduseChart from './components/LanduseChart.jsx'
 import MapContainer from './components/MapContainer.jsx'
 import MapActionsToolbar from './components/MapActionsToolbar.jsx'
+import '@fontsource/noto-sans-devanagari/devanagari-500.css'
+import '@fontsource/noto-sans-devanagari/devanagari-700.css'
+import './style/tokens.css'
 import './App.css'
+import './style/shell.css'
 
 const cityLayers = {
   katra: [
@@ -107,9 +115,9 @@ const planningLayers = [
     },
   },
   {
-    id: 'vrindavan-sector6-landuse',
-    name: 'Vrindavan Sector 6 Land Use',
-    layer: 'Planning:vrindavan_sector_6_landuse',
+    id: 'vrindavan-landuse',
+    name: 'Land use (all sectors)',
+    layer: 'Planning:vrindavan_landuse',
     defaultVisible: false,
   },
   { id: 'vrindavan-roads', name: 'Roads', layer: 'Planning:vrindavan_roads' },
@@ -137,6 +145,9 @@ const SECTOR_BOUNDARY_LAYER = 'Planning:sector_boundary'
 function App() {
   const [basemap, setBasemapChoice] = useState('hybrid')
   // place names (Esri labels) on top of the imagery: on for Hybrid, off for Satellite, until the viewer decides otherwise
+  const [mobileSheet, setMobileSheet] = useState('map') // on a phone: 'map' | 'left' | 'right'
+  const [leftOpen, setLeftOpen] = useState(true)
+  const [rightOpen, setRightOpen] = useState(true)
   const [placeNamesChoice, setPlaceNamesChoice] = useState(null)
   const placeNames = placeNamesChoice ?? basemap === 'hybrid'
   const setBasemap = (id) => { setBasemapChoice(id); setPlaceNamesChoice(null) }
@@ -148,7 +159,12 @@ function App() {
   const [selectedLulcCategory, setSelectedLulcCategory] = useState('')
   const [propertyStatusEnabled, setPropertyStatusEnabled] = useState(false)
   const [selectionLoading, setSelectionLoading] = useState(false)
-  const [visibleLayers, setVisibleLayers] = useState(() => defaultVisibility(city))
+  const [visibleLayers, setVisibleLayers] = useState(() => (city === 'lucknow' ? viewVisibility(DEFAULT_VIEW, Object.keys(defaultVisibility(city))) : defaultVisibility(city)))
+  const [activeView, setActiveView] = useState(city === 'lucknow' ? DEFAULT_VIEW : 'custom')
+  const [lastSwitchedOn, setLastSwitchedOn] = useState(null)
+  const quietNames = useMemo(() => viewQuietNames(activeView), [activeView])
+  // the layer(s) that matter now are drawn in front of the others of their kind (config/layerOrder.js)
+  const focusLayers = useMemo(() => (activeView === 'custom' ? (lastSwitchedOn ? [lastSwitchedOn] : []) : viewFocus(activeView)), [activeView, lastSwitchedOn])
   const [dssMode, setDssMode] = useState(false)
   const [selectedDssRecordId, setSelectedDssRecordId] = useState(null)
   const [dssTheme, setDssTheme] = useState('landUse')
@@ -296,12 +312,9 @@ function App() {
 
   const handleMapZoomChange = useCallback((nextZoom) => {
     const crossedThreshold = (previousZoomLevelRef.current >= 16) !== (nextZoom >= 16)
-    // Only the Vrindavan layout chart changes its categories at zoom 16 (scheme <-> property type), so only there does a
-    // selection stop making sense. For the LULC charts this used to clear the selection right after it was made, because
-    // zooming to the highlighted area crosses level 16.
-    if (crossedThreshold && zoomDependentChartRef.current) {
-      setSelectedLulcCategory(null)
-    }
+    // The chart changes its categories at zoom 16 (scheme <-> property type), but a highlight the viewer asked for stays until the
+    // viewer clears it: zooming out to see where the "Not recorded" plots are, or in to see one, must not make it vanish. A chip on
+    // the map names what is highlighted and clears it.
     previousZoomLevelRef.current = nextZoom
     // The zoom value only matters on which side of 16 it is. Re-rendering the whole page for every animation
     // frame of a zoom made the map and the chart redo their work for nothing.
@@ -316,7 +329,8 @@ function App() {
     setSelectedSchemes(null)
     setSelectedSector(null)
     setFocusRequest(null)
-    setVisibleLayers(defaultVisibility(nextCity))
+    setVisibleLayers(nextCity === 'lucknow' ? viewVisibility(DEFAULT_VIEW, Object.keys(defaultVisibility(nextCity))) : defaultVisibility(nextCity))
+    setActiveView(nextCity === 'lucknow' ? DEFAULT_VIEW : 'custom')
   }
 
   function handleSearchReset() {
@@ -353,7 +367,17 @@ function App() {
     dss.setPage(page)
   }
 
+  function handleViewChange(viewId) {
+    setVisibleLayers(viewVisibility(viewId, Object.keys(defaultVisibility(city))))
+    setActiveView(viewId)
+    setLastSwitchedOn(null)
+    setPropertyStatusEnabled(false)
+    setSelectedLulcCategory(null)
+  }
+
   function handleLayerToggle(layerId) {
+    setActiveView('custom')
+    if (!visibleLayers[layerId]) setLastSwitchedOn(layerId)
     setVisibleLayers((current) => ({ ...current, [layerId]: !current[layerId] }))
     if (planningLayers.some(({ id }) => id === layerId)) {
       setSelectedLulcCategory(null)
@@ -385,7 +409,7 @@ function App() {
   return (
     <div className="app-shell">
       <Header />
-      <main className="main-content">
+      <main className={`main-content${dssMode ? ' main-content--dss' : ''}`}>
         <div className="map-toolbar">
           <MapActionsToolbar
             map={mapInstance}
@@ -399,11 +423,12 @@ function App() {
             cadastralLayer={cityLayers[city].find(({ id }) => id.includes('cadastral'))?.layer}
             layoutLayer={activeLayoutLayer?.layer}
           />
+          {city === 'lucknow' && <ViewMenu activeView={activeView} onViewChange={handleViewChange} />}
           <BasemapSwitcher selectedBasemap={basemap} onBasemapChange={setBasemap} placeNames={placeNames} onPlaceNamesChange={setPlaceNamesChoice} />
         </div>
         {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
         {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={handleDssReset} />}
-        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}`}>
+        <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}${leftOpen ? '' : ' panel-left-closed'}${rightOpen ? '' : ' panel-right-closed'} sheet-${mobileSheet}`}>
           {dssMode ? (
             <DssExplorer
               city={city}
@@ -438,6 +463,26 @@ function App() {
               layoutScope={layoutScope}
             />
           )}
+          <button
+            type="button"
+            className="panel-handle panel-handle--left"
+            style={{ left: leftOpen ? 'var(--panel-left)' : 0 }}
+            aria-label={leftOpen ? 'Hide the layers panel' : 'Show the layers panel'}
+            aria-expanded={leftOpen}
+            onClick={() => setLeftOpen((open) => !open)}
+          >
+            {leftOpen ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="panel-handle panel-handle--right"
+            style={{ right: rightOpen ? 'var(--panel-right)' : 0 }}
+            aria-label={rightOpen ? 'Hide the insights panel' : 'Show the insights panel'}
+            aria-expanded={rightOpen}
+            onClick={() => setRightOpen((open) => !open)}
+          >
+            {rightOpen ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}
+          </button>
           <MapContainer
             basemap={basemap}
             placeNames={placeNames}
@@ -445,10 +490,13 @@ function App() {
             layers={mapLayers}
             visibleLayers={visibleLayers}
             layerTransparency={layerTransparency}
+            focusLayers={focusLayers}
+            quietNames={quietNames}
             selectedLulcCategory={selectedLulcCategory}
             propertyStatusEnabled={propertyStatusEnabled}
             onMapReady={setMapInstance}
             onZoomChange={handleMapZoomChange}
+            onSelectionClear={() => setSelectedLulcCategory(null)}
             onSelectionLoadingChange={setSelectionLoading}
             layerFilters={layerFilters}
             focusRequest={focusRequest}
@@ -466,6 +514,14 @@ function App() {
               filters={dss.filters}
               onChartSelect={handleDssChartSelect}
             />
+          ) : city === 'lucknow' && !isLayoutChart && visibleLayers['vrindavan-landuse'] ? (
+            <LanduseChart />
+          ) : city === 'lucknow' && !isLayoutChart ? (
+            <aside className="lulc-chart lulc-chart--empty" aria-label="Chart">
+              <h2>Charts follow a layer</h2>
+              <p>The area chart and its highlight work on the Vrindavan Plot Layout. Switch it on to see plots by scheme, type or status.</p>
+              <button type="button" className="lulc-chart__action" onClick={() => handleLayerToggle('vrindavan-layout')}>Show Vrindavan Plot Layout</button>
+            </aside>
           ) : (
             <LulcChart
               city={city}
@@ -494,6 +550,24 @@ function App() {
             />
           )}
         </div>
+        <nav className="tab-bar" aria-label="Screens">
+          {[
+            ['map', 'Map', MapIcon],
+            ['left', dssMode ? 'Filters' : 'Layers', dssMode ? SlidersHorizontal : Layers],
+            ['right', dssMode ? 'Results' : 'Insights', LayoutDashboard],
+          ].map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              className="tab-bar__tab"
+              aria-current={mobileSheet === id ? 'page' : undefined}
+              onClick={() => setMobileSheet(id)}
+            >
+              <Icon size={22} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </nav>
         {dssMode && (
           <DssPropertyRecords
             result={dss.result}

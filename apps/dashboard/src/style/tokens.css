@@ -1,0 +1,65 @@
+/* The portal's style language. Every colour, size and shadow in new or reworked CSS comes from here. */
+:root {
+  /* brand: the deep civic blue of the UPAVP seal, used sparingly */
+  --brand-900: #082f4d;
+  --brand-800: #0b3b5c;
+  --brand-700: #0f4c78;
+  --brand-600: #1763a0;
+  --brand-100: #e4eef7;
+  --brand-50: #f1f6fb;
+
+  /* neutrals: cool slate, never pure grey or black */
+  --ink-900: #14212e;
+  --ink-700: #2f4254;
+  --ink-500: #5a6b7b;
+  --ink-400: #7a8895;
+  --line: #d8e0e8;
+  --line-soft: #e8edf2;
+  --surface: #ffffff;
+  --surface-sunk: #f3f6f9;
+
+  /* meaning */
+  --ok: #1d7a46;
+  --warn: #b26200;
+  --danger: #b3261e;
+  --focus: #1763a0;
+
+  /* type */
+  --font: 'Segoe UI', 'Noto Sans Devanagari', 'Noto Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-stat: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+
+  /* space (4 px grid), shape, depth */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-control: 8px;
+  --r-panel: 12px;
+  --shadow-panel: 0 1px 2px rgb(20 33 46 / 6%), 0 4px 16px rgb(20 33 46 / 6%);
+  --shadow-float: 0 4px 24px rgb(20 33 46 / 18%);
+
+  /* sizes */
+  --bar-h: 56px;
+  --control-h: 40px;
+  --touch-h: 44px;
+  --panel-left: 280px;
+  --panel-right: 340px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (pointer: coarse) {
+  :root { --control-h: var(--touch-h); }
+}
+
+body { font-family: var(--font); color: var(--ink-900); }
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

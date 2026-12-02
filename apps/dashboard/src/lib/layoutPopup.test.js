@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterLayoutPopupProperties } from './layoutPopup.js'
+import { filterLayoutPopupProperties, plotNote } from './layoutPopup.js'
 
 describe('layout popup information groups', () => {
   const properties = {
@@ -26,5 +26,11 @@ describe('layout popup information groups', () => {
       ['plot_area', 120],
       ['remarks', 'Example'],
     ])
+  })
+
+  it('explains public land and inferred types in words', () => {
+    expect(plotNote({ nature: 'park' }).text).toContain('Public land: a park')
+    expect(plotNote({ property_t: '', property_type_inferred: 'Residential' }).tone).toBe('inferred')
+    expect(plotNote({ property_t: 'Residential' })).toBeNull()
   })
 })

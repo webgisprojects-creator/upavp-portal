@@ -24,6 +24,7 @@ const SOURCE_FILTER_FIELDS = {
   sourceLandUse: 'landusenam',
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
+  sourceHousingSegment: 'housing_segment',
   sourceStatus: 'status',
 }
 
@@ -38,6 +39,7 @@ const FILTER_OPTION_ORDER = [
   'sourceCategory1',
   'sourceLandUse',
   'sourcePropertyCo',
+  'sourceHousingSegment',
   'paymentStatus',
   'paymentRangeBy',
   'paymentRangeMin',
@@ -231,8 +233,17 @@ function normalizePage(value, label, defaultValue, maximum) {
 }
 
 function toPreparedRows(rawRows) {
-  return rawRows.map((raw) => ({ raw, classification: classifyLayoutRecord(raw) }))
+  return rawRows.map((raw) => {
+    const classification = classifyLayoutRecord(raw)
+    // lucknow.category_nature decides, per plot, what is public land: drawn and listed, never counted as property
+    classification.countsAsProperty = raw.counts_as_property !== 'false'
+    classification.nature = raw.nature ?? null
+    return { raw, classification }
+  })
 }
+
+// the plots that are counted: public land is left out of every figure about allotment, payment, records and status
+const propertyRows = (rows) => rows.filter(({ classification }) => classification.countsAsProperty)
 
 function matchesSourceValue(actual, selected) {
   if (selected == null) return true
@@ -434,7 +445,7 @@ function buildCharts(rows, analysis) {
     administrativeStatus: {
       title: 'Allotment status',
       type: 'donut',
-      groups: buildSourceValueGroups(rows, 'status', 'sourceStatus', ({ classification }) => (
+      groups: buildSourceValueGroups(propertyRows(rows), 'status', 'sourceStatus', ({ classification }) => (
         classification.administrativeStatus.key
       )),
     },
@@ -466,7 +477,7 @@ function buildCharts(rows, analysis) {
 
 function buildSchemeSummary(rows) {
   const schemes = new Map()
-  for (const row of rows) {
+  for (const row of propertyRows(rows)) {
     const name = String(row.raw.scheme ?? '').trim() || 'Unspecified'
     const summary = schemes.get(name) ?? { name, allotted: 0, vacant: 0, other: 0, unknown: 0, total: 0 }
     summary[row.classification.administrativeStatus.key] += 1
@@ -593,14 +604,18 @@ function summarizeKpis(rows) {
   const totalArea = storedAreas.reduce((total, area) => total + area, 0)
   const statusCounts = { allotted: 0, vacant: 0, other: 0, unknown: 0 }
   let reviewCount = 0
-  for (const row of rows) {
+  for (const row of propertyRows(rows)) {
     statusCounts[row.classification.administrativeStatus.key] += 1
     if (row.classification.classificationStatus === 'needs-review') reviewCount += 1
   }
 
   const totalAreaSqM = areas.reduce((total, area) => total + area, 0)
+  const counted = propertyRows(rows)
+  const publicLand = rows.filter(({ classification }) => !classification.countsAsProperty)
   return {
     spatialFeatureCount: rows.length,
+    propertyParcelCount: counted.length,
+    publicLandParcelCount: publicLand.length,
     allottedParcelCount: statusCounts.allotted,
     vacantParcelCount: statusCounts.vacant,
     otherStatusParcelCount: statusCounts.other,
@@ -622,7 +637,7 @@ function buildMapLegend(rows, analysis) {
     ? STATUS_OPTIONS.map(({ key, label }) => ({
         key,
         label,
-        count: rows.filter(({ classification }) => classification.administrativeStatus.key === key).length,
+        count: propertyRows(rows).filter(({ classification }) => classification.administrativeStatus.key === key).length,
       }))
     : countBy(
         rows,
@@ -664,30 +679,35 @@ function normalizeBoundingBox(value) {
   return bbox
 }
 
-const PROPERTY_TYPE_KEYS = ['residential', 'non residential', 'vacant', 'park']
+const PROPERTY_TYPE_KEYS = ['residential', 'non residential', 'vacant']
+// the dashboard's colour class of each kind of public land (config/dssThemes.js)
+const NATURE_THEME_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', utility: 'public-utility', road: 'road', 'railway-land': 'railway-land', water: 'water', village: 'village', reserved: 'reserved' }
 const filled = (value) => value != null && String(value).trim() !== ''
 
 // how many selected plots fall in each colour class of the map (same keys as the dashboard's config/dssThemes.js)
 function buildThemeCounts(rows) {
-  const count = (keyOf) => {
+  const count = (keyOf, onlyProperty = false) => {
     const totals = new Map()
-    for (const row of rows) totals.set(keyOf(row), (totals.get(keyOf(row)) ?? 0) + 1)
+    for (const row of onlyProperty ? propertyRows(rows) : rows) totals.set(keyOf(row), (totals.get(keyOf(row)) ?? 0) + 1)
     return [...totals].map(([key, total]) => ({ key, count: total }))
   }
+  const countProperty = (keyOf) => count(keyOf, true)
   return {
     landUse: count(({ classification }) => classification.mainCategory.key),
-    status: count(({ classification }) => classification.administrativeStatus.key),
-    propertyType: count(({ raw }) => {
+    status: countProperty(({ classification }) => classification.administrativeStatus.key),
+    propertyType: count(({ raw, classification }) => {
+      if (!classification.countsAsProperty) return NATURE_THEME_KEY[classification.nature] ?? 'other'
       const text = String(raw.property_t ?? '').trim().toLowerCase()
       if (!text) return 'unknown'
       return PROPERTY_TYPE_KEYS.includes(text) ? text : 'other'
     }),
-    payment: count(({ raw }) => getPaymentStatus(getPaymentDetails(raw))),
+    payment: countProperty(({ raw }) => getPaymentStatus(getPaymentDetails(raw))),
   }
 }
 
 // how complete the selected records are
-function buildCoverage(rows) {
+function buildCoverage(allRows) {
+  const rows = propertyRows(allRows)
   const having = (test) => rows.filter(({ raw }) => test(raw)).length
   return {
     records: rows.length,
@@ -837,6 +857,7 @@ export function createDssService(repository) {
             status: prepared.raw.status,
             paymentStatus: getPaymentStatus(getPaymentDetails(prepared.raw)),
             landUse: prepared.classification.mainCategory.key,
+            nature: prepared.classification.nature, // public land is told apart by its nature (park, green belt, school...)
           },
         }
       })

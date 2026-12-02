@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronDown, LogOut } from 'lucide-react'
+import { useDismiss } from '../lib/useDismiss.js'
 import { LOGIN_PATH, fetchSessionUser, signOut } from '../lib/session.js'
 
 const RECHECK_MS = 60_000
@@ -7,6 +9,10 @@ const RECHECK_MS = 60_000
 function UserMenu() {
   const [user, setUser] = useState(null)
   const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, ref, close)
 
   useEffect(() => {
     let active = true
@@ -40,11 +46,33 @@ function UserMenu() {
   }
 
   if (!user) return null
+  const name = user.fullName || user.username
   return (
-    <div className="user-menu">
-      <span className="user-menu__name" title={user.role}>{user.fullName || user.username}</span>
-      <button type="button" className="user-menu__signout" onClick={handleSignOut}>Sign out</button>
-      {error && <span className="user-menu__error" role="alert">{error}</span>}
+    <div className="user-menu" ref={ref}>
+      <button
+        type="button"
+        className="user-menu__trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="user-menu__avatar" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
+        <span className="user-menu__name">{name}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="user-menu__panel" role="menu">
+          <div className="user-menu__who">
+            <strong>{name}</strong>
+            <span>{user.role}</span>
+          </div>
+          <button type="button" role="menuitem" className="user-menu__item" onClick={handleSignOut}>
+            <LogOut size={16} aria-hidden="true" />
+            Sign out
+          </button>
+          {error && <span className="user-menu__error" role="alert">{error}</span>}
+        </div>
+      )}
     </div>
   )
 }

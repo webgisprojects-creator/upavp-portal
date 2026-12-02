@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { hasOpacitySlider } from '../config/layerOrder.js'
+import { Eye, EyeOff } from 'lucide-react'
+import { drawOrder } from '../config/layerOrder.js'
+import { LAYER_GROUPS, layerInfo } from '../config/layerInfo.js'
+import LayerCard from './LayerCard.jsx'
 
 const cities = [
   { id: 'ayodhya', label: 'Bazar Purak Scheme-1, Ayodhya' },
@@ -170,166 +173,65 @@ function CityLayerPanel({
   onLayerTransparencyReset,
   layoutScope,
 }) {
-  const [acquisitionExpanded, setAcquisitionExpanded] = useState(false)
-  const [planningExpanded, setPlanningExpanded] = useState(false)
+  // the layers of the city in groups an officer thinks in; a city without descriptions gets one plain group
+  const all = [...planningLayers, ...layers].sort((a, b) => drawOrder(b.id) - drawOrder(a.id))
+  const groups = LAYER_GROUPS
+    .map((group) => ({ ...group, items: all.filter(({ id }) => layerInfo(id).group === group.id) }))
+    .concat([{ id: 'other', label: 'Layers', items: all.filter(({ id }) => !layerInfo(id).group) }])
+    .filter(({ items }) => items.length)
+
+  // one switch per group: if anything in it is showing, hide it all; otherwise show it all
+  function toggleGroup(items) {
+    const anyOn = items.some(({ id }) => visibleLayers[id])
+    for (const { id } of items) if (Boolean(visibleLayers[id]) === anyOn) onLayerToggle(id)
+  }
 
   return (
     <aside className="layer-panel" aria-label="Map locations and layers">
       <label className="layer-panel__city-label" id="city-select-label">
-        Select city / scheme
+        Scheme
       </label>
       <CitySelect city={city} onCityChange={onCityChange} />
 
-      <div className="layer-panel__heading">
-        <h2>
-          <button
-            aria-controls="land-acquisition-layer-list"
-            aria-expanded={acquisitionExpanded}
-            aria-label={`${acquisitionExpanded ? 'Collapse' : 'Expand'} Land Acquisition layers`}
-            className="layer-panel__section-toggle"
-            onClick={() => setAcquisitionExpanded((expanded) => !expanded)}
-            type="button"
-          >
-            <span>Land Acquisition layers</span>
-            <span className="layer-panel__collapse-icon" aria-hidden="true">
-              {acquisitionExpanded ? '−' : '+'}
-            </span>
-          </button>
-        </h2>
-        <span>{layers.length}</span>
-      </div>
-      <div
-        className="layer-panel__layer-list"
-        id="land-acquisition-layer-list"
-        hidden={!acquisitionExpanded}
-      >
-        {layers.map((item) => {
-          const supportsTransparency = hasOpacitySlider(item.id)
-          const transparency = layerTransparency[item.id] ?? 0
-
-          return (
-            <div className="layer-panel__layer-item" key={item.id}>
-              <label className="layer-panel__layer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(visibleLayers[item.id])}
-                  onChange={() => onLayerToggle(item.id)}
-                />
-                <span>{item.name}</span>
-              </label>
-              {supportsTransparency && (
-                <label className="layer-panel__transparency">
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={transparency}
-                    aria-label={`${item.name} transparency`}
-                    title="Transparency"
-                    onChange={(event) =>
-                      onLayerTransparencyChange(item.id, Number(event.target.value))
-                    }
-                  />
-                  <output>{transparency}%</output>
-                  {customTransparency[item.id] !== undefined && (
-                    <button
-                      type="button"
-                      className="layer-panel__reset"
-                      title="Back to the automatic setting"
-                      aria-label={`Reset ${item.name} transparency`}
-                      onClick={(event) => { event.preventDefault(); onLayerTransparencyReset(item.id) }}
-                    >
-                      ↺
-                    </button>
-                  )}
-                </label>
-              )}
-            </div>
-          )
-        })}
-      </div>
-      <div className="layer-panel__heading">
-        <h2>
-          <button
-            aria-controls="planning-layer-list"
-            aria-expanded={planningExpanded}
-            aria-label={`${planningExpanded ? 'Collapse' : 'Expand'} Planning & Development layers`}
-            className="layer-panel__section-toggle"
-            onClick={() => setPlanningExpanded((expanded) => !expanded)}
-            type="button"
-          >
-            <span>Planning & Development layers</span>
-            <span className="layer-panel__collapse-icon" aria-hidden="true">
-              {planningExpanded ? '−' : '+'}
-            </span>
-          </button>
-        </h2>
-        <span>{planningLayers.length}</span>
-      </div>
-      <div
-        className="layer-panel__layer-list"
-        id="planning-layer-list"
-        hidden={!planningExpanded}
-      >
-        {planningLayers.map((item) => {
-          const supportsTransparency = hasOpacitySlider(item.id)
-          const transparency = layerTransparency[item.id] ?? 0
-
-          return (
-            <div className="layer-panel__layer-item" key={item.id}>
-              <label className="layer-panel__layer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(visibleLayers[item.id])}
-                  onChange={() => onLayerToggle(item.id)}
-                />
-                <span>{item.name}</span>
-              </label>
-              {supportsTransparency && (
-                <label className="layer-panel__transparency">
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={transparency}
-                    aria-label={`${item.name} transparency`}
-                    title="Transparency"
-                    onChange={(event) =>
-                      onLayerTransparencyChange(item.id, Number(event.target.value))
-                    }
-                  />
-                  <output>{transparency}%</output>
-                  {customTransparency[item.id] !== undefined && (
-                    <button
-                      type="button"
-                      className="layer-panel__reset"
-                      title="Back to the automatic setting"
-                      aria-label={`Reset ${item.name} transparency`}
-                      onClick={(event) => { event.preventDefault(); onLayerTransparencyReset(item.id) }}
-                    >
-                      ↺
-                    </button>
-                  )}
-                </label>
-              )}
-              {item.id === 'vrindavan-layout' && visibleLayers[item.id] && (
-                <label className="layer-panel__layer">
-                  <input
-                    type="checkbox"
-                    checked={propertyStatusEnabled}
-                    onChange={onPropertyStatusToggle}
-                  />
-                  <span>Property Status</span>
-                </label>
-              )}
-              {item.id === 'vrindavan-layout' && visibleLayers[item.id] && layoutScope && (
-                <LayoutScope scope={layoutScope} />
-              )}
-            </div>
-          )
-        })}
-      </div>
-      <p className="layer-panel__hint">Select a city to load its published layers.</p>
+      {groups.map((group) => {
+        const on = group.items.filter(({ id }) => visibleLayers[id]).length
+        return (
+          <section className="layer-group" key={group.id} aria-label={group.label}>
+            <header className="layer-group__head">
+              <h2>{group.label}</h2>
+              <span className="layer-group__count">{on}/{group.items.length}</span>
+              <button
+                type="button"
+                className="layer-group__all"
+                aria-label={`${on ? 'Hide' : 'Show'} all ${group.label}`}
+                onClick={() => toggleGroup(group.items)}
+              >
+                {on ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+              </button>
+            </header>
+            {group.items.map((item) => (
+              <LayerCard
+                key={item.id}
+                item={item}
+                visible={Boolean(visibleLayers[item.id])}
+                transparency={layerTransparency[item.id] ?? 0}
+                custom={customTransparency[item.id] !== undefined}
+                onToggle={() => onLayerToggle(item.id)}
+                onTransparency={(value) => onLayerTransparencyChange(item.id, value)}
+                onTransparencyReset={() => onLayerTransparencyReset(item.id)}
+              >
+                {item.id === 'vrindavan-layout' && (
+                  <label className="layer-panel__layer layer-card__option">
+                    <input type="checkbox" checked={propertyStatusEnabled} onChange={onPropertyStatusToggle} />
+                    <span>Colour by allotment status</span>
+                  </label>
+                )}
+                {item.id === 'vrindavan-layout' && layoutScope && <LayoutScope scope={layoutScope} />}
+              </LayerCard>
+            ))}
+          </section>
+        )
+      })}
     </aside>
   )
 }

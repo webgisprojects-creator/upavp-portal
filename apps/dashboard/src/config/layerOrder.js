@@ -18,14 +18,29 @@
 
 export const BASEMAP_Z_INDEX = { imagery: 0, orthophoto: 0.5, labels: 2000 }
 
-const DATA_Z_INDEX = { masterplan: 1, villagearea: 38, lulc: 10, layout: 10, landuse: 15, railway: 20, cadastral: 30, sector: 35, village: 40, dhara: 45, scheme: 50 }
+// Stacking rules (cartographic hierarchy, the same on every map):
+//   1. Areas below, lines above: every filled layer (zone 1-29) lies under every line layer (zone 30-59), so a boundary is never
+//      hidden by a fill, whatever the viewer switched on.
+//   2. Inside a class the fixed order below applies (Masterplan, plots, land use, roads, cadastral; railway, sector, village, Dhara,
+//      scheme).
+//   3. FOCUS: the layer that matters at this moment is lifted to the top of its own class. A view names its focus layers; with no
+//      view the layer the viewer switched on last is the focus. A filled focus layer comes to the front of the areas but stays under
+//      the lines; a line focus layer comes in front of all lines.
+const DATA_Z_INDEX = { masterplan: 1, lulc: 8, layout: 10, landuse: 15, roads: 18, cadastral: 32, railway: 30, sector: 35, villagearea: 38, village: 40, dhara: 45, scheme: 50 }
+const FILL_ROLES = new Set(['masterplan', 'lulc', 'layout', 'landuse', 'roads'])
+// Vrindavan's village cadastral is the one cadastral with a tint (acquisition status), so it counts as an area; the other cities' cadastral
+// layers are thin parcel lines and stay above their railway.
+const isArea = (id) => FILL_ROLES.has(layerRole(id)) || id === 'vrindavan-village-cadastral'
 const DEFAULT_Z_INDEX = 15
-const LEGEND_ROLES = new Set(['villagearea', 'layout', 'cadastral', 'sector', 'village', 'dhara', 'masterplan', 'scheme'])
+const TOP_OF_AREAS = 28.5
+const TOP_OF_LINES = 59
+const LEGEND_ROLES = new Set(['villagearea', 'layout', 'landuse', 'cadastral', 'sector', 'village', 'dhara', 'masterplan', 'scheme'])
 
 export function layerRole(id) {
   // Lucknow's "Village Boundary" is a FILLED layer (unlike the 3 px black village lines of the other cities), so it is a base layer
   if (id.includes('village-boundary')) return 'villagearea'
   if (id.includes('lulc')) return 'lulc'
+  if (id.includes('roads')) return 'roads'
   if (id.includes('layout')) return 'layout'
   if (id.includes('landuse')) return 'landuse'
   if (id.includes('railway')) return 'railway'
@@ -38,13 +53,19 @@ export function layerRole(id) {
   return 'other'
 }
 
-export function drawOrder(id) {
-  return DATA_Z_INDEX[layerRole(id)] ?? DEFAULT_Z_INDEX
+export function drawOrder(id, focus = []) {
+  // Dhara 32 lies inside Dhara 28 and is drawn above it
+  const base = id === 'vrindavan-village-cadastral' ? 22 : (DATA_Z_INDEX[layerRole(id)] ?? DEFAULT_Z_INDEX) + (id === 'dhara-32' ? 1 : 0)
+  const rank = focus.indexOf(id)
+  if (rank < 0) return base
+  // the first focus layer is the topmost of its class, the next one just below it
+  return (isArea(id) ? TOP_OF_AREAS : TOP_OF_LINES) - rank * 0.1
 }
 
 // Filled and overlay layers that benefit from transparency control get a slider in the panel.
 export function hasOpacitySlider(id) {
-  return ['lulc', 'layout', 'landuse', 'villagearea', 'masterplan'].includes(layerRole(id))
+  // (Vrindavan's village boundary is a line now, so it has no slider)
+  return ['lulc', 'layout', 'landuse', 'masterplan'].includes(layerRole(id))
 }
 
 // The starting transparency of every filled layer that is switched on, so layers lying on each other stay readable
@@ -63,6 +84,6 @@ export function hasMapLegend(id) {
 }
 
 // Same order as the map, topmost first - used for the layer panel, the legend and the click-to-identify popup.
-export function topFirst(items) {
-  return [...items].sort((a, b) => drawOrder(b.id) - drawOrder(a.id))
+export function topFirst(items, focus = []) {
+  return [...items].sort((a, b) => drawOrder(b.id, focus) - drawOrder(a.id, focus))
 }

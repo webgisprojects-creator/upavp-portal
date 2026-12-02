@@ -7,7 +7,7 @@ const sikandra = ['sikandra-lulc', 'sikandra-cadastral', 'sikandra-railway', 'si
 const lucknow = [
   'vrindavan-village-boundary',
   'vrindavan-layout',
-  'vrindavan-sector6-landuse',
+  'vrindavan-landuse',
   'vrindavan-village-cadastral',
   'vrindavan-sector-boundary',
   'dhara-28',
@@ -50,7 +50,7 @@ describe('layer drawing order', () => {
     const order = [
       'vrindavan-masterplan-2031',
       'vrindavan-layout',
-      'vrindavan-sector6-landuse',
+      'vrindavan-landuse',
       'vrindavan-village-cadastral',
       'vrindavan-sector-boundary',
       'vrindavan-village-boundary',
@@ -58,7 +58,9 @@ describe('layer drawing order', () => {
       'vrindavan-scheme-boundary',
     ]
     expect(topFirst(order.map((id) => ({ id }))).map(({ id }) => id)).toEqual([...order].reverse())
-    expect(drawOrder('dhara-28')).toBe(drawOrder('dhara-32'))
+    // Dhara 32 lies inside Dhara 28, so it is drawn just above it, and both stay under the scheme boundary
+    expect(drawOrder('dhara-32')).toBeGreaterThan(drawOrder('dhara-28'))
+    expect(drawOrder('dhara-32')).toBeLessThan(drawOrder('vrindavan-scheme-boundary'))
   })
 
   it('draws every village boundary outline above the plots', () => {
@@ -69,7 +71,7 @@ describe('layer drawing order', () => {
   })
 
   it('treats the sector 6 land use as a filled layer and the sector boundary as an outline', () => {
-    expect(layerRole('vrindavan-sector6-landuse')).toBe('landuse')
+    expect(layerRole('vrindavan-landuse')).toBe('landuse')
     expect(layerRole('vrindavan-sector-boundary')).toBe('sector')
     expect(hasOpacitySlider('vrindavan-sector-boundary')).toBe(false)
   })
@@ -78,11 +80,10 @@ describe('layer drawing order', () => {
     expect([
       'katra-lulc',
       'vrindavan-layout',
-      'vrindavan-sector6-landuse',
-      'vrindavan-village-boundary',
+      'vrindavan-landuse',
       'vrindavan-masterplan-2031',
     ].every(hasOpacitySlider)).toBe(true)
-    expect(['katra-cadastral', 'katra-village', 'katra-scheme', 'dhara-28', 'dhara-32', 'vrindavan-village-cadastral'].some(hasOpacitySlider)).toBe(false)
+    expect(['katra-cadastral', 'katra-village', 'katra-scheme', 'vrindavan-village-boundary', 'dhara-28', 'dhara-32', 'vrindavan-village-cadastral'].some(hasOpacitySlider)).toBe(false)
   })
 
   it('includes the zoom-styled plot layout in the map legend', () => {
@@ -95,7 +96,8 @@ describe('layer drawing order', () => {
       'vrindavan-village-cadastral',
       'vrindavan-village-boundary',
     ].every(hasMapLegend)).toBe(true)
-    expect(['vrindavan-sector6-landuse', 'katra-lulc', 'sikandra-railway'].some(hasMapLegend)).toBe(false)
+    expect(['katra-lulc', 'sikandra-railway'].some(hasMapLegend)).toBe(false)
+    expect(hasMapLegend('vrindavan-landuse')).toBe(true)
   })
 
   it('draws the Vrindavan railway line over the plots and lists it in the legend', () => {
@@ -113,9 +115,21 @@ describe('layer drawing order', () => {
 
   it('starts each filled layer a little more transparent than the one above it', () => {
     expect(autoTransparency(['vrindavan-layout'])).toEqual({ 'vrindavan-layout': 0 })
-    expect(autoTransparency(['vrindavan-masterplan-2031', 'vrindavan-layout', 'vrindavan-sector6-landuse']))
-      .toEqual({ 'vrindavan-sector6-landuse': 0, 'vrindavan-layout': 15, 'vrindavan-masterplan-2031': 30 })
+    expect(autoTransparency(['vrindavan-masterplan-2031', 'vrindavan-layout', 'vrindavan-landuse']))
+      .toEqual({ 'vrindavan-landuse': 0, 'vrindavan-layout': 15, 'vrindavan-masterplan-2031': 30 })
     expect(autoTransparency([])).toEqual({})
+  })
+
+  it('brings the layer in focus to the front of its own kind, areas under lines', () => {
+    // a line in focus rises above all other lines
+    expect(drawOrder('vrindavan-sector-boundary', ['vrindavan-sector-boundary'])).toBeGreaterThan(drawOrder('vrindavan-scheme-boundary'))
+    expect(drawOrder('dhara-28', ['dhara-32', 'dhara-28'])).toBeLessThan(drawOrder('dhara-32', ['dhara-32', 'dhara-28']))
+    // an area in focus rises above the other areas, but never above a line
+    expect(drawOrder('vrindavan-landuse', ['vrindavan-landuse'])).toBeGreaterThan(drawOrder('vrindavan-roads'))
+    expect(drawOrder('vrindavan-landuse', ['vrindavan-landuse'])).toBeLessThan(drawOrder('vrindavan-railway'))
+    expect(drawOrder('vrindavan-landuse', ['vrindavan-landuse'])).toBeLessThan(drawOrder('vrindavan-sector-boundary'))
+    // and without focus nothing changes
+    expect(drawOrder('vrindavan-landuse')).toBe(drawOrder('vrindavan-landuse', []))
   })
 
   it('lists layers topmost first without changing the input', () => {

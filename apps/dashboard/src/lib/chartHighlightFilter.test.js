@@ -6,7 +6,12 @@ describe('chart highlight filters', () => {
     expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential' }))
       .toBe("strToLowerCase(strTrim(property_t))='residential'")
     expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Null' }))
-      .toBe("(property_t IS NULL OR strTrim(property_t)='' OR strToLowerCase(strTrim(property_t))='null')")
+      .toBe("(property_t IS NULL OR strTrim(property_t)='' OR strToLowerCase(strTrim(property_t))='null') AND counts_as_property = true")
+  })
+
+  it('highlights plots whose type was worked out from the category', () => {
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (inferred)' }))
+      .toContain("property_type_inferred='Residential'")
   })
 
   it('matches normalized property statuses and adds active layout scope', () => {

@@ -103,3 +103,7 @@ Tiles live on pre-production in `/var/www/upavp-ortho` (not part of a release). 
 2. Upload the folder to `/var/www/upavp-ortho.new`, then swap it with `/var/www/upavp-ortho`.
 3. Copy `extent3857`, `minZoom`, `maxZoom` from its `ortho.json` into `apps/dashboard/src/config/orthophoto.js` and release.
 Browsers keep tiles for a month; use a new folder name and address if a replacement must show immediately.
+
+## Village cadastral and dissolved Dhara 28 / 32
+
+`geoserver/tools/prepare_villages.py` reads the five village shapefiles (Villages_01.12.26: Barauli Khalilabad, Birura, Haiwatmau Mawaiya, Kharika, Uthrethiya), unifies their columns, reprojects UTM 44N to 4326 and writes the cadastral plus the two Dhara boundaries. A parcel flagged `28` / `32` in the source is in that Dhara; the boundary is the OUTER limit of those parcels dissolved with a closing of 5 m (gaps up to 10 m), with every enclave filled (unnotified land such as railway land shows on the cadastral, where only notified parcels carry the tint), 40 cm of jitter removed and isolated notified blocks under 1 ha not drawn as a boundary (listed by the script; they still show tinted on the cadastral). The script prints a check by land type: every flagged parcel must lie inside the boundary, and what was filled or left out is listed. Kalli Paschim (not in the files) keeps its parcels from the previous table. Style: `geoserver/tools/make_cadastral_styles.mjs` (village colours in `apps/dashboard/src/config/villageColors.js`).

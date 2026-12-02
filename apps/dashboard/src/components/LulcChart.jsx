@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
-import { buildLayoutChartClasses } from '../lib/layoutChart.js'
+import { buildLayoutChartClasses, buildPublicLand } from '../lib/layoutChart.js'
 import { themeChartColor } from '../config/dssThemes.js'
 import { schemeColor } from '../config/schemeColors.js'
 import { schemeKey } from '../lib/vrindavan.js'
@@ -81,7 +81,7 @@ const shownName = (name) => (name === 'Null' || name === 'Unspecified' ? 'Not re
 function getClassColor(name, index, categoryProperty) {
   const normalizedName = name.trim().toLowerCase()
   if (categoryProperty === LAYOUT_FIELDS.propertyStatus) return themeChartColor('status', name)
-  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name)
+  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name.replace(' (inferred)', ''))
   if (categoryProperty === LAYOUT_FIELDS.scheme) return schemeColor(schemeKey(normalizedName === 'unspecified' ? '' : name))
   if (classColors[normalizedName]) return classColors[normalizedName]
   if (normalizedName.includes('canal')) return classColors.canal
@@ -129,6 +129,7 @@ function LulcChart({
     classes: [],
     categoryProperty: '',
     subclassProperty: '',
+    publicLand: [],
     error: '',
   })
   const scopeKey = JSON.stringify(layoutChartScope)
@@ -163,7 +164,8 @@ function LulcChart({
           }
           if (controller.signal.aborted) return
           const classes = buildLayoutChartClasses(summary.rows, categoryProperty, JSON.parse(scopeKey))
-          const nextState = { key: requestKey, classes, categoryProperty, subclassProperty: '', error: '' }
+          const publicLand = categoryProperty === 'scheme' ? [] : buildPublicLand(summary.rows, JSON.parse(scopeKey))
+          const nextState = { key: requestKey, classes, categoryProperty, subclassProperty: '', publicLand, error: '' }
           chartCache.set(requestKey, { at: Date.now(), state: nextState })
           setChartState(nextState)
           return
@@ -399,7 +401,7 @@ function LulcChart({
       <div className="lulc-chart__header">
         <div>
           <h2>{chartTitle}</h2>
-          <p>{cityNames[city]}</p><hr></hr>
+          <p>{dataLabel === 'layout' ? `Vrindavan Plot Layout · ${cityNames[city]}` : cityNames[city]}</p><hr></hr>
            <p>Select a category to highlight its area on the map.</p>
         </div>
       </div>
@@ -501,7 +503,7 @@ function LulcChart({
                   onMouseLeave={() => setHovered(null)}
                 >
                   <span
-                    className="lulc-chart__swatch"
+                    className={`lulc-chart__swatch${name.endsWith('(inferred)') ? ' lulc-chart__swatch--inferred' : ''}`}
                     style={{
                       backgroundColor: getClassColor(name, index, categoryProperty),
                     }}
@@ -553,6 +555,17 @@ function LulcChart({
               </div>
             ))}
           </div>
+          {classes.some(({ name }) => name.endsWith('(inferred)')) && (
+            <p className="lulc-chart__note">
+              <strong>Lighter, dashed colour = inferred.</strong> PEMS has no type for these plots, so it is read from the plot number or category. It is not an official record.
+            </p>
+          )}
+          {chartState.publicLand?.length > 0 && (
+            <p className="lulc-chart__note">
+              <strong>Public land, shown on the map but not counted here:</strong>{' '}
+              {chartState.publicLand.map(({ name, area }) => `${name} ${area.toLocaleString(undefined, { maximumFractionDigits: 1 })} ha`).join(' · ')}
+            </p>
+          )}
         </div>
       )}
     </aside>

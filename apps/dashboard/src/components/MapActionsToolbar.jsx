@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { BarChart3, ChevronDown, Download, Ruler } from 'lucide-react'
+import FindMenu from './FindMenu.jsx'
 import { jsPDF } from 'jspdf'
 import Overlay from 'ol/Overlay.js'
 import Draw from 'ol/interaction/Draw.js'
@@ -520,11 +522,9 @@ function MapActionsToolbar({
           onClick={() => setMeasurementMenuOpen((open) => !open)}
           type="button"
         >
-          <span className="map-actions__measure-icon" aria-hidden="true">⌖</span>
+          <Ruler size={16} aria-hidden="true" />
           Measure
-          <span className="map-actions__measure-chevron" aria-hidden="true">
-            {measurementMenuOpen ? '▴' : '▾'}
-          </span>
+          <ChevronDown size={14} aria-hidden="true" className="map-actions__chevron" />
         </button>
         <div
           className="map-actions__dropdown-menu map-actions__measurement-menu"
@@ -590,13 +590,9 @@ function MapActionsToolbar({
           type="button"
           onClick={() => setExportMenuOpen((open) => !open)}
         >
-          <svg aria-hidden="true" className="map-actions__trigger-icon" viewBox="0 0 16 16">
-            <path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" />
-          </svg>
+          <Download size={16} aria-hidden="true" />
           Export
-          <span className="map-actions__measure-chevron" aria-hidden="true">
-            {exportMenuOpen ? '▴' : '▾'}
-          </span>
+          <ChevronDown size={14} aria-hidden="true" className="map-actions__chevron" />
         </button>
         <div
           className="map-actions__dropdown-menu map-actions__export-menu"
@@ -649,25 +645,15 @@ function MapActionsToolbar({
           </div>
         </div>
       </div>
-      <CadastralSearch
-        key={city}
-        map={map}
-        city={city}
-        layer={cadastralLayer}
-        onReset={onSearchReset}
-      />
-      {layoutLayer && <LayoutSearch key={layoutLayer} map={map} layer={layoutLayer} onReset={onSearchReset} />}
+      <FindMenu map={map} city={city} cadastralLayer={cadastralLayer} layoutLayer={layoutLayer} onReset={onSearchReset} />
       <button
         className="dss-analysis-button"
         type="button"
         aria-pressed={dssMode}
         onClick={onDssToggle}
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16">
-          <path d="M2 14h12M3.5 11V8m4 3V4m4 7V6" />
-          <path d="m2 6 3-2 2 1 4-3 3 1" />
-        </svg>
-        DSS Analysis
+        <BarChart3 size={16} aria-hidden="true" />
+        Analysis
       </button>
       {(exporting || exportError) && (
         <span className={exportError ? 'map-actions__status map-actions__status--error' : 'map-actions__status'} role="status">

@@ -74,3 +74,6 @@
   width: 28px;
   height: 14px;
 }
+
+/* a village's parcels are drawn as outlines: the swatch is a box with a thick border in the village colour */
+.map-legend__swatch--outline { background: #fff; border-width: 3px; border-style: solid; }

@@ -46,17 +46,35 @@ const COLUMN_NAMES = {
 // the columns that mean something for each boundary / road layer: [column, name shown]
 const LAYER_FIELDS = {
   'vrindavan-roads': [['row_label', 'Road width']],
+  'vrindavan-landuse': [['landuse', 'Land use'], ['subclass', 'Sub-class'], ['sector_name', 'Sector'], ['built_status', 'Built or not'], ['landuse_code', 'Code'], ['area_ha', 'Area (hectare)']],
   'vrindavan-railway': [['rail_type', 'Type']],
   'vrindavan-sector-boundary': [['sector_no_', 'Sector']],
   'vrindavan-scheme-boundary': [['yojana_num', 'Scheme']],
   'vrindavan-village-boundary': [['name', 'Village']],
-  'vrindavan-village-cadastral': [['vill_name', 'Village'], ['revenue_vi', 'Revenue village'], ['gata_no', 'Gata number'], ['area__hec_', 'Area (hectare)']],
+  'vrindavan-village-cadastral': [['vill_name', 'Village'], ['revenue_vi', 'Revenue village'], ['gata_no', 'Gata number'], ['category', 'Land type'], ['area_ha', 'Area (hectare)']],
+}
+
+// the acquisition status of a village plot: which Dhara it is notified under, and the land figures of each notification
+// (land is written in the notification's own units, e.g. 2-12-0-0, and is shown exactly as written)
+function cadastralNotification(properties) {
+  const yes = (value) => value === true || /^(t|true)$/i.test(String(value))
+  const rows = [['Notification', empty(properties.notification) ? 'Not recorded' : properties.notification]]
+  if (yes(properties.in_dhara28) || yes(properties.in_dhara32)) {
+    rows.push(['Under Dhara 28', yes(properties.in_dhara28) ? 'Yes' : 'No'], ['Under Dhara 32', yes(properties.in_dhara32) ? 'Yes' : 'No'])
+    for (const [column, name] of [['dhara32_total_land', 'Total land (as notified)'], ['dhara32_proposed', 'Proposed for acquisition'], ['dhara32_acquired', 'Acquired']]) {
+      if (!empty(properties[column])) rows.push([name, properties[column]])
+    }
+  }
+  return rows
 }
 
 export function layerRows(layerId, properties) {
   const fields = LAYER_FIELDS[layerId]
   if (!fields) return genericRows(properties)
   const rows = fields.map(([column, name]) => [name, properties[column]]).filter(([, value]) => !empty(value))
+  if (layerId === 'vrindavan-village-cadastral') {
+    return [...rows.filter(([name]) => !(name === 'Revenue village' && rows.some(([other]) => other === 'Village'))), ...cadastralNotification(properties)]
+  }
   // the village appears once even when both spelling columns are filled
   return rows.filter(([name]) => !(name === 'Revenue village' && rows.some(([other]) => other === 'Village')))
 }

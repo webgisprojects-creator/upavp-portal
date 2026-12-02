@@ -2,11 +2,12 @@ import {
   checkDatabaseConnection,
   findLayoutFeatures,
   getLayoutChartData,
+  getLanduseChartData,
   getDistinctLayoutValues,
   layoutColumns,
 } from '../repositories/layout.repository.js'
 
-export { checkDatabaseConnection, getLayoutChartData }
+export { checkDatabaseConnection, getLayoutChartData, getLanduseChartData }
 
 export function getLayoutSchemes() {
   return getDistinctLayoutValues(layoutColumns.scheme)

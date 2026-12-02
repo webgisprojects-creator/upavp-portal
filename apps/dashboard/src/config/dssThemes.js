@@ -37,7 +37,16 @@ export const DSS_THEMES = {
       { key: 'residential', label: 'Residential', color: '#f2c200' },
       { key: 'non residential', label: 'Non-residential', color: '#2f5fc4' },
       { key: 'vacant', label: 'Vacant', color: '#f26b1d' },
-      { key: 'park', label: 'Park', color: '#3f9b46' },
+      // public land: drawn to tell it apart, never counted as property (the database column counts_as_property)
+      { key: 'park', label: 'Park and open space', color: '#3f9b46', publicLand: true },
+      { key: 'green-belt', label: 'Green belt', color: '#2e7d32', publicLand: true },
+      { key: 'institutional', label: 'Institutional and community', color: '#d9483b', publicLand: true },
+      { key: 'public-utility', label: 'Utility and services', color: '#8d6b4c', publicLand: true },
+      { key: 'road', label: 'Road inside the layout', color: '#9aa5ad', publicLand: true },
+      { key: 'railway-land', label: 'Railway land', color: '#6b7280', publicLand: true },
+      { key: 'water', label: 'Canal and water', color: '#4fb0de', publicLand: true },
+      { key: 'village', label: 'Existing village / encroachment', color: '#c2185b', publicLand: true },
+      { key: 'reserved', label: 'Land not yet planned', color: '#cdbfa6', publicLand: true },
       { key: 'other', label: 'Other', color: '#8e5bb0' },
       { key: 'unknown', label: 'Type not recorded', color: '#ffffff', missing: true },
     ],
@@ -59,7 +68,11 @@ export const DSS_THEMES = {
 }
 
 // the class a plot's value belongs to
-export function themeKey(themeId, value) {
+// `nature` is the plot's nature from the database (rules in lucknow.category_nature): a park, a green belt, a school, a transformer or
+// a road is not "type not recorded", it is public land, not a property for sale.
+const NATURE_KEY = { park: 'park', 'green-belt': 'green-belt', institutional: 'institutional', utility: 'public-utility', road: 'road', 'railway-land': 'railway-land', water: 'water', village: 'village', reserved: 'reserved' }
+
+export function themeKey(themeId, value, nature) {
   const text = String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
   if (themeId === 'landUse') return DSS_THEMES.landUse.classes.some(({ key }) => key === text) ? text : 'unclassified'
   if (themeId === 'status') {
@@ -68,21 +81,22 @@ export function themeKey(themeId, value) {
     return text === 'vacant' ? 'vacant' : 'other'
   }
   if (themeId === 'propertyType') {
+    if (NATURE_KEY[nature]) return NATURE_KEY[nature] // public land is its own class even when a property type was typed in
     if (!text || text === 'null') return 'unknown'
-    return ['residential', 'non residential', 'vacant', 'park'].includes(text) ? text : 'other'
+    return ['residential', 'non residential', 'vacant'].includes(text) ? text : 'other'
   }
   return DSS_THEMES.payment.classes.some(({ key }) => key === text) ? text : 'unavailable'
 }
 
-export function themeColor(themeId, value) {
-  const key = themeKey(themeId, value)
+export function themeColor(themeId, value, nature) {
+  const key = themeKey(themeId, value, nature)
   return DSS_THEMES[themeId].classes.find((item) => item.key === key).color
 }
 
 export const MISSING_LINE = '#37474f'
 
-export function themeClass(themeId, value) {
-  const key = themeKey(themeId, value)
+export function themeClass(themeId, value, nature) {
+  const key = themeKey(themeId, value, nature)
   return DSS_THEMES[themeId].classes.find((item) => item.key === key)
 }
 
