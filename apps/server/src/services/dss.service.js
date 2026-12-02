@@ -250,6 +250,10 @@ const propertyRows = (rows) => rows.filter(({ classification }) => classificatio
 function matchesSourceValue(actual, selected) {
   if (selected == null) return true
   if (selected === SOURCE_VALUE_BLANK) return actual == null || actual === ''
+  // ">=18": a measured number at least this big (road width: "18 m and wider")
+  if (typeof selected === 'string' && selected.startsWith('>=')) {
+    return actual != null && String(actual).trim() !== '' && Number(actual) >= Number(selected.slice(2))
+  }
   return String(actual ?? '') === selected
 }
 
@@ -567,6 +571,20 @@ function buildFilterOptions(baseRows, filters) {
       buildColumnOptions(facetRows(filterKey), ({ raw }) => raw[sourceField]),
     ]),
   )
+  // road width reads best as "18 m and wider" (cumulative) followed by each exact width, narrowest first
+  const widthRows = facetRows('sourceRoadWidth')
+  const exactWidths = (sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value !== SOURCE_VALUE_BLANK)
+    .sort((a, b) => Number(a.value) - Number(b.value))
+    .map((option) => ({ ...option, label: `${option.label} m only` }))
+  const widerThan = [9, 12, 18, 24, 30].map((metres) => ({
+    value: `>=${metres}`,
+    label: `${metres} m and wider`,
+    count: widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) >= metres).length,
+  })).filter(({ count }) => count > 0)
+  sourceValues.sourceRoadWidth = [
+    ...widerThan, ...exactWidths,
+    ...(sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value === SOURCE_VALUE_BLANK).map((option) => ({ ...option, label: 'No road within 6 m' })),
+  ]
   const paymentCounts = new Map()
   for (const row of facetRows('paymentStatus')) {
     const status = getPaymentStatus(getPaymentDetails(row.raw))
