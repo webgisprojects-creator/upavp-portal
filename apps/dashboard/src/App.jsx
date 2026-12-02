@@ -458,6 +458,7 @@ function App() {
               onLayerToggle={handleLayerToggle}
               layerTransparency={layerTransparency}
               customTransparency={customTransparency}
+              zoom={zoomLevel}
               onLayerTransparencyChange={handleLayerTransparencyChange}
               onLayerTransparencyReset={handleLayerTransparencyReset}
               layoutScope={layoutScope}
@@ -490,6 +491,7 @@ function App() {
             layers={mapLayers}
             visibleLayers={visibleLayers}
             layerTransparency={layerTransparency}
+            customTransparency={customTransparency}
             focusLayers={focusLayers}
             quietNames={quietNames}
             selectedLulcCategory={selectedLulcCategory}

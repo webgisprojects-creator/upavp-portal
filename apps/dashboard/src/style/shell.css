@@ -346,3 +346,8 @@
 
 /* a type worked out from the plot number or category, not recorded in PEMS: lighter, dashed swatch */
 .lulc-chart__swatch--inferred { opacity: 0.6; outline: 1.5px dashed rgba(0, 0, 0, 0.45); outline-offset: -1.5px; }
+
+/* transparency slider: a readable value, and a small 'auto' tag until the person moves it */
+.layer-panel__transparency output { min-width: 56px; color: var(--ink-900); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.layer-panel__transparency output em { margin-left: 4px; padding: 1px 5px; border-radius: 999px; background: var(--brand-100); color: var(--brand-700, var(--ink-700)); font-size: 10px; font-style: normal; font-weight: 600; letter-spacing: 0.02em; vertical-align: 1px; }
+.layer-panel__transparency input[type='range'] { height: 20px; }

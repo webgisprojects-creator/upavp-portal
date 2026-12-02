@@ -143,6 +143,7 @@ function MapContainer({
   layers,
   visibleLayers,
   layerTransparency,
+  customTransparency = {},
   focusLayers = [],
   onSelectionClear,
   quietNames = [],
@@ -635,16 +636,19 @@ function MapContainer({
       const source = layer.getSource()
       const current = source.getParams()
       const wanted = { CQL_FILTER: layerFilters?.[item.id] ?? '', SLD_BODY: item.sldBody ?? '' } // '' = not used
+      // a transparency the person set replaces the zoom ramp of the fill (ENV fo: 1 = solid); automatic keeps the ramp
+      const setByViewer = hasOpacitySlider(item.id) && customTransparency[item.id] !== undefined
+      wanted.ENV = setByViewer ? `fo:${(1 - customTransparency[item.id] / 100).toFixed(2)}` : ''
       if (!item.zoomStyle) wanted.STYLES = geometryStyle(item.id, item.style ?? '') // zoom-styled layers get STYLES from the effect below
       if (Object.entries(wanted).some(([key, value]) => (current[key] ?? '') !== value)) {
         const params = { ...current, ...wanted }
-        for (const key of ['CQL_FILTER', 'SLD_BODY']) if (!params[key]) delete params[key]
-        for (const key of ['CQL_FILTER', 'SLD_BODY']) if (!wanted[key]) source.getParams()[key] = undefined
+        for (const key of ['CQL_FILTER', 'SLD_BODY', 'ENV']) if (!params[key]) delete params[key]
+        for (const key of ['CQL_FILTER', 'SLD_BODY', 'ENV']) if (!wanted[key]) source.getParams()[key] = undefined
         source.updateParams(params)
       }
       const supportsTransparency = hasOpacitySlider(item.id)
       const transparency = supportsTransparency ? layerTransparency[item.id] ?? 0 : 0
-      layer.setOpacity(1 - transparency / 100)
+      layer.setOpacity(setByViewer ? 1 : 1 - transparency / 100) // set by the viewer: applied to the fill itself, outlines stay solid
     })
 
     // The names of all visible layers: one picture above every layer's shapes (config/labelStyles.js)
@@ -679,7 +683,7 @@ function MapContainer({
         source.updateParams(next)
       }
     }
-  }, [layers, visibleLayers, layerTransparency, layerFilters, focusLayers, quietNames])
+  }, [layers, visibleLayers, layerTransparency, customTransparency, layerFilters, focusLayers, quietNames])
 
   useEffect(() => {
     if (!mapInstance) return undefined
