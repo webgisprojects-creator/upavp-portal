@@ -24,6 +24,7 @@ const SOURCE_FILTER_FIELDS = {
   sourceLandUse: 'landusenam',
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
+  sourceHousingSegment: 'housing_segment',
   sourceStatus: 'status',
 }
 
@@ -38,6 +39,7 @@ const FILTER_OPTION_ORDER = [
   'sourceCategory1',
   'sourceLandUse',
   'sourcePropertyCo',
+  'sourceHousingSegment',
   'paymentStatus',
   'paymentRangeBy',
   'paymentRangeMin',

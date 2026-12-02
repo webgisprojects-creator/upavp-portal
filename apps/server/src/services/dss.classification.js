@@ -13,6 +13,7 @@ const sourceKeys = [
   'property_t',
   'propertyt',
   'status',
+  'housing_segment',
   'source_area_sq_m',
 ]
 

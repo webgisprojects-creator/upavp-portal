@@ -28,6 +28,7 @@ const sourceValueFilters = [
   'sourceLandUse',
   'sourcePropertyT',
   'sourcePropertyCo',
+  'sourceHousingSegment',
 ]
 const paymentFilters = [
   'paymentStatus',

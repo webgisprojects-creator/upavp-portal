@@ -31,6 +31,7 @@ const PAYMENT_RANGE_MODES = [
   ['remainingAmount', 'Remaining Amount (₹)'],
 ]
 const SOURCE_COLUMN_FILTERS = [
+  ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
   ['sourceCategory', 'Category'],
   ['sourceCategory1', 'Sub-category'],
   ['sourceLandUse', 'Land use'],
@@ -48,6 +49,7 @@ const FILTER_NAMES = {
   sourceCategory1: 'Sub-category',
   sourceLandUse: 'Land use',
   sourcePropertyCo: 'Property cost',
+  sourceHousingSegment: 'Housing group',
   mainCategory: 'Land use',
   propertyForm: 'Property form',
   classificationStatus: 'Classification',
