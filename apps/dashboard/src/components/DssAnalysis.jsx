@@ -31,6 +31,7 @@ const PAYMENT_RANGE_MODES = [
   ['remainingAmount', 'Remaining Amount (₹)'],
 ]
 const SOURCE_COLUMN_FILTERS = [
+  ['sourceBlock', 'Block'],
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
   ['sourceCategory', 'Category'],
   ['sourceCategory1', 'Sub-category'],
@@ -51,6 +52,7 @@ const FILTER_NAMES = {
   sourcePropertyCo: 'Property cost',
   sourceHousingSegment: 'Housing group',
   sourceRoadWidth: 'Road width',
+  sourceBlock: 'Block',
   mainCategory: 'Land use',
   propertyForm: 'Property form',
   classificationStatus: 'Classification',
@@ -573,29 +575,45 @@ function toggleSelection(filters, selection) {
 
 function DssChart({ chart, filters, onSelect, disabled }) {
   const groups = chart.groups
-  const total = groups.reduce((sum, group) => sum + group.count, 0)
-  const max = Math.max(1, ...groups.map(({ count }) => count))
+  const hasArea = groups.some(({ areaHa }) => areaHa > 0)
+  // the same chart read as plots or as land (hectares); the analyses about land open on hectares
+  const [pickedMetric, setPickedMetric] = useState(null)
+  const metric = hasArea ? (pickedMetric ?? chart.defaultMetric ?? 'count') : 'count'
+  const valueOf = (group) => (metric === 'area' ? group.areaHa ?? 0 : group.count)
+  const show = (value) => (metric === 'area' ? `${formatNumber(value, 1)} ha` : formatNumber(value, 0))
+  const total = groups.reduce((sum, group) => sum + valueOf(group), 0)
+  const totalPlots = groups.reduce((sum, group) => sum + group.count, 0)
+  const totalHa = groups.reduce((sum, group) => sum + (group.areaHa ?? 0), 0)
+  const max = Math.max(1, ...groups.map(valueOf))
   const donutStops = []
   let position = 0
   for (const group of groups) {
-    const end = position + (total ? group.count / total * 100 : 0)
+    const end = position + (total ? valueOf(group) / total * 100 : 0)
     donutStops.push(`${chartColor(chart.id, group)} ${position}% ${end}%`)
     position = end
   }
 
   return (
     <section className="dss-chart">
-      <p className="dss-results__subtitle">{chart.title}</p>
+      <div className="dss-chart__head">
+        <p className="dss-results__subtitle">{chart.title}</p>
+        {hasArea && (
+          <span className="dss-chart__metric" role="group" aria-label={`Show ${chart.title} as plots or as area`}>
+            <button type="button" aria-pressed={metric === 'count'} onClick={() => setPickedMetric('count')}>Plots</button>
+            <button type="button" aria-pressed={metric === 'area'} onClick={() => setPickedMetric('area')}>Area (ha)</button>
+          </span>
+        )}
+      </div>
       {chart.type === 'donut' && total > 0 && (
         <div
           className="dss-donut"
           style={{ background: `conic-gradient(${donutStops.join(', ')})` }}
           role="img"
-          aria-label={`${chart.title}, ${formatNumber(total, 0)} layout records`}
+          aria-label={`${chart.title}, ${formatNumber(totalPlots, 0)} layout records`}
         >
           <div className="dss-donut__center">
-            <strong>{formatNumber(total, 0)}</strong>
-            <span>records</span>
+            <strong>{metric === 'area' ? formatNumber(totalHa, 1) : formatNumber(totalPlots, 0)}</strong>
+            <span>{metric === 'area' ? 'hectares' : 'records'}</span>
           </div>
         </div>
       )}
@@ -603,6 +621,9 @@ function DssChart({ chart, filters, onSelect, disabled }) {
         {groups.map((group) => {
           const color = chartColor(chart.id, group)
           const selected = Object.entries(group.selection).every(([key, value]) => filters[key] === value)
+          const label = group.label === 'Not recorded'
+            ? (chart.id === 'administrativeStatus' ? 'Status not recorded' : chart.id === 'block' ? 'Block not recorded' : 'Not recorded')
+            : group.label
           return (
             <button
               className={`dss-chart__group${selected ? ' dss-chart__group--selected' : ''}${chart.type === 'donut' ? ' dss-chart__group--donut' : ''}`}
@@ -611,20 +632,21 @@ function DssChart({ chart, filters, onSelect, disabled }) {
               disabled={disabled}
               aria-pressed={selected}
               onClick={() => onSelect(toggleSelection(filters, group.selection))}
-              title={`Filter to ${group.label}`}
+              title={`Filter to ${label}`}
             >
               <span className="dss-chart__swatch" style={{ backgroundColor: color }} />
-              <span className="dss-chart__label">{group.label === 'Not recorded' && chart.id === 'administrativeStatus' ? 'Status not recorded' : group.label}</span>
+              <span className="dss-chart__label">{label}</span>
               {chart.type !== 'donut' && (
                 <span className="dss-chart__bar">
-                  <span style={{ width: `${(group.count / max) * 100}%`, backgroundColor: color }} />
+                  <span style={{ width: `${(valueOf(group) / max) * 100}%`, backgroundColor: color }} />
                 </span>
               )}
-              <strong>{formatNumber(group.count, 0)}</strong>
+              <strong>{show(valueOf(group))}</strong>
             </button>
           )
         })}
       </div>
+      <p className="dss-chart__total">Total {formatNumber(totalPlots, 0)} plots{hasArea ? ` · ${formatNumber(totalHa, 1)} ha` : ''}</p>
     </section>
   )
 }
@@ -765,7 +787,7 @@ function DssCoverage({ coverage }) {
 }
 
 function filterValueLabel(key, value) {
-  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return String(value).startsWith('>=') ? `${String(value).slice(2)} m and wider` : `${value} m only`
+  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return String(value).startsWith('>=') ? `${String(value).slice(2)} m and wider` : String(value).startsWith('<') ? `under ${String(value).slice(1)} m` : `${value} m only`
   if (value === SOURCE_VALUE_BLANK) return 'Not recorded'
   const theme = key === 'mainCategory' ? 'landUse' : key === 'administrativeStatus' ? 'status' : key === 'paymentStatus' ? 'payment' : null
   return DSS_THEMES[theme]?.classes.find((item) => item.key === value)?.label ?? String(value)

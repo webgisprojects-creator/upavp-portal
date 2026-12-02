@@ -105,9 +105,35 @@ export function sectorFilter(sectorNo, catalog) {
   return sector ? `${LAYOUT_FIELDS.sector} IN (${sector.rawValues.map(sqlQuote).join(',')})` : 'EXCLUDE'
 }
 
-/** Both filters for the layout layer, joined. */
-export function layoutFilter(selectedKeys, sectorNo, catalog) {
-  const parts = [schemeFilter(selectedKeys, catalog), sectorFilter(sectorNo, catalog)].filter(Boolean)
+// The road a plot lies on, by width (the widest road within 6 m of the plot, measured into the layout table: db/road-access.sql).
+// Values: '' = any, '>=18' = 18 m and wider, '<9' = narrower than 9 m. Plots with no road within 6 m never match.
+export const ROAD_WIDTH_OPTIONS = [
+  { value: '', label: 'Any road width' },
+  { value: '>=9', label: '9 m and wider' },
+  { value: '>=12', label: '12 m and wider' },
+  { value: '>=18', label: '18 m and wider' },
+  { value: '>=24', label: '24 m and wider' },
+  { value: '>=30', label: '30 m and wider' },
+  { value: '<9', label: 'Narrow lanes (under 9 m)' },
+]
+
+/** CQL for the layout layer: only plots on roads of the chosen width ('' when any). */
+export function roadWidthFilter(value) {
+  const match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value ?? '')
+  return match ? `main_road_width_m ${match[1]} ${match[2]}` : ''
+}
+
+/** Does a chart row (or any record with main_road_width_m) pass the road width choice? */
+export function matchesRoadWidth(widthM, value) {
+  const match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value ?? '')
+  if (!match) return true
+  if (widthM == null || widthM === '') return false
+  return match[1] === '>=' ? Number(widthM) >= Number(match[2]) : Number(widthM) < Number(match[2])
+}
+
+/** All filters for the layout layer, joined. */
+export function layoutFilter(selectedKeys, sectorNo, catalog, roadWidth = '') {
+  const parts = [schemeFilter(selectedKeys, catalog), sectorFilter(sectorNo, catalog), roadWidthFilter(roadWidth)].filter(Boolean)
   if (parts.includes('EXCLUDE')) return 'EXCLUDE'
   return parts.join(' AND ')
 }

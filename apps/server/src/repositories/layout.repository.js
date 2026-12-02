@@ -103,11 +103,12 @@ export async function getLayoutChartData() {
             counts_as_property,   -- false for public land (parks, schools, roads...): drawn on the map, not counted as property
             nature,
             property_type_inferred,
+            main_road_width_m::float AS main_road_width_m, -- width of the road the plot lies on (db/road-access.sql)
             COUNT(*)::integer AS plot_count,
             COALESCE(SUM(ST_Area(ST_Transform(${geometryColumn}, 4326)::geography)), 0)
               / 10000.0 AS area_ha
      FROM ${layoutTable}
-     GROUP BY 1, 2, 3, 4, 5, 6, 7`,
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`,
   ).then((result) => {
     const rows = result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) }))
     chartCache = { at: Date.now(), rows }

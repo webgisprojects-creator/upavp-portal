@@ -19,6 +19,7 @@ import {
 import { useDssAnalysis } from './lib/useDssAnalysis.js'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
+import { DEFAULT_DSS_FILTERS } from './lib/dssAnalysis.js'
 import LulcChart from './components/LulcChart.jsx'
 import LanduseChart from './components/LanduseChart.jsx'
 import MapContainer from './components/MapContainer.jsx'
@@ -181,6 +182,7 @@ function App() {
   const [layoutCatalog, setLayoutCatalog] = useState({ status: 'idle', catalog: null, error: '' })
   const [selectedSchemes, setSelectedSchemes] = useState(null) // null = every scheme is checked
   const [selectedSector, setSelectedSector] = useState(null) // null = all sectors
+  const [roadWidth, setRoadWidth] = useState('') // '' = any road; '>=18' = plots on roads 18 m and wider
   const [focusRequest, setFocusRequest] = useState(null)
   const catalog = layoutCatalog.catalog
   const allSchemeKeys = useMemo(() => catalog?.schemes.map(({ key }) => key) ?? [], [catalog])
@@ -208,12 +210,12 @@ function App() {
   const layerFilters = useMemo(() => {
     if (!hasLayoutScope || !catalog) return {}
     const filters = {
-      'vrindavan-layout': layoutFilter(activeSchemeKeys, selectedSector, catalog),
+      'vrindavan-layout': layoutFilter(activeSchemeKeys, selectedSector, catalog, roadWidth),
       'vrindavan-scheme-boundary': schemeBoundaryFilter(activeSchemeKeys, catalog),
       'vrindavan-sector-boundary': sectorBoundaryFilter(selectedSector),
     }
     return Object.fromEntries(Object.entries(filters).filter(([, cql]) => cql))
-  }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector])
+  }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector, roadWidth])
   // Zoom to what was just selected: the sector's boundary, else the checked schemes' boundaries, else (nothing has a boundary) the
   // plots themselves. Everything checked again = back to the city view.
   function focusOnScope(keys, sector) {
@@ -261,6 +263,8 @@ function App() {
         catalog,
         selectedKeys: activeSchemeKeys,
         sector: selectedSector,
+        roadWidth,
+        onRoadWidth: (value) => { setRoadWidth(value); setSelectedLulcCategory(null) },
         onToggleScheme: handleSchemeToggle,
         onAllSchemes: () => setSchemeSelection(allSchemeKeys),
         onNoSchemes: () => setSchemeSelection([]),
@@ -328,6 +332,7 @@ function App() {
     setPropertyStatusEnabled(false)
     setSelectedSchemes(null)
     setSelectedSector(null)
+    setRoadWidth('')
     setFocusRequest(null)
     setVisibleLayers(nextCity === 'lucknow' ? viewVisibility(DEFAULT_VIEW, Object.keys(defaultVisibility(nextCity))) : defaultVisibility(nextCity))
     setActiveView(nextCity === 'lucknow' ? DEFAULT_VIEW : 'custom')
@@ -338,6 +343,7 @@ function App() {
     setPropertyStatusEnabled(false)
     setSelectedSchemes(null)
     setSelectedSector(null)
+    setRoadWidth('')
     setFocusRequest({ id: Date.now(), targets: [], reset: true })
   }
 
@@ -427,7 +433,7 @@ function App() {
           <BasemapSwitcher selectedBasemap={basemap} onBasemapChange={setBasemap} placeNames={placeNames} onPlaceNamesChange={setPlaceNamesChoice} />
         </div>
         {dssMode && <DssSummary result={dss.result} status={dss.status} error={dss.error} />}
-        {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={handleDssReset} />}
+        {dssMode && <DssActiveFilters filters={dss.filters} onChange={handleDssApply} onClear={() => handleDssApply({ ...DEFAULT_DSS_FILTERS, analysisId: dss.filters.analysisId })} />}
         <div className={`map-workspace${dssMode ? ' dss-workspace' : ''}${leftOpen ? '' : ' panel-left-closed'}${rightOpen ? '' : ' panel-right-closed'} sheet-${mobileSheet}`}>
           {dssMode ? (
             <DssExplorer
@@ -546,6 +552,7 @@ function App() {
                 schemeValues: selectedSchemes === null ? null : catalog.schemes
                   .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
                 includeUnspecified: activeSchemeKeys.includes('unspecified'),
+                roadWidth,
                 sectorValues: selectedSector === null ? null :
                   catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
               } : null}

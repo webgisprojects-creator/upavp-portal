@@ -32,6 +32,7 @@ const sourceValueFilters = [
   'sourcePropertyCo',
   'sourceHousingSegment',
   'sourceRoadWidth',
+  'sourceBlock',
 ]
 const paymentFilters = [
   'paymentStatus',
@@ -52,7 +53,7 @@ const commonFilters = [
 // Questions about where plots lie and how they are used (spatial planning): same shape as the analyses above, one condition each.
 // Road width is the widest road within 6 m of the plot (db/road-access.sql); plot area is measured from the plot's shape.
 const wideRoadNote = 'Road width is the widest road within 6 m of the plot, taken from the roads layer; the layout records no main access road for almost every plot.'
-function planningAnalysis({ id, label, description, condition, colorBy = 'administrativeStatus', chartGroups = ['administrativeStatus', 'sector'], limitations = [] }) {
+function planningAnalysis({ id, label, description, condition, colorBy = 'administrativeStatus', chartGroups = ['administrativeStatus', 'sector'], chartMetric = 'count', limitations = [] }) {
   return {
     id,
     label,
@@ -65,7 +66,8 @@ function planningAnalysis({ id, label, description, condition, colorBy = 'admini
     mapColorBy: colorBy,
     mapLegendField: colorBy,
     chartGroups,
-    chartTypes: { administrativeStatus: 'donut', sector: 'bar', mainCategory: 'bar', propertyForm: 'bar' },
+    chartMetric,
+    chartTypes: { administrativeStatus: 'donut', sector: 'bar', block: 'bar', mainCategory: 'bar', propertyForm: 'bar' },
     kpiCalculations: ['spatialFeatureCount', 'administrativeStatusCounts', 'sourceAreaRecordCount', 'classificationReviewCount'],
     availableFilters: commonFilters.concat(['classificationStatus']),
     reportColumns,
@@ -100,6 +102,41 @@ const PLANNING_ANALYSES = [
     description: 'Group housing plots whose main road is 24 m or wider.',
     condition: { allOf: [category('group-housing'), roadAtLeast(24)] },
     limitations: [wideRoadNote],
+  }),
+  planningAnalysis({
+    id: 'residential-land-by-sector',
+    label: 'Residential land by sector',
+    description: 'Residential plots, with the land they cover (hectares) sector by sector.',
+    condition: category('residential'),
+    chartGroups: ['sector', 'administrativeStatus'],
+    chartMetric: 'area',
+    limitations: ['Area is measured from the plot shape. Plots whose type records disagree are not counted as residential.'],
+  }),
+  planningAnalysis({
+    id: 'commercial-land-by-sector',
+    label: 'Commercial land by sector',
+    description: 'Commercial plots, with the land they cover (hectares) sector by sector.',
+    condition: category('commercial'),
+    chartGroups: ['sector', 'administrativeStatus'],
+    chartMetric: 'area',
+    limitations: ['Area is measured from the plot shape. Only plots explicitly identified as commercial are counted.'],
+  }),
+  planningAnalysis({
+    id: 'group-housing-land-by-sector',
+    label: 'Group housing land by sector',
+    description: 'Group housing plots, with the land they cover (hectares) sector by sector.',
+    condition: category('group-housing'),
+    chartGroups: ['sector', 'administrativeStatus'],
+    chartMetric: 'area',
+    limitations: ['Area is measured from the plot shape. No flats, towers or project totals are inferred.'],
+  }),
+  planningAnalysis({
+    id: 'allotted-by-block',
+    label: 'Allotted properties by block',
+    description: 'Plots with the status Allotted, block by block.',
+    condition: { path: 'classification.administrativeStatus.key', operator: 'equals', value: 'allotted' },
+    chartGroups: ['block', 'sector'],
+    limitations: ['Only about one plot in four has a block name in the layout; the rest show as Not recorded.'],
   }),
   planningAnalysis({
     id: 'allotted-by-sector',
@@ -285,6 +322,7 @@ export function getPublicDssAnalyses() {
     mapColorBy,
     mapLegendField,
     chartGroups,
+    chartMetric,
     chartTypes,
     kpiCalculations,
     availableFilters,
@@ -302,6 +340,7 @@ export function getPublicDssAnalyses() {
     mapColorBy,
     mapLegendField,
     chartGroups,
+    chartMetric,
     chartTypes,
     kpiCalculations,
     availableFilters,

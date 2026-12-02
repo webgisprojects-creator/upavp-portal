@@ -1,3 +1,4 @@
+import { ROAD_WIDTH_OPTIONS } from '../lib/vrindavan.js'
 import { opacityAtZoom } from '../config/zoomOpacity.js'
 import { useEffect, useRef, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
@@ -20,7 +21,7 @@ const cities = [
 // Sub-checkboxes of the plot layout: one per scheme (yojana), plus a sector selector. A checked scheme shows its plots AND its boundary
 // on the map; choosing a sector shows that sector's plots and boundary and zooms to it.
 function LayoutScope({ scope }) {
-  const { status, error, catalog, selectedKeys, sector, onToggleScheme, onAllSchemes, onNoSchemes, onSelectSector } = scope
+  const { status, error, catalog, selectedKeys, sector, roadWidth = '', onRoadWidth, onToggleScheme, onAllSchemes, onNoSchemes, onSelectSector } = scope
   if (status === 'loading' || status === 'idle') {
     return <p className="layer-panel__scope-message">Loading schemes and sectors…</p>
   }
@@ -53,6 +54,15 @@ function LayoutScope({ scope }) {
           ))}
         </select>
       </label>
+      {onRoadWidth && (
+        <label className="layer-panel__scope-sector">
+          <span>Road width</span>
+          <select value={roadWidth} onChange={(event) => onRoadWidth(event.target.value)} aria-label="Show plots by the width of their road">
+            {ROAD_WIDTH_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <small className="layer-panel__scope-hint">The widest road within 6 m of the plot.</small>
+        </label>
+      )}
     </div>
   )
 }

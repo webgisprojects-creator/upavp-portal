@@ -1268,3 +1268,12 @@
 
 /* a chart row that is selected has a dark background: its count must be light */
 .dss-chart__group[aria-pressed='true'] strong { color: #fff; }
+
+/* chart head: title and the Plots / Area switch */
+.dss-chart__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dss-chart__head .dss-results__subtitle { margin: 15px 0 9px; }
+.dss-chart__metric { display: inline-flex; margin-top: 6px; border: 1px solid #c3ced9; border-radius: 6px; overflow: hidden; }
+.dss-chart__metric button { padding: 3px 8px; border: 0; background: #fff; color: #3f5163; font: inherit; font-size: 10px; cursor: pointer; }
+.dss-chart__metric button[aria-pressed='true'] { background: #1e6398; color: #fff; }
+.dss-chart__metric button:focus-visible { outline: 2px solid #1763a0; outline-offset: -2px; }
+.dss-chart__total { margin: 8px 0 0; color: #4a5c6d; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }

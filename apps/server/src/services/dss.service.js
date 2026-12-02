@@ -26,6 +26,7 @@ const SOURCE_FILTER_FIELDS = {
   sourcePropertyCo: 'propertyco',
   sourceHousingSegment: 'housing_segment',
   sourceRoadWidth: 'main_road_width_m',
+  sourceBlock: 'blockname',
   sourceStatus: 'status',
 }
 
@@ -42,6 +43,7 @@ const FILTER_OPTION_ORDER = [
   'sourcePropertyCo',
   'sourceHousingSegment',
   'sourceRoadWidth',
+  'sourceBlock',
   'paymentStatus',
   'paymentRangeBy',
   'paymentRangeMin',
@@ -250,9 +252,10 @@ const propertyRows = (rows) => rows.filter(({ classification }) => classificatio
 function matchesSourceValue(actual, selected) {
   if (selected == null) return true
   if (selected === SOURCE_VALUE_BLANK) return actual == null || actual === ''
-  // ">=18": a measured number at least this big (road width: "18 m and wider")
-  if (typeof selected === 'string' && selected.startsWith('>=')) {
-    return actual != null && String(actual).trim() !== '' && Number(actual) >= Number(selected.slice(2))
+  // ">=18" / "<9": a measured number at least / under this (road width: "18 m and wider", "narrow lanes")
+  if (typeof selected === 'string' && /^(>=|<)\d/.test(selected)) {
+    if (actual == null || String(actual).trim() === '') return false
+    return selected.startsWith('>=') ? Number(actual) >= Number(selected.slice(2)) : Number(actual) < Number(selected.slice(1))
   }
   return String(actual ?? '') === selected
 }
@@ -404,12 +407,19 @@ function toMapFeatureProperties(row, analysis) {
   }
 }
 
+// the plot's own measured area (db/road-access.sql), in square metres; a plot without one adds nothing
+function plotAreaM2(row) {
+  const area = Number(row.raw.plot_area_m2)
+  return Number.isFinite(area) && area > 0 ? area : 0
+}
+
 function countBy(rows, getKey, getLabel, makeSelection = () => ({})) {
   const groups = new Map()
   for (const row of rows) {
     const key = getKey(row)
-    const current = groups.get(key) ?? { key, label: getLabel(row), count: 0, selection: makeSelection(row) }
+    const current = groups.get(key) ?? { key, label: getLabel(row), count: 0, areaM2: 0, selection: makeSelection(row) }
     current.count += 1
+    current.areaM2 += plotAreaM2(row)
     groups.set(key, current)
   }
   return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))
@@ -430,10 +440,12 @@ function buildSourceValueGroups(rows, sourceField, filterKey, getColorKey = () =
       key,
       label: sourceOptionLabel(key),
       count: 0,
+      areaM2: 0,
       selection: { [filterKey]: key },
       colorKey: getColorKey(row),
     }
     group.count += 1
+    group.areaM2 += plotAreaM2(row)
     groups.set(key, group)
   }
   return [...groups.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }))
@@ -463,6 +475,11 @@ function buildCharts(rows, analysis) {
       type: 'bar',
       groups: ascending(buildSourceValueGroups(rows, 'sector', 'sector').map((group) => ({ ...group, value: group.key }))),
     },
+    block: {
+      title: 'Plots by block',
+      type: 'bar',
+      groups: ascending(buildSourceValueGroups(rows, 'blockname', 'sourceBlock').map((group) => ({ ...group, value: group.key }))),
+    },
     propertyForm: {
       title: 'Property form',
       type: 'bar',
@@ -479,7 +496,9 @@ function buildCharts(rows, analysis) {
     .map((key) => {
       const chart = chartDefinitions[key]
       if (!chart) throw new Error(`DSS analysis references unsupported chart group: ${key}.`)
-      return { id: key, ...chart, type: analysis.chartTypes[key] ?? chart.type }
+      // every group also carries its area in hectares, so the same chart can be read as plots or as land
+      const groups = chart.groups.map(({ areaM2, ...group }) => ({ ...group, areaHa: Math.round((areaM2 ?? 0) / 1000) / 10 }))
+      return { id: key, ...chart, groups, type: analysis.chartTypes[key] ?? chart.type, defaultMetric: analysis.chartMetric === 'area' ? 'area' : 'count' }
     })
     .filter((chart) => chart.groups.length > 0)
 }
@@ -581,8 +600,9 @@ function buildFilterOptions(baseRows, filters) {
     label: `${metres} m and wider`,
     count: widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) >= metres).length,
   })).filter(({ count }) => count > 0)
+  const narrow = widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) < 9).length
   sourceValues.sourceRoadWidth = [
-    ...widerThan, ...exactWidths,
+    ...widerThan, ...(narrow ? [{ value: '<9', label: 'Narrow lanes (under 9 m)', count: narrow }] : []), ...exactWidths,
     ...(sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value === SOURCE_VALUE_BLANK).map((option) => ({ ...option, label: 'No road within 6 m' })),
   ]
   const paymentCounts = new Map()

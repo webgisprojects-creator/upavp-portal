@@ -1,4 +1,5 @@
 import { LAYOUT_FIELDS } from '../config/layoutFields.js'
+import { matchesRoadWidth } from './vrindavan.js'
 
 // Scope uses exact raw values, matching the existing map's scheme/sector filters.
 export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
@@ -11,6 +12,7 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
       if (!scope.schemeValues.includes(row.scheme) && !(scope.includeUnspecified && unspecified)) continue
     }
     if (scope?.sectorValues != null && !scope.sectorValues.includes(row.sector)) continue
+    if (!matchesRoadWidth(row.main_road_width_m, scope?.roadWidth)) continue
     // public land (parks, green belt, schools, utilities, roads, railway land) is not a property: the type and status charts leave it
     // out, the scheme chart (the area of the scheme) keeps it
     if (row.counts_as_property === false && categoryProperty !== LAYOUT_FIELDS.scheme) continue
@@ -60,6 +62,7 @@ export function buildPublicLand(rows, scope = null) {
       if (!scope.schemeValues.includes(row.scheme) && !(scope.includeUnspecified && unspecified)) continue
     }
     if (scope?.sectorValues != null && !scope.sectorValues.includes(row.sector)) continue
+    if (!matchesRoadWidth(row.main_road_width_m, scope?.roadWidth)) continue
     const name = NATURE_NAMES[row.nature] ?? 'Other public land'
     totals.set(name, (totals.get(name) || 0) + Number(row.area_ha || 0))
   }
