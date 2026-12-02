@@ -31,7 +31,6 @@ const PAYMENT_RANGE_MODES = [
   ['remainingAmount', 'Remaining Amount (₹)'],
 ]
 const SOURCE_COLUMN_FILTERS = [
-  ['sourceRoadWidth', 'Main road width (m)'],
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
   ['sourceCategory', 'Category'],
   ['sourceCategory1', 'Sub-category'],
@@ -51,7 +50,7 @@ const FILTER_NAMES = {
   sourceLandUse: 'Land use',
   sourcePropertyCo: 'Property cost',
   sourceHousingSegment: 'Housing group',
-  sourceRoadWidth: 'Main road width',
+  sourceRoadWidth: 'Road width',
   mainCategory: 'Land use',
   propertyForm: 'Property form',
   classificationStatus: 'Classification',
@@ -360,6 +359,22 @@ export function DssExplorer({
               ))}
             </select>
           </label>
+          {availableFilters.has('sourceRoadWidth') && (
+            <label>
+              Road width
+              <select
+                value={draft.sourceRoadWidth}
+                onChange={(event) => changeFilter('sourceRoadWidth', event.target.value)}
+                disabled={controlsDisabled}
+              >
+                <option value="">Any road width</option>
+                {(sourceValues.sourceRoadWidth ?? []).map(({ value, label, count }) => (
+                  <option key={value} value={value}>{label} ({formatNumber(count, 0)})</option>
+                ))}
+              </select>
+              <small className="dss-hint">The widest road within 6 m of the plot, from the roads layer.</small>
+            </label>
+          )}
           {availableFilters.has('administrativeStatus') && (
             <label>
               Administrative status
@@ -750,6 +765,7 @@ function DssCoverage({ coverage }) {
 }
 
 function filterValueLabel(key, value) {
+  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return String(value).startsWith('>=') ? `${String(value).slice(2)} m and wider` : `${value} m only`
   if (value === SOURCE_VALUE_BLANK) return 'Not recorded'
   const theme = key === 'mainCategory' ? 'landUse' : key === 'administrativeStatus' ? 'status' : key === 'paymentStatus' ? 'payment' : null
   return DSS_THEMES[theme]?.classes.find((item) => item.key === value)?.label ?? String(value)
