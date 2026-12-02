@@ -10,7 +10,7 @@ export function buildChartHighlightFilter(selection, scopeFilter = '') {
   const normalizedProperty = `strToLowerCase(${trimmedProperty})`
   let filter
 
-  const fromCategory = categoryProperty === LAYOUT_FIELDS.propertyType ? /^(.*) \(from category\)$/.exec(className) : null
+  const fromCategory = categoryProperty === LAYOUT_FIELDS.propertyType ? /^(.*) \(inferred\)$/.exec(className) : null
   if (fromCategory) {
     filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND property_type_inferred='${escapeCqlValue(fromCategory[1])}' AND counts_as_property = true`
   } else if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Null') {
