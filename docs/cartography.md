@@ -20,8 +20,8 @@ One filled layer at a time (plots, Masterplan, or the DSS selection); everything
 | Line | Meaning |
 |---|---|
 | thick purple, solid | scheme boundary |
-| red, solid | Dhara 32 |
-| yellow long dashes, dark edge | Dhara 28 |
+| black, solid | Dhara 32 (official Section 32 boundary) |
+| dark red line, white edge | Dhara 28 (official Section 28 boundary) |
 | teal dash-dot, dark edge | village boundary |
 | black short dashes | sector boundary |
 | thin slate | cadastral (gata) |
