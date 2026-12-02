@@ -62,3 +62,6 @@ SELECT counts_as_property, nature, COALESCE(property_type_inferred, '-') inferre
 FROM lucknow.vrindavan_layout
 WHERE COALESCE(trim(property_t), '') IN ('', 'null')
 GROUP BY 1, 2, 3 ORDER BY ha DESC;
+
+-- 4. The same word typed on several lines ("Vacant" three times) is one value
+UPDATE lucknow.vrindavan_layout SET property_t = 'Vacant' WHERE property_t ~* '^\s*(vacant\s*)+$' AND property_t <> 'Vacant';

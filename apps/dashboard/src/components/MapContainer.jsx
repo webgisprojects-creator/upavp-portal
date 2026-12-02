@@ -211,6 +211,7 @@ function MapContainer({
       view: new View({
         center: fromLonLat((cityCenters[initialCityRef.current] ?? cityCenters.katra).center),
         zoom: (cityCenters[initialCityRef.current] ?? cityCenters.katra).zoom,
+        maxZoom: ORTHOPHOTO.maxZoom, // the imagery ends here: closer only blurs it
       }),
     })
     const highlightSource = new VectorSource()

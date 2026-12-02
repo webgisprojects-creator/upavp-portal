@@ -503,7 +503,7 @@ function LulcChart({
                   onMouseLeave={() => setHovered(null)}
                 >
                   <span
-                    className="lulc-chart__swatch"
+                    className={`lulc-chart__swatch${name.endsWith('(inferred)') ? ' lulc-chart__swatch--inferred' : ''}`}
                     style={{
                       backgroundColor: getClassColor(name, index, categoryProperty),
                     }}
@@ -555,6 +555,11 @@ function LulcChart({
               </div>
             ))}
           </div>
+          {classes.some(({ name }) => name.endsWith('(inferred)')) && (
+            <p className="lulc-chart__note">
+              <strong>Lighter, dashed colour = inferred.</strong> PEMS has no type for these plots, so it is read from the plot number or category. It is not an official record.
+            </p>
+          )}
           {chartState.publicLand?.length > 0 && (
             <p className="lulc-chart__note">
               <strong>Public land, shown on the map but not counted here:</strong>{' '}

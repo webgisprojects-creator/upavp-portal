@@ -343,3 +343,6 @@
 .landuse-bars__track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.07); overflow: hidden; }
 .landuse-bars__track b { display: block; height: 100%; border-radius: 3px; }
 .landuse-bars__blocks { grid-column: 1 / -1; color: var(--text-muted, #5b6573); font-size: 0.75rem; }
+
+/* a type worked out from the plot number or category, not recorded in PEMS: lighter, dashed swatch */
+.lulc-chart__swatch--inferred { opacity: 0.6; outline: 1.5px dashed rgba(0, 0, 0, 0.45); outline-offset: -1.5px; }
