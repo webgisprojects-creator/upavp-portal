@@ -25,6 +25,7 @@ const SOURCE_FILTER_FIELDS = {
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
   sourceHousingSegment: 'housing_segment',
+  sourceRoadWidth: 'main_road_width_m',
   sourceStatus: 'status',
 }
 
@@ -40,6 +41,7 @@ const FILTER_OPTION_ORDER = [
   'sourceLandUse',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'sourceRoadWidth',
   'paymentStatus',
   'paymentRangeBy',
   'paymentRangeMin',
@@ -311,11 +313,14 @@ function matchesConfiguredCondition(row, condition) {
   if (Array.isArray(condition.anyOf)) {
     return condition.anyOf.some((item) => matchesConfiguredCondition(row, item))
   }
-  if (condition.operator !== 'equals' || typeof condition.path !== 'string') {
+  if (!['equals', 'gte', 'gt'].includes(condition.operator) || typeof condition.path !== 'string') {
     throw new Error('DSS analysis contains an unsupported classification condition.')
   }
   const actual = condition.path.split('.').reduce((value, key) => value?.[key], row)
-  return actual === condition.value
+  if (condition.operator === 'equals') return actual === condition.value
+  // gte / gt compare a measured number (road width, plot area); a missing value never matches
+  const measured = actual == null || String(actual).trim() === '' ? NaN : Number(actual)
+  return condition.operator === 'gte' ? measured >= condition.value : measured > condition.value
 }
 
 function matchesFilters(row, filters) {

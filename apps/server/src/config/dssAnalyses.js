@@ -20,6 +20,8 @@ const reportColumns = [
   { key: 'sourceValues.status', label: 'status' },
   { key: 'sourceValues.area', label: 'area' },
   { key: 'sourceValues.area_sq_m', label: 'area_sq_m' },
+  { key: 'sourceValues.plot_area_m2', label: 'plot_area_m2' },
+  { key: 'sourceValues.main_road_width_m', label: 'main_road_width_m' },
 ]
 
 const sourceValueFilters = [
@@ -29,6 +31,7 @@ const sourceValueFilters = [
   'sourcePropertyT',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'sourceRoadWidth',
 ]
 const paymentFilters = [
   'paymentStatus',
@@ -44,6 +47,68 @@ const commonFilters = [
   ...sourceValueFilters,
   ...paymentFilters,
   'propertyForm',
+]
+
+// Questions about where plots lie and how they are used (spatial planning): same shape as the analyses above, one condition each.
+// Road width is the widest road within 6 m of the plot (db/road-access.sql); plot area is measured from the plot's shape.
+const wideRoadNote = 'Road width is the widest road within 6 m of the plot, taken from the roads layer; the layout records no main access road for almost every plot.'
+function planningAnalysis({ id, label, description, condition, colorBy = 'administrativeStatus', chartGroups = ['administrativeStatus', 'sector'], limitations = [] }) {
+  return {
+    id,
+    label,
+    description,
+    dataSource: 'Configured PostGIS layout table and roads layer',
+    level: 'parcel',
+    classificationCondition: { allOf: [propertiesOnly, condition] },
+    mappingMode: 'direct-parcel',
+    mapVisualizationType: 'categorized-polygon-overlay',
+    mapColorBy: colorBy,
+    mapLegendField: colorBy,
+    chartGroups,
+    chartTypes: { administrativeStatus: 'donut', sector: 'bar', mainCategory: 'bar', propertyForm: 'bar' },
+    kpiCalculations: ['spatialFeatureCount', 'administrativeStatusCounts', 'sourceAreaRecordCount', 'classificationReviewCount'],
+    availableFilters: commonFilters.concat(['classificationStatus']),
+    reportColumns,
+    limitations: [...limitations, 'Public land (parks, schools, roads, utilities) is not counted as property.', 'Counts represent layout records, not individual houses or flats.'],
+  }
+}
+// parks, schools, roads and other public land are drawn on the map but are not properties: left out of every planning question
+const propertiesOnly = { path: 'raw.counts_as_property', operator: 'equals', value: 'true' }
+const category = (value) => ({ path: 'classification.mainCategory.key', operator: 'equals', value })
+const roadAtLeast = (metres) => ({ path: 'raw.main_road_width_m', operator: 'gte', value: metres })
+
+const PLANNING_ANALYSES = [
+  planningAnalysis({
+    id: 'commercial-wide-roads',
+    label: 'Commercial plots on wide roads (18 m or more)',
+    description: 'Commercial plots whose main road is 18 m or wider.',
+    condition: { allOf: [category('commercial'), roadAtLeast(18)] },
+    limitations: [wideRoadNote, 'Only plots explicitly identified as commercial are included.'],
+  }),
+  planningAnalysis({
+    id: 'large-plots-wide-roads',
+    label: 'Large plots on wide roads (over 500 m², 18 m road)',
+    description: 'Plots larger than 500 m² whose main road is 18 m or wider, of any use.',
+    condition: { allOf: [{ path: 'raw.plot_area_m2', operator: 'gt', value: 500 }, roadAtLeast(18)] },
+    colorBy: 'mainCategory',
+    chartGroups: ['mainCategory', 'administrativeStatus', 'sector'],
+    limitations: [wideRoadNote, 'Area is measured from the plot shape, not the area typed into PEMS.'],
+  }),
+  planningAnalysis({
+    id: 'group-housing-wide-roads',
+    label: 'Group housing plots on wide roads (24 m or more)',
+    description: 'Group housing plots whose main road is 24 m or wider.',
+    condition: { allOf: [category('group-housing'), roadAtLeast(24)] },
+    limitations: [wideRoadNote],
+  }),
+  planningAnalysis({
+    id: 'allotted-by-sector',
+    label: 'Allotted properties by sector',
+    description: 'Plots with the administrative status Allotted, counted sector by sector.',
+    condition: { path: 'classification.administrativeStatus.key', operator: 'equals', value: 'allotted' },
+    chartGroups: ['sector', 'mainCategory'],
+    limitations: ['A blank status is not counted as allotted.'],
+  }),
 ]
 
 export const DSS_ANALYSES = Object.freeze([
@@ -198,6 +263,7 @@ export const DSS_ANALYSES = Object.freeze([
       'Conflicting property_t and propertyt values are retained and flagged for review.',
     ],
   },
+  ...PLANNING_ANALYSES,
 ])
 
 export const DEFAULT_DSS_ANALYSIS_ID = 'layout-parcels'
