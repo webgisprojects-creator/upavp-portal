@@ -1289,3 +1289,20 @@
 
 /* in the phone results sheet the table was squeezed to 1px by its flex parent: it keeps its own height */
 .dss-records:not(.dss-records--maximized) { flex: none; min-height: max-content; }
+
+/* ---- tables: one modern look for the scheme summary and the property records ---- */
+.dss-records, .dss-property-records { border: 1px solid var(--line, #d8e0e8); border-radius: 12px; background: #fff; overflow: hidden; box-shadow: 0 1px 3px rgba(16, 32, 46, 0.07); }
+.dss-records--maximized, .dss-property-records--maximized { box-shadow: 0 18px 48px rgba(16, 32, 46, 0.28); }
+.dss-records__titlebar, .dss-property-records__header { background: #f4f7fa; border-bottom: 1px solid var(--line, #d8e0e8); padding: 8px 10px; }
+.dss-records__title { font-size: 13px; }
+.dss-records__controls { gap: 6px; }
+.dss-records__control { width: 32px; height: 32px; border: 1px solid #cfd8e1; border-radius: 8px; background: #fff; color: #24425c; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.dss-records__control svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.dss-records__control:hover { background: #e8f1f8; border-color: #1e6398; color: #1e6398; }
+.dss-records thead th, .dss-property-records th { background: #f4f7fa; color: #4a5c6d; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; border-bottom: 1px solid #d8e0e8; }
+.dss-records tbody tr:nth-child(even) td, .dss-property-records tbody tr:nth-child(even) td { background: #fafbfd; }
+.dss-records tbody tr:hover td, .dss-property-records tbody tr:hover td { background: #eef6fb; }
+/* the row whose plot is selected on the map carries the map's selection colour */
+.dss-property-records tbody tr[aria-selected='true'] td { background: #d7f8fd; box-shadow: inset 0 -1px 0 #00a9c0; }
+.dss-property-records tbody tr[aria-selected='true'] td:first-child { box-shadow: inset 3px 0 0 #00a9c0; }
+@container (max-width: 520px) { .dss-records tbody tr:nth-child(even) td, .dss-records tbody tr:hover td { background: transparent; } .dss-records tbody tr:nth-child(even) { background: #fafbfd; } }

@@ -81,7 +81,7 @@ export async function getDssLayoutRecords() {
   recordsRequest = pool.query(
     `SELECT ${selectRawColumns()}
      FROM ${table}
-     ORDER BY ${columns.id}`,
+     ORDER BY ${table}.${columns.id}`, // the table column (a number), not the text copy of the same name
   ).then((result) => {
     recordsCache = { at: Date.now(), rows: result.rows }
     return result.rows

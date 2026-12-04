@@ -33,6 +33,7 @@ import SelectionChip from './SelectionChip.jsx'
 import MapPopup from './MapPopup.jsx'
 import { SIGN_IN_EXPIRED_EVENT, retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
+import { MATCH, SELECTION, matchWidth } from '../config/highlightStyles.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverUrl =
@@ -229,10 +230,11 @@ function MapContainer({
     const highlightSource = new VectorSource()
     const highlightLayer = new VectorLayer({
       source: highlightSource,
-      style: new Style({
-        fill: new Fill({ color: 'rgba(255, 235, 59, 0.48)' }),
-        stroke: new Stroke({ color: '#e53900', width: 4 }),
-      }),
+      // what the person clicked: dark casing under a bright cyan line (config/highlightStyles.js)
+      style: [
+        new Style({ stroke: new Stroke({ color: SELECTION.casing, width: 7 }) }),
+        new Style({ fill: new Fill({ color: SELECTION.fill }), stroke: new Stroke({ color: SELECTION.stroke, width: 3.5 }) }),
+      ],
     })
     highlightLayer.setZIndex(1000)
     map.addLayer(highlightLayer)
@@ -245,8 +247,8 @@ function MapContainer({
       style: () => {
         const zoom = map.getView().getZoom() ?? 0
         return new Style({
-          fill: new Fill({ color: 'rgba(255, 235, 59, 0.5)' }),
-          stroke: new Stroke({ color: '#e53900', width: zoom < 15 ? 0.8 : zoom < 17 ? 1.4 : 2 }),
+          fill: new Fill({ color: MATCH.fill }),
+          stroke: new Stroke({ color: MATCH.stroke, width: matchWidth(zoom) }),
         })
       },
     })

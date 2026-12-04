@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown, ChevronUp, Maximize2, Minimize2, Table2 } from 'lucide-react'
 import { DSS_COLOR_STYLE } from '../config/dssColors.js'
 import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
 import { DEFAULT_DSS_FILTERS, reconcileDssFilters, updateDssFilter } from '../lib/dssAnalysis.js'
@@ -705,10 +706,7 @@ function DssRecords({ rows, status }) {
             title={isMinimized ? 'Restore table contents' : 'Minimize table'}
             onClick={() => setIsMinimized((minimized) => !minimized)}
           >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3 8h10" />
-                {isMinimized && <path d="M8 3v10" />}
-              </svg>
+            {isMinimized ? <ChevronDown aria-hidden="true" /> : <ChevronUp aria-hidden="true" />}
           </button>
           <button
             className="dss-records__control"
@@ -718,14 +716,7 @@ function DssRecords({ rows, status }) {
             title={maximizedBounds ? 'Restore table size' : 'Maximize table'}
             onClick={toggleMaximize}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              {maximizedBounds ? (
-                <>
-                  <path d="M5 5h9v9H5z" />
-                  <path d="M11 5V2H2v9h3" />
-                </>
-              ) : <rect x="2.5" y="2.5" width="11" height="11" />}
-            </svg>
+            {maximizedBounds ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -857,6 +848,7 @@ export function DssPropertyRecords({
   city,
   onPageChange,
   onRecordSelect,
+  selectedId,
 }) {
   const [expanded, setExpanded] = useState(true)
   const [pageInput, setPageInput] = useState('')
@@ -890,12 +882,12 @@ export function DssPropertyRecords({
           onClick={() => setExpanded((open) => !open)}
         >
           <span>
-            <span aria-hidden="true">▦</span> Property Data
+            <Table2 size={16} aria-hidden="true" /> Property Data
             <small>
               ( {records ? `${formatNumber(records.totalRecords, 0)} records` : '— records'})
             </small>
           </span>
-          <span aria-hidden="true">{expanded ? '⌃' : '⌄'}</span>
+          {expanded ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
         </button>
         <button
           className="dss-records__control dss-property-records__maximize"
@@ -904,11 +896,7 @@ export function DssPropertyRecords({
           title={maximized ? 'Restore table' : 'Maximize table'}
           onClick={() => setMaximized((value) => !value)}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {maximized
-              ? <path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5" />
-              : <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />}
-          </svg>
+          {maximized ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
         </button>
       </div>
       {expanded && (
@@ -956,6 +944,7 @@ export function DssPropertyRecords({
                     <tr
                       key={record.gisParcelId}
                       tabIndex={0}
+                      aria-selected={selectedId != null && String(selectedId) === String(record.gisParcelId)}
                       onClick={() => onRecordSelect?.(record)}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
