@@ -15,7 +15,7 @@ import CircleStyle from 'ol/style/Circle.js'
 import Fill from 'ol/style/Fill.js'
 import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
-import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst } from '../config/layerOrder.js'
+import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, NAMES_Z_INDEX } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
 import { dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
 import { dssRows, layerRows, masterplanRows } from '../lib/popupFields.js'
@@ -31,7 +31,7 @@ import { geometryStyle, labelRequest } from '../config/labelStyles.js'
 import MapInfoControl from './MapInfoControl.jsx'
 import SelectionChip from './SelectionChip.jsx'
 import MapPopup from './MapPopup.jsx'
-import { retryingImageLoader } from '../lib/imageRetry.js'
+import { SIGN_IN_EXPIRED_EVENT, retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
@@ -175,6 +175,17 @@ function MapContainer({
   const dssRowRequestRef = useRef(null)
   const [mapInstance, setMapInstance] = useState(null)
   const [failedLayers, setFailedLayers] = useState({})
+  const [signInExpired, setSignInExpired] = useState(false)
+  useEffect(() => {
+    const expired = () => setSignInExpired(true)
+    window.addEventListener(SIGN_IN_EXPIRED_EVENT, expired)
+    return () => window.removeEventListener(SIGN_IN_EXPIRED_EVENT, expired)
+  }, [])
+  function retryMapImages() {
+    setFailedLayers({})
+    Object.values(wmsLayersRef.current).forEach((layer) => layer.getSource().refresh())
+    namesLayerRef.current?.getSource().refresh()
+  }
   const [selectionError, setSelectionError] = useState('')
   const [selectionLoading, setSelectionLoading] = useState(false)
   const initialCityRef = useRef(city) // the map opens on the remembered city (no flash of another city after a refresh)
@@ -664,7 +675,7 @@ function MapContainer({
           crossOrigin: 'anonymous',
           imageLoadFunction: retryingImageLoader,
         }),
-        zIndex: 60, // above every layer's shapes (zones 1-59 in config/layerOrder.js), under the highlights
+        zIndex: NAMES_Z_INDEX, // names are read last: above every shape, highlight, analysis colour and basemap place name
         visible: false,
         className: 'map-names-layer',
       })
@@ -843,10 +854,12 @@ function MapContainer({
       }
     })
   const statusMessage = !geoserverUrl
-    ? 'GeoServer is not configured. Add VITE_GEOSERVER_WMS_URL to .env.local, then restart Vite.'
-    : activeFailedLayers.length
-      ? `GeoServer did not return map images for: ${activeFailedLayers.join(', ')}. Check the WMS URL, published layer names, and that GeoServer is reachable.`
-      : ''
+    ? 'The map server address is not set for this installation.'
+    : signInExpired
+      ? 'Your sign-in has expired, so the map cannot load. Sign in again to continue.'
+      : activeFailedLayers.length
+        ? `The map server could not draw: ${activeFailedLayers.join(', ')}. This is usually brief: try again in a moment.`
+        : ''
 
   function closePopup() {
     identifyRequestRef.current += 1
@@ -873,8 +886,11 @@ function MapContainer({
       <MapPopup popup={popup} onClose={closePopup} />
       {statusMessage && (
         <div className="map-container__status" role="status">
-          <strong>GeoServer connection</strong>
+          <strong>{signInExpired ? 'Signed out' : 'Map not loaded'}</strong>
           <span>{statusMessage}</span>
+          {signInExpired
+            ? <a className="map-container__status-action" href="/AwasVikas/">Sign in again</a>
+            : geoserverUrl && <button type="button" className="map-container__status-action" onClick={retryMapImages}>Try again</button>}
         </div>
       )}
       {selectionLoading && (

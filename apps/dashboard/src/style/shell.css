@@ -366,3 +366,5 @@
 .dss-summary__card { flex-wrap: wrap; }
 .dss-summary__card span { white-space: normal; overflow: visible; text-overflow: clip; min-width: max-content; }
 .dss-summary__card small, .dss-summary__card em { flex-basis: 100%; }
+
+.map-container__status-action { justify-self: start; align-self: flex-start; margin-top: 6px; padding: 6px 12px; border: 0; border-radius: var(--r-control); background: var(--brand-700, #1e6398); color: #fff; font: inherit; font-size: var(--text-sm); font-weight: 600; text-decoration: none; cursor: pointer; pointer-events: auto; }
