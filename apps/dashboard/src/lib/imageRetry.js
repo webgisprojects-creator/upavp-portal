@@ -5,6 +5,7 @@
 // Not retried: a 4xx answer or a 200 that is not an image (GeoServer's XML "ServiceException", e.g. a missing layer or a style
 // that names a column that no longer exists). Those do not fix themselves; they fall through to OpenLayers and show the banner.
 export const RETRY_DELAYS_MS = [700, 1800]
+export const SIGN_IN_EXPIRED_EVENT = 'upavp:sign-in-expired'
 
 const defaultWait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -19,6 +20,7 @@ export function createRetryingImageLoader({
   origin = globalThis.location?.origin,
   createObjectURL = (blob) => URL.createObjectURL(blob),
   revokeObjectURL = (url) => URL.revokeObjectURL(url),
+  onSignInExpired = () => globalThis.window?.dispatchEvent(new Event(SIGN_IN_EXPIRED_EVENT)),
 } = {}) {
   // Same signature as ol/source/ImageWMS `imageLoadFunction`: (imageWrapper, src)
   return function imageLoadFunction(image, src) {
@@ -49,6 +51,8 @@ export function createRetryingImageLoader({
             img.src = url
             return
           }
+          // 401 / 403: the sign-in ran out. Retrying cannot help; tell the page so it can say so instead of blaming the map server.
+          if (response.status === 401 || response.status === 403) onSignInExpired()
           transient = isTransient(response.status)
         } catch {
           transient = true // network error: worth another try

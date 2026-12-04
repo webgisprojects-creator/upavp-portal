@@ -17,6 +17,8 @@
 // The place names stay on top of everything, including highlights and selected plots (z-indexes 850-1000).
 
 export const BASEMAP_Z_INDEX = { imagery: 0, orthophoto: 0.5, labels: 2000 }
+// our own names (sectors, schemes, roads, plots): above the highlights (850-1000) and the basemap's place names
+export const NAMES_Z_INDEX = 2100
 
 // Stacking rules (cartographic hierarchy, the same on every map):
 //   1. Areas below, lines above: every filled layer (zone 1-29) lies under every line layer (zone 30-59), so a boundary is never
