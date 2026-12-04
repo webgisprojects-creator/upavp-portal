@@ -315,7 +315,7 @@
 
 /* ---- what is highlighted on the map ---- */
 .selection-chip { position: absolute; z-index: 6; top: var(--s3); left: 50%; display: flex; align-items: center; gap: var(--s2); max-width: calc(100% - 120px); padding: 6px 6px 6px var(--s3); border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-panel); color: var(--ink-700); font-size: var(--text-sm); transform: translateX(-50%); }
-.selection-chip__swatch { flex: none; width: 14px; height: 14px; border: 2px solid #e53900; border-radius: 4px; background: rgb(255 235 59 / 60%); }
+.selection-chip__swatch { flex: none; width: 14px; height: 14px; border: 1.5px solid #a15c00; border-radius: 4px; background: rgb(255 193 7 / 45%); }
 .selection-chip button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--surface-sunk); color: var(--ink-500); cursor: pointer; }
 .selection-chip button:hover { background: var(--brand-100); color: var(--brand-700); }
 

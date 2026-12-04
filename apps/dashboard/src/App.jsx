@@ -585,6 +585,7 @@ function App() {
             city={city}
             onPageChange={handleDssPageChange}
             onRecordSelect={(record) => setSelectedDssRecordId(record.gisParcelId)}
+            selectedId={selectedDssRecordId}
           />
         )}
       </main>
