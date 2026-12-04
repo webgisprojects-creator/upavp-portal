@@ -357,3 +357,12 @@
 .layer-panel__scope-hint { display: block; margin-top: 2px; color: var(--ink-500); font-size: var(--text-xs); line-height: 1.4; }
 
 .lulc-chart__filter { margin: 4px 0 0; color: var(--brand-700, #1e6398); font-size: var(--text-xs); font-weight: 600; }
+
+/* scheme list in the Layers panel: counts readable (4.5:1), nothing tiny */
+.layer-panel__scope-row small { color: #4a5866; font-size: 12px; }
+.layer-panel__scope-row span, .layer-panel__scope-head span, .layer-panel__scope-head button, .layer-panel__scope-sector span, .layer-panel__scope-sector select { font-size: 12px; }
+
+/* summary cards: the label is never cut to "Pro..."; the card wraps onto a second line instead */
+.dss-summary__card { flex-wrap: wrap; }
+.dss-summary__card span { white-space: normal; overflow: visible; text-overflow: clip; min-width: max-content; }
+.dss-summary__card small, .dss-summary__card em { flex-basis: 100%; }

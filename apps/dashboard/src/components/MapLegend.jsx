@@ -84,7 +84,7 @@ function CadastralLegend() {
   return (
     <section className="map-legend__section" aria-label="Village cadastral">
       <em>Village cadastral: outline colour = village</em>
-      {VILLAGE_COLORS.map(({ village, color }) => (
+      {[...VILLAGE_COLORS].sort((a, b) => a.village.localeCompare(b.village)).map(({ village, color }) => (
         <div className="map-legend__row" key={village}>
           <span className="map-legend__swatch map-legend__swatch--outline" style={{ borderColor: color }} />
           <span>{village}</span>
