@@ -512,7 +512,9 @@ function buildSchemeSummary(rows) {
     summary.total += 1
     schemes.set(name, summary)
   }
-  return [...schemes.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+  // in series order (No.-1, No.-2 Part-I, Part-II, No.-3...), whatever schemes the data holds; "Unspecified" always last
+  return [...schemes.values()].sort((a, b) => Number(a.name === 'Unspecified') - Number(b.name === 'Unspecified') ||
+    a.name.localeCompare(b.name, undefined, { numeric: true }))
 }
 
 // schemes and sectors are numbered series: ascending, with "not recorded" last

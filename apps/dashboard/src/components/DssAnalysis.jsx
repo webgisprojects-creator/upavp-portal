@@ -733,17 +733,17 @@ function DssRecords({ rows, status }) {
         <div className="dss-records__scroll">
           <table>
             <thead>
-              <tr><th>Scheme</th><th>Allotted</th><th>Vacant</th><th>Other</th><th>Unknown</th><th>Total</th></tr>
+              <tr><th>Scheme</th><th>Allotted</th><th>Vacant</th><th>Other</th><th>Not recorded</th><th>Total</th></tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.name}>
                   <td>{row.name}</td>
-                  <td>{formatNumber(row.allotted, 0)}</td>
-                  <td>{formatNumber(row.vacant, 0)}</td>
-                  <td>{formatNumber(row.other, 0)}</td>
-                  <td>{formatNumber(row.unknown, 0)}</td>
-                  <td>{formatNumber(row.total, 0)}</td>
+                  <td data-label="Allotted">{formatNumber(row.allotted, 0)}</td>
+                  <td data-label="Vacant">{formatNumber(row.vacant, 0)}</td>
+                  <td data-label="Other">{formatNumber(row.other, 0)}</td>
+                  <td data-label="Not recorded">{formatNumber(row.unknown, 0)}</td>
+                  <td data-label="Total">{formatNumber(row.total, 0)}</td>
                 </tr>
               ))}
               {!rows.length && <tr><td className="dss-records__empty" colSpan="6">No layout records match these filters.</td></tr>}
@@ -751,12 +751,12 @@ function DssRecords({ rows, status }) {
             {rows.length > 0 && (
               <tfoot>
                 <tr>
-                  <th>Total</th>
-                  <th>{formatNumber(totals.allotted, 0)}</th>
-                  <th>{formatNumber(totals.vacant, 0)}</th>
-                  <th>{formatNumber(totals.other, 0)}</th>
-                  <th>{formatNumber(totals.unknown, 0)}</th>
-                  <th>{formatNumber(totals.total, 0)}</th>
+                  <th>All schemes</th>
+                  <th data-label="Allotted">{formatNumber(totals.allotted, 0)}</th>
+                  <th data-label="Vacant">{formatNumber(totals.vacant, 0)}</th>
+                  <th data-label="Other">{formatNumber(totals.other, 0)}</th>
+                  <th data-label="Not recorded">{formatNumber(totals.unknown, 0)}</th>
+                  <th data-label="Total">{formatNumber(totals.total, 0)}</th>
                 </tr>
               </tfoot>
             )}
