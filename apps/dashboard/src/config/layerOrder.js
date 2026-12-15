@@ -28,7 +28,7 @@ export const NAMES_Z_INDEX = 2100
 //   3. FOCUS: the layer that matters at this moment is lifted to the top of its own class. A view names its focus layers; with no
 //      view the layer the viewer switched on last is the focus. A filled focus layer comes to the front of the areas but stays under
 //      the lines; a line focus layer comes in front of all lines.
-const DATA_Z_INDEX = { masterplan: 1, lulc: 8, layout: 10, landuse: 15, roads: 18, cadastral: 32, railway: 30, sector: 35, villagearea: 38, village: 40, scheme: 45, dhara: 50 }
+const DATA_Z_INDEX = { masterplan: 1, lulc: 8, layout: 10, landuse: 15, roads: 18, cadastral: 32, railway: 30, sector: 35, villagearea: 38, village: 40, scheme: 45, dhara: 50, amenity: 55 }
 const FILL_ROLES = new Set(['masterplan', 'lulc', 'layout', 'landuse', 'roads'])
 // Vrindavan's village cadastral is the one cadastral with a tint (acquisition status), so it counts as an area; the other cities' cadastral
 // layers are thin parcel lines and stay above their railway.
@@ -42,6 +42,7 @@ const LEGEND_ROLES = new Set(['villagearea', 'layout', 'landuse', 'cadastral', '
 export function layerRole(id) {
   // Lucknow's "Village Boundary" is a FILLED layer (unlike the 3 px black village lines of the other cities), so it is a base layer
   if (id.includes('village-boundary')) return 'villagearea'
+  if (id.includes('amenit')) return 'amenity' // small icons: above every line, under the names
   if (id.includes('lulc')) return 'lulc'
   if (id.includes('roads')) return 'roads'
   if (id.includes('layout')) return 'layout'

@@ -1,6 +1,12 @@
 // The amenities of the Yojana (db/amenities.sql, served by /api/layout/amenities): schools, banks, hospitals, post offices, petrol pumps...
 // Small round markers that appear when zoomed in (so they never crowd the map), under the plot numbers and the place names.
 // Colours follow the AMRUT standard where it has a class (Educational, Health, Public & Semi-public, Religious, Commercial, Transportation, Utilities); never green (green is for parks).
+import { AMENITY_ICON_FILE, AMENITY_DEFAULT_ICON } from './amenityIcons.js'
+
+// false: the markers come from our API (the first version); true: the map server draws them as the layer Planning:vrindavan_amenities with the icons and styles
+// published by infra/geoserver-local/publish-amenities-layer.py. Switch it on only after that script has run.
+export const AMENITIES_FROM_GEOSERVER = false
+export const AMENITY_LAYER = { id: 'vrindavan-amenities', name: 'Amenities', layer: 'Planning:vrindavan_amenities' }
 export const AMENITY_MIN_ZOOM = 16        // markers appear from here
 export const AMENITY_LABEL_ZOOM = 18.5    // the name is written beside the marker from here
 export const AMENITY_CATEGORIES = {
@@ -23,6 +29,17 @@ export const AMENITY_CATEGORIES = {
   'Community toilet': '#7b858f',
   'Fire station': '#0073b5',
   'Graveyard': '#7b858f',
+}
+// icon size in pixels at a zoom: 12 px at zoom 16, 15 at 17, 19 at 18, 24 at 19, 30 from 20 (the SLD of geoserver/tools/make_amenity_assets.py uses the same steps)
+export const amenityIconSize = (zoom) => (zoom >= 20 ? 30 : zoom >= 19 ? 24 : zoom >= 18 ? 19 : zoom >= 17 ? 15 : 12)
+// the picture of a kind (the same SVG file the map server draws), for the checkboxes and the legend
+const ICONS = import.meta.glob('../assets/amenities/*.svg', { eager: true, query: '?url', import: 'default' })
+export const amenityIconUrl = (category) => ICONS[`../assets/amenities/${AMENITY_ICON_FILE[category] ?? AMENITY_DEFAULT_ICON}.svg`]
+// the map server's filter for the kinds that are switched on ('' = all of them)
+export function amenityCql(allCategories, offCategories) {
+  const on = allCategories.filter((category) => !offCategories.has(category))
+  if (on.length === allCategories.length) return ''
+  return on.length ? `category IN (${on.map((category) => `'${category.replace(/'/g, "''")}'`).join(',')})` : 'INCLUDE AND 1=0'
 }
 export const amenityColor = (category) => AMENITY_CATEGORIES[category] ?? '#546e7a'
 // the rows of the click popup: only what the amenity has

@@ -14,6 +14,7 @@ export const LABELLED = {
   'vrindavan-scheme-boundary': { base: 'Planning:vr_scheme_boundary', labels: 'Planning:vr_scheme_boundary_labels' },
   'vrindavan-village-cadastral': { base: 'Planning:vr_cadastral_village', labels: 'Planning:vr_cadastral_village_labels' },
   'vrindavan-landuse': { base: amrutStyle('Planning:vr_landuse'), labels: 'Planning:vr_landuse_labels' },
+  'vrindavan-amenities': { base: 'Planning:vr_amenities', labels: 'Planning:vr_amenities_labels' },
   'vrindavan-masterplan-2031': { base: amrutStyle('Planning:masterplan2031_lucknow_v2'), labels: 'Planning:masterplan2031_lucknow_v2_labels' }, // the names style is the same for both
 }
 

@@ -20,3 +20,15 @@ describe('amenities', () => {
     expect(amenityRows({ category: 'Hotel', source: 'DB' }).at(-1)[1]).toBe('UPAVP database')
   })
 })
+
+describe('amenity icons', () => {
+  it('grow with the zoom and never shrink', async () => {
+    const { amenityIconSize, amenityIconUrl, amenityCql } = await import('./amenities.js')
+    const sizes = [16, 17, 18, 19, 20, 21].map(amenityIconSize)
+    expect(sizes).toEqual([12, 15, 19, 24, 30, 30])
+    expect(typeof amenityIconUrl('Education')).toBe('string')
+    expect(typeof amenityIconUrl('A kind nobody planned')).toBe('string')   // a default picture
+    expect(amenityCql(['Education', 'Hotel'], new Set())).toBe('')
+    expect(amenityCql(['Education', 'Hotel'], new Set(['Hotel']))).toBe("category IN ('Education')")
+  })
+})

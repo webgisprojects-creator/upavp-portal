@@ -15,8 +15,9 @@ import CircleStyle from 'ol/style/Circle.js'
 import Fill from 'ol/style/Fill.js'
 import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
+import Icon from 'ol/style/Icon.js'
 import Text from 'ol/style/Text.js'
-import { AMENITY_LABEL_ZOOM, AMENITY_MIN_ZOOM, amenityColor, amenityRows } from '../config/amenities.js'
+import { AMENITY_LABEL_ZOOM, AMENITY_MIN_ZOOM, amenityIconSize, amenityIconUrl, amenityRows } from '../config/amenities.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, NAMES_Z_INDEX } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
 import { opacityAtZoom } from '../config/zoomOpacity.js'
@@ -196,6 +197,7 @@ function MapContainer({
   plotScope = null,
   layerDimming = {},
   amenities = null,
+  amenitiesLegend = null,
   onLayerDimming,
   onLayerDimmingReset,
 }) {
@@ -347,9 +349,10 @@ function MapContainer({
       visible: false,
       style: (feature) => {
         const zoom = map.getView().getZoom() ?? 0
-        const marker = new Style({ image: new CircleStyle({ radius: zoom >= 18 ? 7 : 5.5, fill: new Fill({ color: amenityColor(feature.get('category')) }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }) })
+        // the same picture and the same sizes as the map server's style (config/amenities.js): small far away, larger as you zoom in
+        const marker = new Style({ image: new Icon({ src: amenityIconUrl(feature.get('category')), width: amenityIconSize(zoom), height: amenityIconSize(zoom) }) })
         if (zoom < AMENITY_LABEL_ZOOM || !feature.get('name')) return marker
-        return [marker, new Style({ text: new Text({ text: String(feature.get('name')), font: '600 11px system-ui, sans-serif', offsetY: 15, fill: new Fill({ color: '#1c2b36' }), stroke: new Stroke({ color: '#ffffff', width: 3 }) }) })]
+        return [marker, new Style({ text: new Text({ text: String(feature.get('name')), font: '600 11px system-ui, sans-serif', offsetY: -(amenityIconSize(zoom) / 2 + 8), fill: new Fill({ color: '#1c2b36' }), stroke: new Stroke({ color: '#ffffff', width: 3 }) }) })]
       },
     })
     amenitiesLayer.setZIndex(860)
@@ -460,7 +463,7 @@ function MapContainer({
               const remark = remarks[index]
               return { layerName: item.name, properties: remark ? { ...properties, field_remark: remark.label, field_remark_text: remark.text, field_remark_points: remark.points } : properties }
             }
-            const rows = item.id === 'vrindavan-masterplan-2031' ? masterplanRows(properties) : layerRows(item.id, properties)
+            const rows = item.id === 'vrindavan-masterplan-2031' ? masterplanRows(properties) : item.id === 'vrindavan-amenities' ? amenityRows(properties) : layerRows(item.id, properties)
             // only a road gets a Street View position: that is where imagery is taken from
             return { layerName: item.name, rows, location: item.id === 'vrindavan-roads' ? location : undefined }
           }),
@@ -1118,7 +1121,7 @@ function MapContainer({
         statusFocus={statusFocus}
         plotOpacity={plotFillOpacity}
         dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
-        amenities={amenities}
+        amenities={amenitiesLegend ?? amenities}
       />
       {dssSelection && (
         <LayerOpacityControl

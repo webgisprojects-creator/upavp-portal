@@ -11,7 +11,7 @@ import { areaWithPlots } from '../lib/plotFigures.js'
 import { withOpacity } from '../lib/dssFeatureStyle.js'
 import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
 import { amrutColor, amrutSymbol, amrutPicture, AMRUT_STYLES } from '../config/amrutStyles.js'
-import { amenityCounts } from '../config/amenities.js'
+import { amenityCounts, amenityIconUrl } from '../config/amenities.js'
 import { AMRUT_LANDUSE_LEGEND } from '../config/amrutColors.js'
 import { PUBLIC_LAND } from '../lib/layoutChart.js'
 import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
@@ -211,7 +211,13 @@ function AmenitiesLegend({ collection }) {
   return (
     <section className="map-legend__section" aria-label="Amenities">
       <em>Amenities (shown when zoomed in)</em>
-      {counts.map(({ category, color, count }) => <Row key={category} label={category} color={color} count={count} dot />)}
+      {counts.map(({ category, count }) => (
+        <div className="map-legend__row" key={category}>
+          <img className="map-legend__icon" src={amenityIconUrl(category)} alt="" width="18" height="18" />
+          <span>{category}</span>
+          <b>{count.toLocaleString('en-IN')}</b>
+        </div>
+      ))}
       {collection.features.some(({ properties }) => properties.source === 'OSM') && <p className="map-legend__focus">Some are from OpenStreetMap (© OpenStreetMap contributors).</p>}
     </section>
   )
