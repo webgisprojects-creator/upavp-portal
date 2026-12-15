@@ -45,3 +45,23 @@ describe('sector land use legend', () => {
     }
   })
 })
+
+describe('field remarks in the plot details and the map', () => {
+  it('the plot details show the remark and its note, only for a plot that has one', async () => {
+    const { dssRows } = await import('../lib/popupFields.js')
+    const withRemark = dssRows({ plotNumber: 'A1', sourceValues: { field_remark: 'Dispute reported', field_remark_text: 'Disputed Plots as per superviser', field_remark_points: '2' } })
+    const names = withRemark.map(([name]) => name)
+    expect(names).toEqual(expect.arrayContaining(['Field inspection remark', 'Field note (as typed)', 'Field points on this plot', 'About this remark']))
+    const without = dssRows({ plotNumber: 'A2', sourceValues: {} }).map(([name]) => name)
+    expect(without.some((name) => name.startsWith('Field'))).toBe(false)
+    expect(without).not.toContain('About this remark')
+  })
+  it('a plot with a remark gets a stronger outline in the colour of the remark', async () => {
+    const { dssFeatureStyle } = await import('../lib/dssFeatureStyle.js')
+    const plain = dssFeatureStyle({ theme: 'status', value: 'allotted', zoom: 17, selectedCount: 5 })
+    const marked = dssFeatureStyle({ theme: 'status', value: 'allotted', zoom: 17, selectedCount: 5, remarkCode: 'dispute' })
+    expect(marked.strokeWidth).toBeGreaterThan(plain.strokeWidth)
+    expect(marked.strokeColor).toBe('#b71c1c')
+    expect(marked.fillColor).toBe(plain.fillColor)   // the plot keeps its colour
+  })
+})

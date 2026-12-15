@@ -44,6 +44,7 @@ test('coalesces and caches repeated DSS repository reads and retries after failu
       return { rows: [{ gid: '900001', geometry: '{"type":"Point","coordinates":[80,26]}' }] }
     }
 
+    if (sql.includes('vrindavan_field_summary')) return { rows: [] } // the field remarks: read after the plots, not a plot read
     dssCalls += 1
     if (dssCalls === 1) throw new Error('temporary database error')
     await new Promise((resolve) => setTimeout(resolve, 20))

@@ -104,6 +104,29 @@ async function fillPublicLandRoadWidths(rows) {
   }
 }
 
+// The field team's inspection remarks, one row per plot (db/field-remarks.sql). Read only. If the table is not there (an older database) the plots simply have no remark.
+const remarkTable = qualifiedTable(process.env.REMARK_SCHEMA || 'lucknow', process.env.REMARK_SUMMARY_TABLE || 'vrindavan_field_summary')
+async function attachFieldRemarks(rows) {
+  try {
+    const { rows: remarks } = await pool.query(
+      `SELECT plot_gid::text AS gid, remark_code, remark_label, remark_raw, point_count::text AS point_count,
+              dispute_reported::text AS dispute_reported, layout_mismatch_reported::text AS layout_mismatch_reported FROM ${remarkTable}`)
+    const byGid = new Map(remarks.map((remark) => [remark.gid, remark]))
+    for (const row of rows) {
+      const remark = byGid.get(row.gid)
+      if (!remark) continue
+      row.field_remark_code = remark.remark_code
+      row.field_remark_label = remark.remark_label
+      row.field_remark_raw = remark.remark_raw
+      row.field_remark_points = remark.point_count
+      row.dispute_reported = remark.dispute_reported
+      row.layout_mismatch_reported = remark.layout_mismatch_reported
+    }
+  } catch {
+    // no remark table: no remarks
+  }
+}
+
 export async function getDssLayoutRecords() {
   if (recordsCache.rows && Date.now() - recordsCache.at < RECORD_CACHE_MS) return recordsCache.rows
   if (recordsRequest) return recordsRequest
@@ -113,6 +136,7 @@ export async function getDssLayoutRecords() {
      ORDER BY ${table}.${columns.id}`, // the table column (a number), not the text copy of the same name
   ).then(async (result) => {
     await fillPublicLandRoadWidths(result.rows)
+    await attachFieldRemarks(result.rows)
     recordsCache = { at: Date.now(), rows: result.rows }
     return result.rows
   }).finally(() => {

@@ -100,6 +100,7 @@ function PlotLegend({ mode, breakdown, opacity, focus = '' }) {
 
 function DssLegend({ theme, onThemeChange, counts }) {
   const byKey = new Map((counts?.[theme] ?? []).map(({ key, count }) => [key, count]))
+  const remarkPlots = (counts?.fieldRemark ?? []).find(({ key }) => key === 'remark')?.count ?? 0 // plots with a field remark in this selection
   const byGreen = new Map((counts?.propertyType ?? []).map(({ key, count }) => [key, count])) // the server counts public land by kind in this list
   return (
     <section className="map-legend__section" aria-label="Selected plots">
@@ -112,6 +113,7 @@ function DssLegend({ theme, onThemeChange, counts }) {
       {DSS_THEMES[theme].classes.filter(({ key }) => !counts || byKey.get(key) > 0).map(({ key, label, color, missing }) => (
         <Row key={key} label={label} color={color} missing={missing} count={counts ? byKey.get(key) : null} />
       ))}
+      {remarkPlots > 0 && <Row label="Field inspection remark (outline)" color="#b71c1c" count={remarkPlots} ring />}
       {greenLegendClasses(theme).filter(({ key }) => !counts || byGreen.get(key) > 0).map(({ key, label, color }) => (
         <Row key={key} label={`${label} (public land)`} color={color} count={counts ? byGreen.get(key) : null} />
       ))}

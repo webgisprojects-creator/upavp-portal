@@ -112,3 +112,31 @@ test('the table, the export and the plot details carry the Housing group, Group 
   const byPlot = Object.fromEntries(result.records.items.map((r) => [r.plotNumber, r.sourceValues.housing_group]))
   assert.deepEqual(byPlot, { A1: 'EWS', A2: 'Group Housing', A3: null })
 })
+
+test('field remarks: a plot carries its remark into the filters, the chart, the cards and the table', async () => {
+  const base = { scheme: 'V', sector: 'S1', status: 'Alloted', counts_as_property: 'true', category: 'COMMERCIAL PLOT' }
+  const rows = [
+    { ...base, gid: '1', plot_no_: 'A1', field_remark_code: 'dispute', field_remark_label: 'Dispute reported', field_remark_raw: 'Disputed Plots as per superviser', field_remark_points: '1', dispute_reported: 'true', layout_mismatch_reported: 'false' },
+    { ...base, gid: '2', plot_no_: 'A2', field_remark_code: 'layout_dispute', field_remark_label: 'Layout mismatch and dispute reported', field_remark_raw: 'x', field_remark_points: '2', dispute_reported: 'true', layout_mismatch_reported: 'true' },
+    { ...base, gid: '3', plot_no_: 'A3', field_remark_code: 'not_found', field_remark_label: 'Plot not found on ground', field_remark_raw: 'y', field_remark_points: '1', dispute_reported: 'false', layout_mismatch_reported: 'false' },
+    { ...base, gid: '4', plot_no_: 'A4' },
+    { ...base, gid: '5', plot_no_: 'P1', counts_as_property: 'false', nature: 'park', field_remark_code: 'other', field_remark_label: 'Other field note', field_remark_raw: 'Park on ground', field_remark_points: '1', dispute_reported: 'false', layout_mismatch_reported: 'false' },
+  ]
+  const service = createService(rows)
+  const all = await service.query({ analysisId: 'layout-parcels', filters: {} })
+  assert.equal(all.kpis.fieldRemarkPlotCount, 4)                // by plot, public land included
+  assert.equal(all.kpis.fieldRemarkDisputePlotCount, 2)
+  const chart = all.charts.find(({ id }) => id === 'fieldRemark')
+  assert.equal(chart.groups.reduce((t, g) => t + g.count, 0), 4)   // only plots that have a remark
+  assert.equal(all.counts.spatialFeatureCount, 5)
+  const options = await service.getFilterOptions({ analysisId: 'layout-parcels', filters: {} })
+  const opt = (key, value) => options.sourceValues[key].find((o) => o.value === value)?.count
+  assert.equal(opt('fieldRemark', 'No field remark'), 1)
+  assert.equal(opt('disputeReported', 'Yes'), 2)
+  assert.equal(opt('layoutMismatchReported', 'Yes'), 1)
+  const disputed = await service.query({ analysisId: 'layout-parcels', filters: { disputeReported: 'Yes' } })
+  assert.equal(disputed.counts.spatialFeatureCount, 2)
+  const cell = Object.fromEntries(all.records.items.map((r) => [r.plotNumber, r.sourceValues.field_remark]))
+  assert.deepEqual(cell, { A1: 'Dispute reported', A2: 'Layout mismatch and dispute reported', A3: 'Plot not found on ground', A4: null, P1: 'Other field note' })
+  assert.ok(all.analysis.reportColumns.some(({ key }) => key === 'sourceValues.field_remark'))
+})

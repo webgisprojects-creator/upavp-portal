@@ -4,6 +4,7 @@ import { DSS_COLOR_STYLE } from '../config/dssColors.js'
 import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
 import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 import { roadWidthLabel } from '../lib/vrindavan.js'
+import { remarkColor } from '../config/fieldRemarks.js'
 import { DEFAULT_DSS_FILTERS, reconcileDssFilters, updateDssFilter } from '../lib/dssAnalysis.js'
 import '../style/DssAnalysis.css'
 
@@ -36,6 +37,9 @@ const PAYMENT_RANGE_MODES = [
 const SOURCE_COLUMN_FILTERS = [
   ['sourceBlock', 'Block'],
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG / Group Housing)'],
+  ['fieldRemark', 'Field remark (inspection note)'],
+  ['disputeReported', 'Dispute reported (field note)'],
+  ['layoutMismatchReported', 'Layout mismatch reported (field note)'],
   ['categoryGroup', 'Category group'],
   ['categoryType', 'Category type'],
   ['finish', 'Finish'],
@@ -52,6 +56,9 @@ const FILTER_NAMES = {
   administrativeStatus: 'Status',
   sourceStatus: 'Status',
   sourceAreaSqM: 'Area',
+  fieldRemark: 'Field remark',
+  disputeReported: 'Dispute reported',
+  layoutMismatchReported: 'Layout mismatch reported',
   categoryGroup: 'Category group',
   categoryType: 'Category type',
   finish: 'Finish',
@@ -73,7 +80,7 @@ const COLUMN_LABELS = {
   'sourceValues.gid': 'Record', 'sourceValues.plot_no_': 'Plot number', 'sourceValues.scheme': 'Scheme', 'sourceValues.sector': 'Sector',
   'sourceValues.property_n': 'Property number', 'sourceValues.uniqueprop': 'Property ID', 'sourceValues.enclavena': 'Enclave',
   'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category (as typed)', 'sourceValues.category_1': 'Sub-category (as typed)',
-  'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.housing_group': 'Housing group', 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
+  'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.housing_group': 'Housing group', 'sourceValues.field_remark': 'Field remark', 'sourceValues.field_remark_text': 'Field remark (as typed)', 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
   'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
   remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
   'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)', 'sourceValues.plot_area_m2': 'Measured plot area (sq. m)', 'sourceValues.main_road_width_m': 'Main road width (m)',
@@ -532,6 +539,7 @@ export function DssSummary({ result, status, error }) {
         : '',
     },
     { label: 'Allotted Properties ', value: status === 'ready' ? formatNumber(kpis.allottedParcelCount, 0) : '—' },
+    ...(status === 'ready' && kpis.fieldRemarkPlotCount > 0 ? [{ label: 'Field-inspected plots', value: formatNumber(kpis.fieldRemarkPlotCount, 0), note: `${formatNumber(kpis.fieldRemarkDisputePlotCount, 0)} with a dispute reported (field note)` }] : []),
     { label: 'Vacant Spaces ', value: status === 'ready' ? formatNumber(kpis.vacantParcelCount, 0) : '—' },
     {
       label: 'Recorded area (m²)',
@@ -560,6 +568,7 @@ export function DssSummary({ result, status, error }) {
 function chartColor(chartId, group) {
   if (chartId === 'administrativeStatus') return themeChartColor('status', group.label === 'Not recorded' ? '' : group.label)
   if (chartId === 'mainCategory') return themeChartColor('landUse', group.key)
+  if (chartId === 'fieldRemark') return remarkColor(group.label)
   return '#6f9fc4'
 }
 

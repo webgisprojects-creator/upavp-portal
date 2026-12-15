@@ -332,6 +332,7 @@ function MapContainer({
           nature: feature.get('nature'),
           zoom: map.getView().getZoom() ?? 0,
           selectedCount: selection?.featureCount ?? 0,
+          remarkCode: feature.get('field_remark_code'),
         })
         const fill = new Fill({ color: look.missing ? missingPattern(look.fillOpacity) : withOpacity(look.fillColor, look.fillOpacity) })
         const plot = new Style({ fill, stroke: new Stroke({ color: look.strokeColor, width: look.strokeWidth }) })

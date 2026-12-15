@@ -1,6 +1,7 @@
 import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 // What the click popup shows for each layer: readable names, no internal columns, no empty rows.
 import { masterplanClass } from '../config/masterplanClasses.js'
+import { REMARK_NOTE } from '../config/fieldRemarks.js'
 
 const INTERNAL = new Set(['gid', 'id', 'objectid', 'fid', 'geom', 'geometry', 'bbox', 'lat', 'long', 'shape_leng', 'remarks'])
 // placeholders the data uses for "nothing" are never shown
@@ -32,6 +33,11 @@ export function dssRows(record) {
     ['Property cost', money(record.propertyCost)],
     ['Paid amount', money(record.paidAmount)],
     ['Recorded area', source.area],
+    // the field team's inspection remark of this plot: only what it adds, only when the plot has one
+    ['Field inspection remark', source.field_remark],
+    ['Field note (as typed)', source.field_remark_text && source.field_remark_text !== source.field_remark ? source.field_remark_text : null],
+    ['Field points on this plot', Number(source.field_remark_points) > 1 ? source.field_remark_points : null],
+    ['About this remark', source.field_remark ? REMARK_NOTE : null],
   ].map(([name, value]) => [name, empty(value) && always.has(name) ? 'Not recorded' : value])
     .filter(([, value]) => !empty(value))
 }

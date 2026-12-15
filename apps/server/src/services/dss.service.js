@@ -26,6 +26,9 @@ const SOURCE_FILTER_FIELDS = {
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
   sourceHousingSegment: 'housing_group', // housing_segment (EWS / LIG / MIG / HIG) plus "Group Housing", worked out per plot in toPreparedRows
+  fieldRemark: 'field_remark', // the field team's inspection remark of the plot (db/field-remarks.sql), "No field remark" when it has none
+  disputeReported: 'dispute_flag', // Yes / No
+  layoutMismatchReported: 'layout_mismatch_flag', // Yes / No
   categoryGroup: 'category_group', // derived per plot (utils/plotUse.js), not a database column
   categoryType: 'category_type',
   finish: 'finish',
@@ -46,6 +49,9 @@ const FILTER_OPTION_ORDER = [
   'sourceLandUse',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'fieldRemark',
+  'disputeReported',
+  'layoutMismatchReported',
   'categoryGroup',
   'categoryType',
   'finish',
@@ -248,7 +254,7 @@ function toPreparedRows(rawRows) {
     // category group / type / finish are worked out here, once per plot, from the category text and land use
     const derived = derivePlotCategory(record)
     // the Housing group list: EWS / LIG / MIG / HIG as recorded, and the Group Housing plots, which have no housing segment (128 plots)
-    const raw = { ...record, ...derived, housing_group: record.housing_segment || (derived.category_group === 'Group housing' ? 'Group Housing' : null) }
+    const raw = { ...record, ...derived, field_remark: record.field_remark_label || 'No field remark', dispute_flag: record.dispute_reported === 'true' ? 'Yes' : 'No', layout_mismatch_flag: record.layout_mismatch_reported === 'true' ? 'Yes' : 'No', housing_group: record.housing_segment || (derived.category_group === 'Group housing' ? 'Group Housing' : null) }
     const classification = classifyLayoutRecord(raw)
     // lucknow.category_nature decides, per plot, what is public land: drawn and listed, never counted as property
     classification.countsAsProperty = raw.counts_as_property !== 'false'
@@ -397,6 +403,10 @@ function toReportRecord(row) {
     ...getPaymentDetails(raw),
     sourceValues: {
       ...classification.sourceValues,
+      field_remark: raw.field_remark_label ?? null, // the field team's inspection remark (a note, not a legal status)
+      field_remark_text: raw.field_remark_raw ?? null,
+      field_remark_points: raw.field_remark_points ?? null,
+      field_remark_code: raw.field_remark_code ?? null,
       housing_group: raw.housing_group, // EWS / LIG / MIG / HIG / Group Housing: the same value the Housing group filter uses
       propertyco: raw.propertyco,
       paidamount: raw.paidamount,
@@ -499,6 +509,11 @@ function buildCharts(rows, analysis) {
       groups: buildSourceValueGroups(rows, 'status', 'sourceStatus', ({ classification }) => (
         classification.administrativeStatus.key
       )),
+    },
+    fieldRemark: {
+      title: 'Field remark (inspection note)',
+      type: 'bar',
+      groups: buildSourceValueGroups(rows.filter(({ raw }) => raw.field_remark_code), 'field_remark', 'fieldRemark'), // only plots that have one; hidden when none
     },
     sector: {
       title: 'Plots by sector',
@@ -692,6 +707,9 @@ function summarizeKpis(rows) {
     areaRecordCount: storedAreas.filter((area) => area > 0).length,
     totalSourceAreaSqM: totalAreaSqM,
     missingSourceAreaCount: rows.length - areas.length,
+    // plots the field team inspected (a remark), counted by plot, public land included
+    fieldRemarkPlotCount: rows.filter(({ raw }) => raw.field_remark_code).length,
+    fieldRemarkDisputePlotCount: rows.filter(({ raw }) => raw.dispute_reported === 'true').length,
     registeredPropertyRecordCount: null,
     physicalStatus: 'Unknown',
   }
@@ -767,6 +785,7 @@ function buildThemeCounts(rows) {
       return PROPERTY_TYPE_KEYS.includes(text) ? text : 'other'
     }),
     payment: countProperty(({ raw }) => getPaymentStatus(getPaymentDetails(raw))),
+    fieldRemark: count(({ raw }) => (raw.field_remark_code ? 'remark' : 'none')), // plots with a field remark (drawn with a stronger outline)
   }
 }
 
