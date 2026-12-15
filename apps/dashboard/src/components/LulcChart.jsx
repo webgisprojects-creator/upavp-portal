@@ -519,7 +519,8 @@ function LulcChart({
                     {areaWithPlots(area, count, 2)}
                   </span>
                 </button>
-                <UseBreakdown uses={uses} statusColor={name === PUBLIC_LAND ? null : name === STATUS_NOT_RECORDED ? MISSING_LINE : getClassColor(name, index, categoryProperty)} />
+                {/* the types under a status show only once that status is clicked, so the list is not confusing */}
+                <UseBreakdown uses={isSelected(name) ? uses : null} statusColor={name === PUBLIC_LAND ? null : name === STATUS_NOT_RECORDED ? MISSING_LINE : getClassColor(name, index, categoryProperty)} />
                 {subclassProperty && selectedCategory?.className === name &&
                   subclasses.map(({ name: subclassName, area: subclassArea }) => (
                     <button

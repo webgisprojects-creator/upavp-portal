@@ -365,13 +365,19 @@ function MapContainer({
         (feature) => feature,
         { layerFilter: (layer) => layer === dssLayer, hitTolerance: 4 },
       )
+      const focusFeature = map.forEachFeatureAtPixel(
+        event.pixel,
+        (feature) => feature,
+        { layerFilter: (layer) => layer === statusFocusLayer, hitTolerance: 2 },
+      )
       const location = clickedLocation(event.coordinate, map.getView().getProjection())
       setPopup({ loading: true, features: [], error: '' })
       const { layers: currentLayers, visibleLayers: currentVisibility, dssSelection: selection } = layerConfigRef.current
       const activeLayers = topFirst(currentLayers)
         .filter(({ id }) => currentVisibility[id])
         .map((item) => ({ ...item, mapLayer: wmsLayersRef.current[item.id] }))
-        .filter(({ mapLayer }) => mapLayer?.getVisible())
+        // in the status focus the layout layer is hidden (the exact shapes are drawn instead) but it still answers the click
+        .filter(({ id, mapLayer }) => mapLayer?.getVisible() || (id === 'vrindavan-layout' && mapLayer && statusFocusSource.getFeatures().length > 0))
 
       async function readDssRecord() {
         if (!dssFeature || !selection) return null
@@ -423,6 +429,7 @@ function MapContainer({
       const features = [...(plot ? [plot] : []), ...found.flatMap(({ popupFeatures }) => popupFeatures)]
       const failed = [record, ...answers].find(({ status }) => status === 'rejected')
       if (dssFeature) highlightSource.addFeature(dssFeature.clone())
+      else if (focusFeature) highlightSource.addFeature(focusFeature.clone()) // the exact shape, not the rounded one from the map server
       else highlightSource.addFeatures(found.filter(({ item }) => item.id === 'vrindavan-layout').flatMap(({ highlightFeatures }) => highlightFeatures))
       setPopup({ loading: false, features, error: !features.length && failed ? failed.reason?.message ?? 'Unable to read this location.' : '' })
     })
