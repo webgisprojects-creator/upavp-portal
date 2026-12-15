@@ -9,6 +9,7 @@ router.get('/landuse-chart', asyncRoute(layoutController.landuseChart))
 router.get('/schemes', asyncRoute(layoutController.schemes))
 router.get('/sectors', asyncRoute(layoutController.sectors))
 router.get('/plots', asyncRoute(layoutController.plots))
+router.get('/status-plots', asyncRoute(layoutController.statusPlots))
 router.get('/search', asyncRoute(layoutController.search))
 
 export default router

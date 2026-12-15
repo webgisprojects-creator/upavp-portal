@@ -230,6 +230,15 @@ function App() {
   // (then it shows only the roads of that width, stronger). When neither applies any more, the layer goes back to how it was: off again
   // only if it was switched on this way (a layer the viewer switched on himself stays on).
   const roadsWanted = city === 'lucknow' && (dssMode || Boolean(roadsFilter))
+  // what the scheme, sector and road width choices of the layer panel leave: the chart reads it, and so does the map for the plots of a status
+  const plotScope = useMemo(() => (catalog ? {
+    schemeValues: selectedSchemes === null ? null : catalog.schemes
+      .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
+    includeUnspecified: activeSchemeKeys.includes('unspecified'),
+    roadWidth,
+    sectorValues: selectedSector === null ? null :
+      catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
+  } : null), [catalog, selectedSchemes, activeSchemeKeys, roadWidth, selectedSector])
   const visibleLayersRef = useRef(visibleLayers)
   visibleLayersRef.current = visibleLayers
   const roadsSwitchedOnByApp = useRef(false)
@@ -555,7 +564,8 @@ function App() {
             layerDimming={layerDimming}
             onLayerDimming={handleLayerDimmingChange}
             onLayerDimmingReset={handleLayerDimmingReset}
-            roadPlotsFilter={!dssMode && roadWidth && visibleLayers['vrindavan-layout'] ? layerFilters['vrindavan-layout'] ?? '' : ''}
+            plotScope={plotScope}
+            roadPlotsActive={!dssMode && Boolean(roadWidth) && Boolean(visibleLayers['vrindavan-layout'])}
           />
           {dssMode ? (
             <DssResults
@@ -592,14 +602,7 @@ function App() {
               highlightLoading={selectionLoading}
               onBreakdownChange={setStatusBreakdown}
               cqlFilter={isLayoutChart ? layerFilters['vrindavan-layout'] ?? '' : ''}
-              layoutChartScope={isLayoutChart && catalog ? {
-                schemeValues: selectedSchemes === null ? null : catalog.schemes
-                  .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
-                includeUnspecified: activeSchemeKeys.includes('unspecified'),
-                roadWidth,
-                sectorValues: selectedSector === null ? null :
-                  catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
-              } : null}
+              layoutChartScope={isLayoutChart ? plotScope : null}
             />
           )}
         </div>

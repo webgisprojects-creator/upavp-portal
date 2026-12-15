@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOCUS_STATUSES, focusPlotColor, focusPlotLook, focusedStatus } from './statusFocus.js'
+import { FOCUS_STATUSES, focusPlotColor, focusPlotLook, focusedStatus, statusPlotsUrl } from './statusFocus.js'
 import { STATUS_ROW_COLORS, STATUS_ROWS } from '../config/statusRows.js'
 
 const status = (className, extra = {}) => ({ className, categoryProperty: 'status', layer: 'Planning:vrindavan_layout', ...extra })
@@ -27,5 +27,22 @@ describe('status focus', () => {
     expect(look(17, 20).dot).toBe(false)
     expect(look(14, 14642).dot).toBe(false)
     expect(look(14, 20).fillOpacity).toBe(0.8)
+  })
+
+  it('asks the dashboard server for the exact shapes, with the scope of the chart', () => {
+    const base = 'https://x/AwasVikas/api'
+    expect(statusPlotsUrl({ apiBase: base, status: 'Alloted' })).toBe(`${base}/layout/status-plots?status=Alloted`)
+    const url = new URL(statusPlotsUrl({
+      apiBase: base,
+      status: 'Status not recorded',
+      scope: { schemeValues: ['Vrindavan Yojana No.-2, Part-I'], includeUnspecified: true, sectorValues: ['Sector 5'], roadWidth: '9..12' },
+    }))
+    expect(url.searchParams.get('status')).toBe('Status not recorded')
+    expect(JSON.parse(url.searchParams.get('schemes'))).toEqual(['Vrindavan Yojana No.-2, Part-I'])
+    expect(url.searchParams.get('unspecifiedScheme')).toBe('true')
+    expect(JSON.parse(url.searchParams.get('sectors'))).toEqual(['Sector 5'])
+    expect(url.searchParams.get('roadWidth')).toBe('9..12')
+    // all schemes and all sectors: nothing is sent, so nothing narrows
+    expect(statusPlotsUrl({ apiBase: base, scope: { schemeValues: null, sectorValues: null, roadWidth: '' } })).toBe(`${base}/layout/status-plots?`)
   })
 })

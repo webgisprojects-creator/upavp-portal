@@ -21,6 +21,70 @@ const sectorColumn = quoteIdentifier(process.env.LAYOUT_SECTOR_FIELD || 'sector'
 const plotColumn = quoteIdentifier(process.env.LAYOUT_PLOT_FIELD || 'plot_no_')
 const geometryColumn = quoteIdentifier(process.env.LAYOUT_GEOMETRY_FIELD || 'geom')
 
+// ---- the shapes of the plots of one status, for the map ----
+// The map server (WFS, GeoJSON) rounds every coordinate to 4 decimals (about 10 m): small plots collapse into triangles. These shapes come
+// from the database with 6 decimals (about 0.1 m). Read only.
+const statusColumn = quoteIdentifier(process.env.LAYOUT_STATUS_FIELD || 'status')
+const typeColumn = quoteIdentifier(process.env.LAYOUT_PROPERTY_TYPE_FIELD || 'property_t')
+export const STATUS_PLOT_FILTERS = {
+  Alloted: `LOWER(BTRIM(${statusColumn}::text)) = 'alloted'`,
+  Vacant: `LOWER(BTRIM(${statusColumn}::text)) = 'vacant'`,
+  'Status not recorded': `(${statusColumn} IS NULL OR BTRIM(${statusColumn}::text) = '' OR LOWER(BTRIM(${statusColumn}::text)) = 'null')`,
+  'Other status': `(BTRIM(${statusColumn}::text) <> '' AND LOWER(BTRIM(${statusColumn}::text)) NOT IN ('alloted', 'vacant', 'null'))`,
+}
+
+// a road width choice: '<9', '>=24' or '9..12' (the lower width is included, the upper one is not)
+export function parseRoadWidth(value) {
+  let match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value)
+  if (match) return match[1] === '>=' ? { min: Number(match[2]), max: null } : { min: null, max: Number(match[2]) }
+  match = /^(\d+(?:\.\d+)?)\.\.(\d+(?:\.\d+)?)$/.exec(value)
+  return match ? { min: Number(match[1]), max: Number(match[2]) } : null
+}
+
+// params: { status, schemes (array | null = all), unspecifiedScheme, sectors (array | null = all), roadWidth }
+// -> { text, values }; every value goes in as a parameter, nothing from the request is put into the text
+export function buildStatusPlotsQuery({ status = '', schemes = null, unspecifiedScheme = false, sectors = null, roadWidth = '' } = {}) {
+  const where = ['counts_as_property IS NOT FALSE']
+  const values = []
+  const add = (value) => { values.push(value); return `$${values.length}` }
+  if (status) {
+    if (!STATUS_PLOT_FILTERS[status]) throw Object.assign(new Error(`Unknown status "${status}".`), { status: 400 })
+    where.push(STATUS_PLOT_FILTERS[status])
+  }
+  if (schemes) {
+    const unspecified = `(${schemeColumn} IS NULL OR ${schemeColumn}::text = '')`
+    where.push(schemes.length ? `(${schemeColumn}::text = ANY(${add(schemes)}::text[])${unspecifiedScheme ? ` OR ${unspecified}` : ''})` : unspecifiedScheme ? unspecified : 'FALSE')
+  }
+  if (sectors) where.push(sectors.length ? `${sectorColumn}::text = ANY(${add(sectors)}::text[])` : 'FALSE')
+  if (roadWidth) {
+    const range = parseRoadWidth(roadWidth)
+    if (!range) throw Object.assign(new Error('Unknown road width choice.'), { status: 400 })
+    if (range.min != null) where.push(`main_road_width_m >= ${add(range.min)}`)
+    if (range.max != null) where.push(`main_road_width_m < ${add(range.max)}`)
+  }
+  return {
+    text: `SELECT ${typeColumn}::text AS property_t, nature::text AS nature, ST_AsGeoJSON(ST_Transform(${geometryColumn}, 4326), 6) AS geometry
+           FROM ${layoutTable}
+           WHERE ${where.join(' AND ')}`,
+    values,
+  }
+}
+
+const statusPlotsCache = new Map()
+const STATUS_PLOTS_CACHE_MS = 60_000
+export async function getStatusPlots(params) {
+  const { text, values } = buildStatusPlotsQuery(params)
+  const key = JSON.stringify([text, values])
+  const cached = statusPlotsCache.get(key)
+  if (cached && Date.now() - cached.at < STATUS_PLOTS_CACHE_MS) return cached.body
+  const { rows } = await pool.query(text, values)
+  // the geometry text comes from PostGIS as it is; only the two small properties are encoded here
+  const body = `{"type":"FeatureCollection","features":[${rows.map((row) => `{"type":"Feature","geometry":${row.geometry},"properties":${JSON.stringify({ property_t: row.property_t, nature: row.nature })}}`).join(',')}]}`
+  if (statusPlotsCache.size >= 12) statusPlotsCache.delete(statusPlotsCache.keys().next().value)
+  statusPlotsCache.set(key, { at: Date.now(), body })
+  return body
+}
+
 export async function checkDatabaseConnection() {
   // reads the layout table and uses PostGIS exactly as the chart does
   await pool.query(`SELECT ST_Area(ST_Transform(${geometryColumn}, 4326)::geography) FROM ${layoutTable} LIMIT 1`)

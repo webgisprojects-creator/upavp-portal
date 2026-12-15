@@ -6,7 +6,6 @@ import { colorOfRow, statusRowOf } from '../config/statusRows.js'
 import { DOT_MAX_FEATURES, DOT_BELOW_ZOOM } from './dssFeatureStyle.js'
 
 export const FOCUS_STATUSES = ['Alloted', 'Vacant', 'Status not recorded', 'Other status']
-export const FOCUS_PROPERTIES = ['geom', 'property_t', 'nature'] // what the map needs of each plot
 
 // the status that is in focus, or '' when none is
 export function focusedStatus({ selection, statusColouring, layer }) {
@@ -28,4 +27,17 @@ export function focusPlotLook({ propertyType, zoom, count, opacity }) {
     strokeWidth: zoom >= DOT_BELOW_ZOOM ? 1 : 0.4,
     dot: count > 0 && count <= DOT_MAX_FEATURES && zoom < DOT_BELOW_ZOOM,
   }
+}
+
+// The shapes of those plots come from the dashboard's own server (/api/layout/status-plots), exact to 0.1 m: the map server's WFS rounds every
+// coordinate to 4 decimals (about 10 m) and small plots collapse into triangles.
+// scope: { schemeValues (null = all), includeUnspecified, sectorValues (null = all), roadWidth } as the chart reads it; status '' = every status.
+export function statusPlotsUrl({ apiBase, status = '', scope = null }) {
+  const params = new URLSearchParams()
+  if (status) params.set('status', status)
+  if (scope?.schemeValues) params.set('schemes', JSON.stringify(scope.schemeValues))
+  if (scope?.includeUnspecified) params.set('unspecifiedScheme', 'true')
+  if (scope?.sectorValues) params.set('sectors', JSON.stringify(scope.sectorValues))
+  if (scope?.roadWidth) params.set('roadWidth', scope.roadWidth)
+  return `${apiBase}/layout/status-plots?${params}`
 }

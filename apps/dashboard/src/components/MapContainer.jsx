@@ -37,7 +37,7 @@ import 'ol/ol.css'
 import { MATCH, ROAD_MATCH, SELECTION, matchWidth, washFor } from '../config/highlightStyles.js'
 import { ROADS_LAYER_ID, roadHighlightParams } from '../config/roadHighlight.js'
 import LayerOpacityControl from './LayerOpacityControl.jsx'
-import { FOCUS_PROPERTIES, focusPlotLook, focusedStatus } from '../lib/statusFocus.js'
+import { focusPlotLook, focusedStatus, statusPlotsUrl } from '../lib/statusFocus.js'
 import { DSS_PLOTS_ID, dimmableLayers, opacityFactor } from '../lib/layerDimming.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
@@ -119,7 +119,16 @@ function createBaseLayers() {
 
 // Geometry of one chart category, for the yellow highlight. Only the geometry column is requested (the highlight needs no
 // attributes) and in EPSG:4326 so GeoServer does not have to reproject; the browser reprojects.
-async function fetchCategoryGeometry(layer, cqlFilter, signal, properties = ['geom']) {
+// The exact shapes of the plots (6 decimals) from the dashboard's own server; the map server's WFS rounds to 4 (about 10 m), which collapses small plots
+async function fetchPlotShapes(url, signal) {
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw new Error(`The plot shapes could not be loaded (HTTP ${response.status}).`)
+  const data = JSON.parse(await response.text())
+  if (!Array.isArray(data.features)) throw new Error('The plot shapes could not be read.')
+  return data
+}
+
+async function fetchCategoryGeometry(layer, cqlFilter, signal) {
   const base = {
     service: 'WFS',
     version: '1.1.0',
@@ -131,7 +140,7 @@ async function fetchCategoryGeometry(layer, cqlFilter, signal, properties = ['ge
     maxFeatures: '100000',
   }
   let status = 0
-  for (const extra of [{ propertyName: properties.join(',') }, {}]) {
+  for (const extra of [{ propertyName: 'geom' }, {}]) {
     const response = await fetch(`${geoserverWfsUrl}?${new URLSearchParams({ ...base, ...extra })}`, { signal })
     status = response.status
     if (response.ok) {
@@ -166,7 +175,8 @@ function MapContainer({
   onDssThemeChange,
   dssCounts,
   statusBreakdown,
-  roadPlotsFilter = '',
+  roadPlotsActive = false,
+  plotScope = null,
   layerDimming = {},
   onLayerDimming,
   onLayerDimmingReset,
@@ -860,25 +870,22 @@ function MapContainer({
   // The status in focus: its plots, with the property type of each, drawn by the dashboard in the colours of the chart rows. The map server's own
   // plots are hidden meanwhile (below), so nothing is drawn twice.
   const layoutPlotsVisible = Boolean(visibleLayers['vrindavan-layout'])
-  const layoutScopeCql = layerFilters?.['vrindavan-layout'] ?? ''
+  const layoutScopeKey = JSON.stringify(plotScope)
   useEffect(() => {
     const source = statusFocusSourceRef.current
     source?.clear()
     statusFocusCountRef.current = 0
     if (!source || !mapInstance || !statusFocus || !layoutPlotsVisible) return undefined
-    const layoutLayer = layers.find(({ id }) => id === 'vrindavan-layout')?.layer
-    if (!layoutLayer) return undefined
     const controller = new AbortController()
     async function loadFocus() {
       setSelectionError('')
       setSelectionLoading(true)
       try {
-        const cqlFilter = buildChartHighlightFilter(selectedLulcCategory, layoutScopeCql)
-        const cacheKey = `${layoutLayer}|focus|${cqlFilter}`
-        let data = highlightCacheRef.current.get(cacheKey)
+        const url = statusPlotsUrl({ apiBase: API_BASE, status: statusFocus, scope: plotScope })
+        let data = highlightCacheRef.current.get(url)
         if (!data) {
-          data = await fetchCategoryGeometry(layoutLayer, cqlFilter, controller.signal, FOCUS_PROPERTIES)
-          highlightCacheRef.current.set(cacheKey, data)
+          data = await fetchPlotShapes(url, controller.signal)
+          highlightCacheRef.current.set(url, data)
         }
         if (controller.signal.aborted) return
         const features = new GeoJSON().readFeatures(data, {
@@ -905,23 +912,22 @@ function MapContainer({
       source.clear()
       statusFocusCountRef.current = 0
     }
-  }, [layers, layoutPlotsVisible, layoutScopeCql, mapInstance, selectedLulcCategory, statusFocus])
+  }, [layoutPlotsVisible, layoutScopeKey, mapInstance, statusFocus])
 
   // The plots on the chosen roads, as dots when the map is zoomed out (inside the Analysis the dashboard already draws them: dssFeatureStyle).
-  const layoutLayerName = layers.find(({ id }) => id === 'vrindavan-layout')?.layer
   useEffect(() => {
     const source = roadPlotDotsSourceRef.current
     source?.clear()
     roadPlotDotsCountRef.current = 0
-    if (!source || !mapInstance || !layoutLayerName || !roadPlotsFilter || roadPlotsFilter === 'EXCLUDE') return undefined
+    if (!source || !mapInstance || !roadPlotsActive || !plotScope?.roadWidth) return undefined
     const controller = new AbortController()
     async function loadPlots() {
       try {
-        const cacheKey = `${layoutLayerName}|${roadPlotsFilter}`
-        let data = highlightCacheRef.current.get(cacheKey)
+        const url = statusPlotsUrl({ apiBase: API_BASE, scope: plotScope })
+        let data = highlightCacheRef.current.get(url)
         if (!data) {
-          data = await fetchCategoryGeometry(layoutLayerName, roadPlotsFilter, controller.signal)
-          highlightCacheRef.current.set(cacheKey, data)
+          data = await fetchPlotShapes(url, controller.signal)
+          highlightCacheRef.current.set(url, data)
         }
         if (controller.signal.aborted) return
         const features = new GeoJSON().readFeatures(data, {
@@ -939,7 +945,7 @@ function MapContainer({
       controller.abort()
       source.clear()
     }
-  }, [layoutLayerName, mapInstance, roadPlotsFilter])
+  }, [layoutScopeKey, mapInstance, roadPlotsActive])
 
   // Zoom to a scheme / sector selection: try each target in turn (e.g. the sector boundary, then the plots) until one has a shape.
   useEffect(() => {

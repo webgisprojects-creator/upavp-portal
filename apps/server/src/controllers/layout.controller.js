@@ -7,6 +7,8 @@ import {
   getLayoutSectors,
   searchLayout,
 } from '../services/layout.service.js'
+import { getStatusPlots } from '../services/layout.service.js'
+import { createError } from '../utils/error.js'
 import { requiredQuery } from '../utils/request.js'
 
 // Checks what the real features need, so a missing database permission fails the deployment instead of the users.
@@ -44,4 +46,26 @@ export async function landuseChart(_req, res) {
 }
 export async function chartData(_req, res) {
   res.json({ items: await getLayoutChartData() })
+}
+
+// The shapes of the plots of one status (or of all), exact, for the map: GET /api/layout/status-plots?status=Alloted&schemes=["A"]&sectors=["Sector 5"]&roadWidth=9..12
+const listParam = (value, name) => {
+  if (value == null || value === '') return null
+  try {
+    const list = JSON.parse(value)
+    if (Array.isArray(list) && list.length <= 200 && list.every((item) => typeof item === 'string' && item.length <= 300)) return list
+  } catch { /* falls to the error below */ }
+  throw createError(`Query parameter "${name}" must be a JSON list of texts.`, 400)
+}
+
+export async function statusPlots(req, res) {
+  const text = (key) => (typeof req.query[key] === 'string' ? req.query[key].trim() : '')
+  const body = await getStatusPlots({
+    status: text('status'),
+    schemes: listParam(req.query.schemes, 'schemes'),
+    unspecifiedScheme: text('unspecifiedScheme') === 'true',
+    sectors: listParam(req.query.sectors, 'sectors'),
+    roadWidth: text('roadWidth'),
+  })
+  res.type('application/json').send(body)
 }
