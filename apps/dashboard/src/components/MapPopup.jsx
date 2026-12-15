@@ -1,5 +1,8 @@
-import { useState } from 'react'
-import { filterLayoutPopupProperties, plotNote } from '../lib/layoutPopup.js'
+import { PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
+import { useEffect, useState } from 'react'
+import { loadGroupHousingIndex, normalisePlot, openGroupHousing } from '../lib/groupHousing.js'
+import { filterLayoutPopupProperties, plotNote, plotRemark } from '../lib/layoutPopup.js'
+import { REMARK_NOTE, remarkColor } from '../config/fieldRemarks.js'
 import { streetViewUrl } from '../lib/streetView.js'
 import '../style/MapPopup.css'
 
@@ -30,9 +33,9 @@ const propertyLabels = {
   categoryna: 'Category Name',
   category_1: 'Category Name',
   schemename: 'Scheme Name',
-  propertyty: 'Property Type',
-  property_t: 'Property Type',
-  propertyt: 'Property Type',
+  propertyty: PROPERTY_TYPE_LABEL,
+  property_t: PROPERTY_TYPE_LABEL,
+  propertyt: PROPERTY_TYPE_LABEL,
   propertyst: 'Property Status',
   layout_n: 'Layout Number',
   propertyno: 'Property Number',
@@ -52,6 +55,8 @@ function getPropertyLabel(key) {
 
 function MapPopup({ popup, onClose }) {
   const [informationType, setInformationType] = useState('PEMS')
+  const [plans, setPlans] = useState({}) // plots that have a prepared group housing plan
+  useEffect(() => { loadGroupHousingIndex().then(setPlans) }, [])
 
   return (
     <div
@@ -121,8 +126,20 @@ function MapPopup({ popup, onClose }) {
                         <a href={streetViewUrl(feature.location)} target="_blank" rel="noopener noreferrer">Open Street View</a>
                       </div>
                     )}
+                    {isLayoutFeature && plans[normalisePlot(feature.properties?.plot_no_)] && (
+                      <button type="button" className="map-popup__3d" onClick={() => openGroupHousing(feature.properties.plot_no_)}>View in 3D</button>
+                    )}
                     {isLayoutFeature && plotNote(feature.properties) && (
                       <p className={`map-popup__note map-popup__note--${plotNote(feature.properties).tone}`}>{plotNote(feature.properties).text}</p>
+                    )}
+                    {isLayoutFeature && plotRemark(feature.properties) && (
+                      <div className="map-popup__remark" style={{ borderLeftColor: remarkColor(plotRemark(feature.properties).label) }}>
+                        <strong>Field inspection remark (unverified)</strong>
+                        <span>{plotRemark(feature.properties).label}</span>
+                        {plotRemark(feature.properties).text && <small>As typed: {plotRemark(feature.properties).text}</small>}
+                        {plotRemark(feature.properties).points > 0 && <small>{plotRemark(feature.properties).points} field points on this plot</small>}
+                        <small>{REMARK_NOTE}</small>
+                      </div>
                     )}
                     {properties.length ? (
                       <dl>

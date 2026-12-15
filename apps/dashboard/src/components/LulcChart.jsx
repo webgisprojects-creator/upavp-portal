@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
-import { buildLayoutChartClasses, buildPublicLand } from '../lib/layoutChart.js'
+import { buildLayoutChartClasses, buildPublicLand, PUBLIC_LAND, STATUS_NOT_RECORDED } from '../lib/layoutChart.js'
+import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import { ROAD_WIDTH_OPTIONS } from '../lib/vrindavan.js'
-import { themeChartColor } from '../config/dssThemes.js'
+import { themeChartColor, MISSING_LINE } from '../config/dssThemes.js'
 import { schemeColor } from '../config/schemeColors.js'
+import { LULC_CLASS_COLORS, LULC_FALLBACK_COLORS } from '../config/lulcClasses.js'
 import { schemeKey } from '../lib/vrindavan.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
 import { getArea } from 'ol/sphere.js'
 import { LAYOUT_FIELDS, findSchemeField, normalizeFieldName } from '../config/layoutFields.js'
+import { focusedStatus } from '../lib/statusFocus.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
+import { areaWithPlots, plotsLabel } from '../lib/plotFigures.js'
+import UseBreakdown from './UseBreakdown.jsx'
 
 const geoserverWmsUrl =
   WMS_URL
@@ -31,62 +36,25 @@ const cityNames = {
   lucknow: 'Vrindavan Yojana, Lucknow',
 }
 
-const classColors = {
-  agriculture: '#20db28',
-  'agriculture land': '#20db28',
-  'agricultural land': '#20db28',
-  'atl campus': '#1e8ccb',
-  'built-up': '#7b6cef',
-  'built up': '#7b6cef',
-  commercial: '#74dadd',
-  educational: '#d0685a',
-  industrial: '#c85e26',
-  'industrial area': '#c85e26',
-  mandi: '#abe570',
-  others: '#9f3ecc',
-  pond: '#40c7de',
-  'power house': '#cc72ea',
-  'primary school, khadra': '#d5565a',
-  'public and semi public': '#7af2bb',
-  'public utilities': '#e980aa',
-  religious: '#ea963d',
-  residential: '#dddb7a',
-  road: '#dcd1d1',
-  'solid waste management': '#0ecb8f',
-  'state gov. property': '#c93f6b',
-  'state government. property': '#ca69c8',
-  street: '#d879a9',
-  'vacant land': '#efd08b',
-  vegetation: '#11a713',
-  wastelands: '#358cd5',
-  'water bodies': '#1db3d8',
-  waterlogged: '#376de4',
-  wetland: '#5eb1e2',
-  canal: '#128ebf',
-  'layout/plotted': '#78eadd',
-  'over head tank': '#128ebf',
-}
-
-const fallbackColors = [
-  '#3e5d9c',
-  '#2f8a72',
-  '#b38134',
-  '#c14491',
-  '#5966c2',
-  '#7b8794',
-]
+const classColors = LULC_CLASS_COLORS
+const fallbackColors = LULC_FALLBACK_COLORS
 
 // what people read for the data's empty values (the values themselves are still used for filtering)
 const shownName = (name) => (name === 'Null' || name === 'Unspecified' ? 'Not recorded' : name)
 
+const NOT_RECORDED_HATCH = 'url(#status-not-recorded)'
+
 function getClassColor(name, index, categoryProperty) {
   const normalizedName = name.trim().toLowerCase()
-  if (categoryProperty === LAYOUT_FIELDS.propertyStatus) return themeChartColor('status', name)
-  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name.replace(' (inferred)', ''))
+  if (categoryProperty === LAYOUT_FIELDS.propertyStatus) {
+    if (name === STATUS_NOT_RECORDED) return NOT_RECORDED_HATCH // the map draws these plots hatched: so does the chart
+    return name === PUBLIC_LAND ? PUBLIC_LAND_COLOR : themeChartColor('status', name === 'Other status' ? 'other' : name)
+  }
+  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name)
   if (categoryProperty === LAYOUT_FIELDS.scheme) return schemeColor(schemeKey(normalizedName === 'unspecified' ? '' : name))
   if (classColors[normalizedName]) return classColors[normalizedName]
   if (normalizedName.includes('canal')) return classColors.canal
-  if (normalizedName.includes('water') || normalizedName.includes('drain')) return '#376de4'
+  if (normalizedName.includes('water') || normalizedName.includes('drain')) return classColors.waterlogged
   return fallbackColors[index % fallbackColors.length]
 }
 
@@ -122,6 +90,7 @@ function LulcChart({
   highlightLoading = false,
   cqlFilter = '',
   layoutChartScope = null,
+  onBreakdownChange,
 }) {
   const [hovered, setHovered] = useState(null)
   const dataLabel = categoryProperty === 'class' ? 'LULC' : 'layout'
@@ -165,7 +134,7 @@ function LulcChart({
           }
           if (controller.signal.aborted) return
           const classes = buildLayoutChartClasses(summary.rows, categoryProperty, JSON.parse(scopeKey))
-          const publicLand = categoryProperty === 'scheme' ? [] : buildPublicLand(summary.rows, JSON.parse(scopeKey))
+          const publicLand = categoryProperty === 'scheme' || categoryProperty === 'status' ? [] : buildPublicLand(summary.rows, JSON.parse(scopeKey))
           const nextState = { key: requestKey, classes, categoryProperty, subclassProperty: '', publicLand, error: '' }
           chartCache.set(requestKey, { at: Date.now(), state: nextState })
           setChartState(nextState)
@@ -372,12 +341,14 @@ function LulcChart({
       ? chartState.error
       : ''
   const totalArea = classes.reduce((total, item) => total + item.area, 0)
+  const totalPlots = classes.reduce((total, item) => total + (item.count ?? 0), 0)
   let cursor = 0
-  const slices = classes.map(({ name, area }, index) => {
+  const slices = classes.map(({ name, area, count }, index) => {
     const fraction = totalArea > 0 ? area / totalArea : 0
     const slice = {
       name,
       area,
+      count,
       fraction,
       color: getClassColor(name, index, categoryProperty),
       start: cursor,
@@ -396,6 +367,14 @@ function LulcChart({
     hovered ?? (selectedCategory && isSelected(selectedCategory.className) ? selectedCategory.className : null)
   const focused = slices.find(({ name }) => name === activeName)
   const hasSelection = classes.some(({ name }) => isSelected(name))
+  // a click on a status of this chart shows only its plots on the map, by property type (lib/statusFocus.js); this is the button that turns it off
+  const focusName = focusedStatus({ selection: selectedCategory, statusColouring: categoryProperty === LAYOUT_FIELDS.propertyStatus, layer })
+  // the map legend shows the same status and use list as this chart
+  const breakdown = !loading && !error && categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.length > 0 ? classes : null
+  useEffect(() => {
+    onBreakdownChange?.(breakdown)
+    return () => onBreakdownChange?.(null)
+  }, [breakdown, onBreakdownChange])
 
   return (
     <aside className="lulc-chart" aria-label={`${cityNames[city]} LULC chart`}>
@@ -436,16 +415,22 @@ function LulcChart({
           <div
             className="lulc-chart__donut"
             role="group"
-            aria-label={`LULC areas by class, total ${totalArea.toLocaleString()} hectares`}
+            aria-label={`LULC areas by class, total ${totalArea.toLocaleString()} hectares${totalPlots ? `, ${plotsLabel(totalPlots)}` : ''}`}
           >
             <svg viewBox="0 0 180 180">
+              <defs>
+                <pattern id="status-not-recorded" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="6" height="6" fill="#ffffff" />
+                  <line x1="0" y1="0" x2="0" y2="6" stroke={MISSING_LINE} strokeWidth="2.2" />
+                </pattern>
+              </defs>
               <circle
                 className="lulc-chart__donut-track"
                 cx={DONUT_CENTER}
                 cy={DONUT_CENTER}
                 r={(DONUT_OUTER + DONUT_INNER) / 2}
               />
-              {slices.map(({ name, area, fraction, color, start, end }) => (
+              {slices.map(({ name, area, count, fraction, color, start, end }) => (
                 <path
                   className={`lulc-chart__slice${isSelected(name) ? ' is-selected' : ''}${
                     hasSelection && !isSelected(name) ? ' is-dimmed' : ''
@@ -469,7 +454,7 @@ function LulcChart({
                     }
                   }}
                 >
-                  <title>{`${shownName(name)}: ${area.toLocaleString(undefined, { maximumFractionDigits: 1 })} ha (${(fraction * 100).toFixed(1)}%)`}</title>
+                  <title>{`${shownName(name)}: ${areaWithPlots(area, count, 1)} (${(fraction * 100).toFixed(1)}%)`}</title>
                 </path>
               ))}
             </svg>
@@ -479,21 +464,37 @@ function LulcChart({
                   <span className="lulc-chart__donut-name" title={shownName(focused.name)}>{shownName(focused.name)}</span>
                   <strong>{focused.area.toLocaleString(undefined, { maximumFractionDigits: 1 })}</strong>
                   <span>ha · {(focused.fraction * 100).toFixed(1)}%</span>
+                  {plotsLabel(focused.count) && <span>{plotsLabel(focused.count)}</span>}
                 </>
               ) : (
                 <>
                   <strong>{totalArea.toLocaleString(undefined, { maximumFractionDigits: 1 })}</strong>
                   <span>hectares</span>
+                  {plotsLabel(totalPlots) && <span>{plotsLabel(totalPlots)}</span>}
                 </>
               )}
             </div>
           </div>
 
+          {categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.some(({ uses }) => uses?.length > 0) && (
+            <p className="lulc-chart__subheading">As per PEMS (property_type)</p>
+          )}
+          {focusName && (
+            <button
+              type="button"
+              className="lulc-chart__active-filter"
+              aria-label={`Turn off the filter: only ${focusName} plots are shown on the map`}
+              onClick={() => selectClass(focusName)}
+            >
+              <span>Showing only {focusName} plots on the map</span>
+              <strong>Turn off ✕</strong>
+            </button>
+          )}
           <div className="lulc-chart__list">
-            {classes.map(({ name, area, subclasses }, index) => (
+            {classes.map(({ name, area, count, uses, subclasses }, index) => (
               <div className="lulc-chart__group" key={name}>
                 <button
-                  className="lulc-chart__row"
+                  className={`lulc-chart__row${uses?.length ? ' lulc-chart__row--status' : ''}`}
                   type="button"
                   aria-label={`Highlight map by ${name}`}
                   aria-pressed={
@@ -507,7 +508,7 @@ function LulcChart({
                   onMouseLeave={() => setHovered(null)}
                 >
                   <span
-                    className={`lulc-chart__swatch${name.endsWith('(inferred)') ? ' lulc-chart__swatch--inferred' : ''}`}
+                    className={`lulc-chart__swatch${name === STATUS_NOT_RECORDED ? ' lulc-chart__swatch--hatch' : ''}`}
                     style={{
                       backgroundColor: getClassColor(name, index, categoryProperty),
                     }}
@@ -515,9 +516,11 @@ function LulcChart({
                   />
                   <span className="lulc-chart__category" title={shownName(name)}>{shownName(name)}</span>
                   <span className="lulc-chart__area">
-                    {area.toLocaleString(undefined, { maximumFractionDigits: 2 })} ha
+                    {areaWithPlots(area, count, 2)}
                   </span>
                 </button>
+                {/* the types under a status show only once that status is clicked, so the list is not confusing */}
+                <UseBreakdown uses={isSelected(name) ? uses : null} statusColor={name === PUBLIC_LAND ? null : name === STATUS_NOT_RECORDED ? MISSING_LINE : getClassColor(name, index, categoryProperty)} />
                 {subclassProperty && selectedCategory?.className === name &&
                   subclasses.map(({ name: subclassName, area: subclassArea }) => (
                     <button
@@ -559,16 +562,18 @@ function LulcChart({
               </div>
             ))}
           </div>
-          {classes.some(({ name }) => name.endsWith('(inferred)')) && (
+          {categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.some(({ uses }) => uses?.length > 0) && (
             <p className="lulc-chart__note">
-              <strong>Lighter, dashed colour = inferred.</strong> PEMS has no type for these plots, so it is read from the plot number or category. It is not an official record.
+              <strong>Small squares:</strong> the fill is the property type (As per PEMS: Residential, Non-residential), the ring is the status (Alloted, Vacant, Other).
             </p>
           )}
           {chartState.publicLand?.length > 0 && (
-            <p className="lulc-chart__note">
-              <strong>Public land, shown on the map but not counted here:</strong>{' '}
-              {chartState.publicLand.map(({ name, area }) => `${name} ${area.toLocaleString(undefined, { maximumFractionDigits: 1 })} ha`).join(' · ')}
-            </p>
+            <div className="lulc-chart__note">
+              <strong>Public land: drawn on the map, not counted above (not a property)</strong>
+              <ul className="lulc-chart__publicland">
+                {chartState.publicLand.map(({ name, area, count }) => <li key={name}><span>{name}</span><span>{areaWithPlots(area, count, 1)}</span></li>)}
+              </ul>
+            </div>
           )}
         </div>
       )}

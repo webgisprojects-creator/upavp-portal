@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js'
+import { aggregateByUse } from '../utils/plotUse.js'
 
 function quoteIdentifier(identifier) {
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(identifier)) {
@@ -19,6 +20,85 @@ const schemeColumn = quoteIdentifier(process.env.LAYOUT_SCHEME_FIELD || 'scheme'
 const sectorColumn = quoteIdentifier(process.env.LAYOUT_SECTOR_FIELD || 'sector')
 const plotColumn = quoteIdentifier(process.env.LAYOUT_PLOT_FIELD || 'plot_no_')
 const geometryColumn = quoteIdentifier(process.env.LAYOUT_GEOMETRY_FIELD || 'geom')
+
+// ---- the shapes of the plots of one status, for the map ----
+// The map server (WFS, GeoJSON) rounds every coordinate to 4 decimals (about 10 m): small plots collapse into triangles. These shapes come
+// from the database with 6 decimals (about 0.1 m). Read only.
+const statusColumn = quoteIdentifier(process.env.LAYOUT_STATUS_FIELD || 'status')
+const typeColumn = quoteIdentifier(process.env.LAYOUT_PROPERTY_TYPE_FIELD || 'property_t')
+export const STATUS_PLOT_FILTERS = {
+  Alloted: `LOWER(BTRIM(${statusColumn}::text)) = 'alloted'`,
+  Vacant: `LOWER(BTRIM(${statusColumn}::text)) = 'vacant'`,
+  'Status not recorded': `(${statusColumn} IS NULL OR BTRIM(${statusColumn}::text) = '' OR LOWER(BTRIM(${statusColumn}::text)) = 'null')`,
+  'Other status': `(BTRIM(${statusColumn}::text) <> '' AND LOWER(BTRIM(${statusColumn}::text)) NOT IN ('alloted', 'vacant', 'null'))`,
+}
+
+// a road width choice: '<9', '>=24' or '9..12' (the lower width is included, the upper one is not)
+export function parseRoadWidth(value) {
+  let match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value)
+  if (match) return match[1] === '>=' ? { min: Number(match[2]), max: null } : { min: null, max: Number(match[2]) }
+  match = /^(\d+(?:\.\d+)?)\.\.(\d+(?:\.\d+)?)$/.exec(value)
+  return match ? { min: Number(match[1]), max: Number(match[2]) } : null
+}
+
+// params: { status, schemes (array | null = all), unspecifiedScheme, sectors (array | null = all), roadWidth }
+// -> { text, values }; every value goes in as a parameter, nothing from the request is put into the text
+export function buildStatusPlotsQuery({ status = '', schemes = null, unspecifiedScheme = false, sectors = null, roadWidth = '' } = {}) {
+  const where = ['counts_as_property IS NOT FALSE']
+  const values = []
+  const add = (value) => { values.push(value); return `$${values.length}` }
+  if (status) {
+    if (!STATUS_PLOT_FILTERS[status]) throw Object.assign(new Error(`Unknown status "${status}".`), { status: 400 })
+    where.push(STATUS_PLOT_FILTERS[status])
+  }
+  if (schemes) {
+    const unspecified = `(${schemeColumn} IS NULL OR ${schemeColumn}::text = '')`
+    where.push(schemes.length ? `(${schemeColumn}::text = ANY(${add(schemes)}::text[])${unspecifiedScheme ? ` OR ${unspecified}` : ''})` : unspecifiedScheme ? unspecified : 'FALSE')
+  }
+  if (sectors) where.push(sectors.length ? `${sectorColumn}::text = ANY(${add(sectors)}::text[])` : 'FALSE')
+  if (roadWidth) {
+    const range = parseRoadWidth(roadWidth)
+    if (!range) throw Object.assign(new Error('Unknown road width choice.'), { status: 400 })
+    if (range.min != null) where.push(`main_road_width_m >= ${add(range.min)}`)
+    if (range.max != null) where.push(`main_road_width_m < ${add(range.max)}`)
+  }
+  return {
+    text: `SELECT ${typeColumn}::text AS property_t, nature::text AS nature, ST_AsGeoJSON(ST_Transform(${geometryColumn}, 4326), 6) AS geometry
+           FROM ${layoutTable}
+           WHERE ${where.join(' AND ')}`,
+    values,
+  }
+}
+
+const statusPlotsCache = new Map()
+const STATUS_PLOTS_CACHE_MS = 60_000
+// The field team's inspection remark of ONE plot (db/field-remarks.sql), for the plot's click popup outside the Analysis. Read only; null when the plot
+// has none or the remark table is not there.
+const remarkSummaryTable = qualifiedTable(process.env.REMARK_SCHEMA || 'lucknow', process.env.REMARK_SUMMARY_TABLE || 'vrindavan_field_summary')
+export async function getPlotRemark(gid) {
+  if (!/^[0-9]{1,9}$/.test(String(gid ?? ''))) throw Object.assign(new Error('gid must be a whole number.'), { status: 400 })
+  try {
+    const { rows } = await pool.query(
+      `SELECT remark_code, remark_label, remark_raw, point_count FROM ${remarkSummaryTable} WHERE plot_gid = $1`, [Number(gid)])
+    const row = rows[0]
+    return row ? { code: row.remark_code, label: row.remark_label, text: row.remark_raw, points: Number(row.point_count) } : null
+  } catch {
+    return null
+  }
+}
+
+export async function getStatusPlots(params) {
+  const { text, values } = buildStatusPlotsQuery(params)
+  const key = JSON.stringify([text, values])
+  const cached = statusPlotsCache.get(key)
+  if (cached && Date.now() - cached.at < STATUS_PLOTS_CACHE_MS) return cached.body
+  const { rows } = await pool.query(text, values)
+  // the geometry text comes from PostGIS as it is; only the two small properties are encoded here
+  const body = `{"type":"FeatureCollection","features":[${rows.map((row) => `{"type":"Feature","geometry":${row.geometry},"properties":${JSON.stringify({ property_t: row.property_t, nature: row.nature })}}`).join(',')}]}`
+  if (statusPlotsCache.size >= 12) statusPlotsCache.delete(statusPlotsCache.keys().next().value)
+  statusPlotsCache.set(key, { at: Date.now(), body })
+  return body
+}
 
 export async function checkDatabaseConnection() {
   // reads the layout table and uses PostGIS exactly as the chart does
@@ -104,13 +184,18 @@ export async function getLayoutChartData() {
             nature,
             property_type_inferred,
             main_road_width_m::float AS main_road_width_m, -- width of the road the plot lies on (db/road-access.sql)
+            -- the text the plot's use is read from; clubbed into use_group / sub_use below (utils/plotUse.js). Public land has no use.
+            -- institutional public land keeps its text: it says whether the plot is a school, a nursing home, a police line...
+            CASE WHEN counts_as_property IS FALSE AND nature IS DISTINCT FROM 'institutional' THEN NULL ELSE NULLIF(BTRIM(category), '') END AS category,
+            CASE WHEN counts_as_property IS FALSE AND nature IS DISTINCT FROM 'institutional' THEN NULL ELSE NULLIF(BTRIM(landusenam), '') END AS landuse,
+            CASE WHEN counts_as_property IS FALSE THEN NULL ELSE housing_segment END AS housing_segment,
             COUNT(*)::integer AS plot_count,
             COALESCE(SUM(ST_Area(ST_Transform(${geometryColumn}, 4326)::geography)), 0)
               / 10000.0 AS area_ha
      FROM ${layoutTable}
-     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`,
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11`,
   ).then((result) => {
-    const rows = result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) }))
+    const rows = aggregateByUse(result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) })))
     chartCache = { at: Date.now(), rows }
     return rows
   }).finally(() => {

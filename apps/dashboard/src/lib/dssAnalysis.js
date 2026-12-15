@@ -13,6 +13,13 @@ export const DEFAULT_DSS_FILTERS = {
   sourcePropertyT: '',
   sourcePropertyCo: '',
   sourceHousingSegment: '',
+  fieldRemark: '',
+  hasFieldRemark: '',
+  disputeReported: '',
+  layoutMismatchReported: '',
+  categoryGroup: '',
+  categoryType: '',
+  finish: '',
   sourceRoadWidth: '',
   sourceBlock: '',
   sourceStatus: '',
@@ -36,6 +43,13 @@ const QUERY_FILTER_KEYS = [
   'sourcePropertyT',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'fieldRemark',
+  'hasFieldRemark',
+  'disputeReported',
+  'layoutMismatchReported',
+  'categoryGroup',
+  'categoryType',
+  'finish',
   'sourceRoadWidth',
   'sourceBlock',
   'sourceStatus',
@@ -53,6 +67,13 @@ const SOURCE_VALUE_FILTERS = new Set([
   'sourcePropertyT',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'fieldRemark',
+  'hasFieldRemark',
+  'disputeReported',
+  'layoutMismatchReported',
+  'categoryGroup',
+  'categoryType',
+  'finish',
   'sourceRoadWidth',
   'sourceBlock',
   'sourceStatus',
@@ -70,6 +91,13 @@ const CASCADING_FILTER_KEYS = [
   'sourceLandUse',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'fieldRemark',
+  'hasFieldRemark',
+  'disputeReported',
+  'layoutMismatchReported',
+  'categoryGroup',
+  'categoryType',
+  'finish',
   'sourceRoadWidth',
   'sourceBlock',
   'paymentStatus',
@@ -121,13 +149,15 @@ export function buildDssRequest(filters, page = 1, pageSize = 25) {
   }
 }
 
-export function buildDssFilterOptionsRequest(filters) {
-  const requestFilters = {
-    ...filters,
-    paymentStatus: '',
-    paymentRangeBy: '',
-    paymentRangeMin: '',
-    paymentRangeMax: '',
+// The options of every filter are counted with all the OTHER choices applied, the payment choice included: choosing "Paid 0% to 25%" or a
+// custom range narrows the schemes, sectors, statuses... like any other choice. A custom range is typed into boxes, so it counts only once it
+// is APPLIED (the boxes may be half typed, and a half typed range is not a valid request): `applied` holds the filters that were applied.
+export function buildDssFilterOptionsRequest(filters, applied = filters) {
+  let requestFilters = filters
+  if (filters.paymentStatus === 'custom') {
+    requestFilters = applied?.paymentStatus === 'custom'
+      ? { ...filters, paymentRangeBy: applied.paymentRangeBy, paymentRangeMin: applied.paymentRangeMin, paymentRangeMax: applied.paymentRangeMax }
+      : { ...filters, paymentStatus: '', paymentRangeBy: '', paymentRangeMin: '', paymentRangeMax: '' }
   }
   const { analysisId, filters: normalizedFilters } = buildDssRequest(requestFilters, 1, 25)
   return { analysisId, filters: normalizedFilters }

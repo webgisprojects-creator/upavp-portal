@@ -2,18 +2,38 @@ import { useState } from 'react'
 import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
 import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
 import { NOTIFICATION_TINTS, VILLAGE_COLORS } from '../config/villageColors.js'
-import { DSS_THEMES } from '../config/dssThemes.js'
+import { DSS_THEMES, MISSING_LINE, greenLegendClasses } from '../config/dssThemes.js'
+import { LAND_USE_LABEL } from '../config/fieldNames.js'
 import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
 import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
+import UseBreakdown from './UseBreakdown.jsx'
+import { areaWithPlots } from '../lib/plotFigures.js'
+import { withOpacity } from '../lib/dssFeatureStyle.js'
+import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
+import { amrutColor, amrutSymbol, amrutPicture, AMRUT_STYLES } from '../config/amrutStyles.js'
+import { AMRUT_LANDUSE_LEGEND } from '../config/amrutColors.js'
+import { PUBLIC_LAND } from '../lib/layoutChart.js'
+import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import '../style/MapLegend.css'
 
-const Swatch = ({ color, missing }) => (
-  <span className={`map-legend__swatch${missing ? ' map-legend__swatch--missing' : ''}`} style={{ backgroundColor: color }} />
+// opacity: the plots are drawn with the dark outline and a see-through fill (the satellite shows through); a swatch given the opacity is drawn so
+// ring: the status is the plot's OUTLINE on the map (status map 'use'): the swatch is an outline in the status colour, nothing inside
+const Swatch = ({ color, missing, opacity, ring, image }) => (
+  image ? (
+    <img className="map-legend__swatch map-legend__swatch--picture" src={image} alt="" />
+  ) : ring ? (
+    <span className="map-legend__swatch map-legend__swatch--ring" style={{ borderColor: color }} />
+  ) : (
+    <span
+      className={`map-legend__swatch${missing ? ' map-legend__swatch--missing' : ''}${opacity != null ? ' map-legend__swatch--plot' : ''}`}
+      style={{ backgroundColor: opacity != null && !missing ? withOpacity(color, opacity) : color }}
+    />
+  )
 )
 
-const Row = ({ color, missing, label, count }) => (
+const Row = ({ color, missing, label, count, opacity, ring, image }) => (
   <div className="map-legend__row">
-    <Swatch color={color} missing={missing} />
+    <Swatch color={color} missing={missing} opacity={opacity} ring={ring} image={image} />
     <span>{label}</span>
     {count != null && <b>{count.toLocaleString('en-IN')}</b>}
   </div>
@@ -31,20 +51,57 @@ function LineSwatch({ area, color, casing, width, dash }) {
 }
 
 // what the plot colours mean in the style the map is using now
-function PlotLegend({ mode }) {
-  const [title, classes] = mode === 'scheme'
+function PlotLegend({ mode, breakdown, opacity, focus = '' }) {
+  // the status colouring shows, per status, the area and plots and what the plots are used for: the same list as the chart
+  // the chart's names are Alloted / Vacant / Other status / Status not recorded; the legend's keys are below
+  const byStatus = new Map((breakdown ?? []).map((item) => [item.name, item]))
+  const STATUS_CHART_NAME = { vacant: 'Vacant', allotted: 'Alloted', other: 'Other status', unknown: 'Status not recorded' }
+  const [title, themeClasses] = mode === 'scheme'
     ? ['Plots by scheme', [...SCHEME_CLASSES, { ...NO_SCHEME, key: 'none', missing: true }]]
-    : [`Plots by ${DSS_THEMES[mode].label.toLowerCase()}`, DSS_THEMES[mode].classes]
+    : [`Plots by ${DSS_THEMES[mode].label.charAt(0).toLowerCase()}${DSS_THEMES[mode].label.slice(1)}`, DSS_THEMES[mode].classes]
+  // the statuses are listed in the order of the chart (largest first), so the two lists read the same; a status the chart does not have
+  // (nothing of it in the chosen schemes) follows, in the colour list's order
+  const chartOrder = (breakdown ?? []).map(({ name }) => name)
+  const rank = (key) => { const at = chartOrder.indexOf(STATUS_CHART_NAME[key]); return at < 0 ? chartOrder.length : at }
+  const ordered = mode === 'status' && chartOrder.length ? [...themeClasses].sort((a, b) => rank(a.key) - rank(b.key)) : themeClasses
+  // a status in focus (a click on it in the chart): the legend explains only that status and its property types
+  const classes = mode === 'status' && focus ? ordered.filter(({ key }) => STATUS_CHART_NAME[key] === focus) : ordered
   return (
     <section className="map-legend__section" aria-label={title}>
       <em>{title}</em>
-      {classes.map(({ key, label, color, missing }) => <Row key={key} label={label} color={color} missing={missing} />)}
+      {mode === 'status' && focus && <p className="map-legend__focus">Only {focus} plots, filled by property type (As per PEMS)</p>}
+      {classes.map(({ key, label, color, missing }) => {
+        const item = mode === 'status' ? byStatus.get(STATUS_CHART_NAME[key]) : null
+        return (
+          <div key={key} className={item?.uses?.length ? 'map-legend__status' : undefined}>
+            {mode === 'status' && STATUS_MAP_STYLE === 'use'
+              ? <Row label={label} color={missing ? MISSING_LINE : color} ring />
+              : <Row label={label} color={color} missing={missing} opacity={opacity} />}
+            {item && (
+              <div className="map-legend__figures">
+                {areaWithPlots(item.area, item.count, 2)}
+              </div>
+            )}
+            {item?.uses?.length > 0 && <UseBreakdown uses={item.uses} statusColor={focus ? null : missing ? MISSING_LINE : color} fillOpacity={opacity} />}
+          </div>
+        )
+      })}
+      {!focus && mode === 'scheme' && greenLegendClasses(mode).map(({ key, label, color }) => <Row key={key} label={`${label} (public land)`} color={color} opacity={opacity} />)}
+      {mode === 'status' && !focus && byStatus.get(PUBLIC_LAND) && (
+        <div className="map-legend__status">
+          <Row label="Public land" color={PUBLIC_LAND_COLOR} opacity={opacity} />
+          <div className="map-legend__figures">{areaWithPlots(byStatus.get(PUBLIC_LAND).area, byStatus.get(PUBLIC_LAND).count, 2)}</div>
+          <UseBreakdown uses={byStatus.get(PUBLIC_LAND).uses} fillOpacity={opacity} />
+        </div>
+      )}
     </section>
   )
 }
 
 function DssLegend({ theme, onThemeChange, counts }) {
   const byKey = new Map((counts?.[theme] ?? []).map(({ key, count }) => [key, count]))
+  const remarkPlots = (counts?.fieldRemark ?? []).find(({ key }) => key === 'remark')?.count ?? 0 // plots with a field remark in this selection
+  const byGreen = new Map((counts?.propertyType ?? []).map(({ key, count }) => [key, count])) // the server counts public land by kind in this list
   return (
     <section className="map-legend__section" aria-label="Selected plots">
       <label className="map-legend__theme">
@@ -56,22 +113,47 @@ function DssLegend({ theme, onThemeChange, counts }) {
       {DSS_THEMES[theme].classes.filter(({ key }) => !counts || byKey.get(key) > 0).map(({ key, label, color, missing }) => (
         <Row key={key} label={label} color={color} missing={missing} count={counts ? byKey.get(key) : null} />
       ))}
+      {remarkPlots > 0 && <Row label="Field inspection remark (outline)" color="#b71c1c" count={remarkPlots} ring />}
+      {greenLegendClasses(theme).filter(({ key }) => !counts || byGreen.get(key) > 0).map(({ key, label, color }) => (
+        <Row key={key} label={`${label} (public land)`} color={color} count={counts ? byGreen.get(key) : null} />
+      ))}
+    </section>
+  )
+}
+
+// the sector land use drawn with the AMRUT symbols: the symbols in use, by class (config/amrutColors.js, from landuse-resolution.json)
+function AmrutLanduseLegend() {
+  return (
+    <section className="map-legend__section" aria-label="Land use of the sectors">
+      <em>{LAND_USE_LABEL} of the sectors</em>
+      <p className="map-legend__focus">Symbols as in the AMRUT standard. The pattern is drawn on the map when you zoom in.</p>
+      {AMRUT_LANDUSE_LEGEND.map(({ cls, color, rows }) => (
+        <details key={cls} className="map-legend__group">
+          <summary>
+            <Swatch color={color} />
+            <span>{cls}</span>
+          </summary>
+          {rows.map(({ label, code, color: rowColor }) => <Row key={label + code} label={label} color={rowColor} image={amrutPicture(code)} />)}
+        </details>
+      ))}
+      <Row label={LANDUSE_NOT_RECORDED.label} color={LANDUSE_NOT_RECORDED.color} missing />
     </section>
   )
 }
 
 function LanduseLegend() {
+  if (AMRUT_STYLES) return <AmrutLanduseLegend />
   const groups = [...new Set(LANDUSE_CLASSES.map(({ group }) => group))]
   return (
     <section className="map-legend__section" aria-label="Land use of the sectors">
-      <em>Land use of the sectors</em>
+      <em>{LAND_USE_LABEL} of the sectors</em>
       {groups.map((group) => (
         <details key={group} className="map-legend__group">
           <summary>
-            <Swatch color={LANDUSE_CLASSES.find((item) => item.group === group).color} />
+            <Swatch color={(({ value, color }) => amrutColor('landuse', value, color))(LANDUSE_CLASSES.find((item) => item.group === group))} />
             <span>{group}</span>
           </summary>
-          {LANDUSE_CLASSES.filter((item) => item.group === group).map(({ value, color }) => <Row key={value} label={value} color={color} />)}
+          {LANDUSE_CLASSES.filter((item) => item.group === group).map(({ value, color }) => <Row key={value} label={value} color={amrutColor('landuse', value, color)} />)}
         </details>
       ))}
       <Row label={LANDUSE_NOT_RECORDED.label} color={LANDUSE_NOT_RECORDED.color} missing />
@@ -104,13 +186,14 @@ function MasterplanLegend() {
   return (
     <section className="map-legend__section" aria-label="Masterplan 2031 land use">
       <em>Masterplan 2031: proposed land use</em>
+      {amrutSymbol('Residential') && <p className="map-legend__focus">Symbols as in the AMRUT standard. The pattern is drawn on the map when you zoom in.</p>}
       {MASTERPLAN_GROUPS.map((group) => (
         <details key={group.id} className="map-legend__group">
           <summary>
-            <Swatch color={group.classes[0][1]} />
+            <Swatch color={amrutColor('masterplan', group.classes[0][0], group.classes[0][1])} image={amrutSymbol(group.classes[0][0])} />
             <span>{group.label}</span>
           </summary>
-          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={color} />)}
+          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={amrutColor('masterplan', value, color)} image={amrutSymbol(value)} />)}
         </details>
       ))}
     </section>
@@ -119,7 +202,7 @@ function MasterplanLegend() {
 
 // plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
 // config/overlaySymbols.js, other cities' layers use the picture the map server provides.
-function MapLegend({ plots, items, dss, showMasterplan }) {
+function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity, statusFocus = '' }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan) return null
   const showCadastral = items.some(({ id }) => id === 'vrindavan-village-cadastral')
@@ -135,7 +218,7 @@ function MapLegend({ plots, items, dss, showMasterplan }) {
       {open && (
         <>
           {dss && <DssLegend {...dss} />}
-          {plots && <PlotLegend mode={plots} />}
+          {plots && <PlotLegend mode={plots} breakdown={statusBreakdown} opacity={plotOpacity} focus={statusFocus} />}
           {showLanduse && <LanduseLegend />}
           {showCadastral && <CadastralLegend />}
           {showMasterplan && <MasterplanLegend />}

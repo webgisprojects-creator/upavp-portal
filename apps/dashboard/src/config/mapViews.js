@@ -19,7 +19,7 @@ export const MAP_VIEWS = [
   },
   {
     id: 'landuse',
-    label: 'Land use',
+    label: 'Land use (As per Layout)',
     question: 'What is each block used for, and is it built?',
     layers: ['vrindavan-landuse', 'vrindavan-roads', 'vrindavan-sector-boundary', 'vrindavan-scheme-boundary'],
     focus: ['vrindavan-landuse'],

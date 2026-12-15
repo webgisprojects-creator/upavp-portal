@@ -331,6 +331,11 @@
 .map-popup__note { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-control); font-size: var(--text-sm); line-height: 1.45; }
 .map-popup__note--public { background: #e8f3ea; color: #1b4d2b; }
 .map-popup__note--inferred { background: #fff4dc; color: #6b4600; }
+/* the field team's inspection remark of the clicked plot: one block, the colour of the remark on its left edge */
+.map-popup__remark { display: grid; gap: 2px; margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-left: 4px solid #7e57c2; border-radius: var(--r-control); background: var(--surface-sunk); color: var(--ink-900); font-size: var(--text-sm); line-height: 1.45; }
+.map-popup__remark strong { font-size: var(--text-xs); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-500); }
+.map-popup__remark span { font-weight: 700; }
+.map-popup__remark small { font-size: var(--text-xs); color: var(--ink-500); }
 
 /* Land use chart: one bar per class, same colours as the map */
 .landuse-total { margin: 0 0 var(--space-3, 12px); font-size: 0.875rem; color: var(--text-muted, #5b6573); }
@@ -344,8 +349,11 @@
 .landuse-bars__track b { display: block; height: 100%; border-radius: 3px; }
 .landuse-bars__blocks { grid-column: 1 / -1; color: var(--text-muted, #5b6573); font-size: 0.75rem; }
 
-/* a type worked out from the plot number or category, not recorded in PEMS: lighter, dashed swatch */
-.lulc-chart__swatch--inferred { opacity: 0.6; outline: 1.5px dashed rgba(0, 0, 0, 0.45); outline-offset: -1.5px; }
+/* a type read from the plot's category, not recorded in PEMS: dashed outline */
+/* the colour stays as strong as a PEMS-recorded one: only the dashed outline says it is read from the category */
+.lulc-chart__swatch--inferred { outline: 1.5px dashed rgba(0, 0, 0, 0.75); outline-offset: 1px; }
+.lulc-chart__publicland { list-style: none; margin: 4px 0 0; padding: 0; }
+.lulc-chart__publicland li { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; }
 
 /* transparency slider: a readable value, and a small 'auto' tag until the person moves it */
 .layer-panel__transparency output { min-width: 56px; color: var(--ink-900); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
@@ -368,3 +376,5 @@
 .dss-summary__card small, .dss-summary__card em { flex-basis: 100%; }
 
 .map-container__status-action { justify-self: start; align-self: flex-start; margin-top: 6px; padding: 6px 12px; border: 0; border-radius: var(--r-control); background: var(--brand-700, #1e6398); color: #fff; font: inherit; font-size: var(--text-sm); font-weight: 600; text-decoration: none; cursor: pointer; pointer-events: auto; }
+
+.map-popup__3d { margin: 6px 0; padding: 7px 14px; border: 0; border-radius: var(--r-control); background: var(--brand-700, #1e6398); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }

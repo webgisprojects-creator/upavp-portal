@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
 import { API_BASE } from '../lib/paths.js'
+import { amrutColor } from '../config/amrutStyles.js'
 
-const colourOf = new Map(LANDUSE_CLASSES.map(({ value, color }) => [value, color]))
+const colourOf = new Map(LANDUSE_CLASSES.map(({ value, color }) => [value, amrutColor('landuse', value, color)]))
 const format = (hectares) => hectares.toLocaleString('en-IN', { maximumFractionDigits: hectares < 10 ? 2 : 1 })
 
 // The chart of the Land use layer: how much land each use takes, largest first, same colours as the map.
@@ -25,7 +26,7 @@ function LanduseChart() {
     <aside className="lulc-chart" aria-label="Land use chart">
       <div className="lulc-chart__header">
         <div>
-          <h2>Area by Land Use</h2>
+          <h2>Area by Land Use (As per Layout)</h2>
           <p>Vrindavan Land Use · all sectors</p>
         </div>
       </div>

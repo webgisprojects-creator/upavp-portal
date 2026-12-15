@@ -17,7 +17,23 @@ import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, NAMES_Z_INDEX } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
-import { dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
+import { opacityAtZoom } from '../config/zoomOpacity.js'
+
+// the inspection remark of a plot the map server found under the click (its gid is in the properties or at the end of the feature id), or null
+async function plotRemarkOf(feature) {
+  const gid = feature.properties?.gid ?? String(feature.id ?? '').split('.').pop()
+  if (!/^[0-9]+$/.test(String(gid))) return null
+  try {
+    const response = await fetch(`${API_BASE}/layout/plot-remark?gid=${gid}`, { signal: AbortSignal.timeout(8000) })
+    return response.ok ? (await response.json()).remark ?? null : null
+  } catch {
+    return null
+  }
+}
+
+// ENV value that sets the plots' fill strength for a zoom, steps of 0.02 so the image is not asked for again at every frame of a zoom
+const plotFillEnv = (zoom) => `fo:${(Math.round(opacityAtZoom('plots', zoom) * 50) / 50).toFixed(2)}`
+import { DOT_BELOW_ZOOM, dotRadius, dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
 import { dssRows, layerRows, masterplanRows } from '../lib/popupFields.js'
 import MapLegend from './MapLegend.jsx'
 import { ORTHOPHOTO, showsOrthophoto } from '../config/orthophoto.js'
@@ -33,7 +49,11 @@ import SelectionChip from './SelectionChip.jsx'
 import MapPopup from './MapPopup.jsx'
 import { SIGN_IN_EXPIRED_EVENT, retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
-import { MATCH, SELECTION, matchWidth } from '../config/highlightStyles.js'
+import { MATCH, ROAD_MATCH, SELECTION, matchWidth, washFor } from '../config/highlightStyles.js'
+import { ROADS_LAYER_ID, roadHighlightParams } from '../config/roadHighlight.js'
+import LayerOpacityControl from './LayerOpacityControl.jsx'
+import { focusPlotLook, focusedStatus, statusPlotsUrl } from '../lib/statusFocus.js'
+import { DSS_PLOTS_ID, dimmableLayers, opacityFactor } from '../lib/layerDimming.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverUrl =
@@ -114,6 +134,15 @@ function createBaseLayers() {
 
 // Geometry of one chart category, for the yellow highlight. Only the geometry column is requested (the highlight needs no
 // attributes) and in EPSG:4326 so GeoServer does not have to reproject; the browser reprojects.
+// The exact shapes of the plots (6 decimals) from the dashboard's own server; the map server's WFS rounds to 4 (about 10 m), which collapses small plots
+async function fetchPlotShapes(url, signal) {
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw new Error(`The plot shapes could not be loaded (HTTP ${response.status}).`)
+  const data = JSON.parse(await response.text())
+  if (!Array.isArray(data.features)) throw new Error('The plot shapes could not be read.')
+  return data
+}
+
 async function fetchCategoryGeometry(layer, cqlFilter, signal) {
   const base = {
     service: 'WFS',
@@ -160,6 +189,12 @@ function MapContainer({
   dssTheme = 'landUse',
   onDssThemeChange,
   dssCounts,
+  statusBreakdown,
+  roadPlotsActive = false,
+  plotScope = null,
+  layerDimming = {},
+  onLayerDimming,
+  onLayerDimmingReset,
 }) {
   const targetRef = useRef(null)
   const mapRef = useRef(null)
@@ -168,6 +203,12 @@ function MapContainer({
   const namesLayerRef = useRef(null)
   const highlightSourceRef = useRef(null)
   const categoryHighlightSourceRef = useRef(null)
+  const roadPlotDotsSourceRef = useRef(null)
+  const statusFocusSourceRef = useRef(null)
+  const statusFocusCountRef = useRef(0)
+  // a click on a status of the chart while the map is coloured by status: only that status is shown, plots filled by property type (lib/statusFocus.js)
+  const statusFocus = focusedStatus({ selection: selectedLulcCategory, statusColouring: propertyStatusEnabled, layer: layers.find(({ id }) => id === 'vrindavan-layout')?.layer })
+  const roadPlotDotsCountRef = useRef(0)
   const layerConfigRef = useRef({ layers, visibleLayers, dssSelection, dssTheme })
   const identifyRequestRef = useRef(0)
   const dssRequestRef = useRef(null)
@@ -231,9 +272,9 @@ function MapContainer({
     const highlightLayer = new VectorLayer({
       source: highlightSource,
       // what the person clicked: dark casing under a bright cyan line (config/highlightStyles.js)
-      style: [
+      style: (feature) => [
         new Style({ stroke: new Stroke({ color: SELECTION.casing, width: 7 }) }),
-        new Style({ fill: new Fill({ color: SELECTION.fill }), stroke: new Stroke({ color: SELECTION.stroke, width: 3.5 }) }),
+        new Style({ fill: new Fill({ color: washFor(SELECTION.fill, feature.get('nature')) }), stroke: new Stroke({ color: SELECTION.stroke, width: 3.5 }) }),
       ],
     })
     highlightLayer.setZIndex(1000)
@@ -244,16 +285,52 @@ function MapContainer({
       source: categoryHighlightSource,
       className: 'lulc-selected-category-layer',
       // a thin edge when zoomed out (thousands of plots), a firm one close up
-      style: () => {
+      style: (feature) => {
         const zoom = map.getView().getZoom() ?? 0
         return new Style({
-          fill: new Fill({ color: MATCH.fill }),
+          fill: new Fill({ color: washFor(MATCH.fill, feature.get('nature')) }),
           stroke: new Stroke({ color: MATCH.stroke, width: matchWidth(zoom) }),
         })
       },
     })
     categoryHighlightLayer.setZIndex(900)
     map.addLayer(categoryHighlightLayer)
+
+    // (outside the Analysis) the plots on the chosen roads as dots when seen from far away
+    const roadPlotDotsSource = new VectorSource()
+    const roadPlotDotsLayer = new VectorLayer({
+      source: roadPlotDotsSource,
+      className: 'road-width-plot-dots-layer',
+      style: (feature) => {
+        if ((map.getView().getZoom() ?? 0) >= DOT_BELOW_ZOOM) return null // close up the map server's plots are readable
+        const geometry = feature.getGeometry()
+        const point = geometry.getType() === 'MultiPolygon' ? geometry.getInteriorPoints() : geometry.getInteriorPoint?.()
+        return new Style({
+          geometry: point,
+          image: new CircleStyle({ radius: dotRadius(roadPlotDotsCountRef.current), fill: new Fill({ color: ROAD_MATCH.dot }), stroke: new Stroke({ color: '#ffffff', width: 1.5 }) }),
+        })
+      },
+    })
+    roadPlotDotsLayer.setZIndex(890)
+    map.addLayer(roadPlotDotsLayer)
+
+    // the plots of the status in focus (a click on Alloted, Vacant... in the chart), each filled by its property type
+    const statusFocusSource = new VectorSource()
+    const statusFocusLayer = new VectorLayer({
+      source: statusFocusSource,
+      className: 'status-focus-layer',
+      style: (feature) => {
+        const zoom = map.getView().getZoom() ?? 0
+        const look = focusPlotLook({ propertyType: feature.get('property_t'), zoom, count: statusFocusCountRef.current, opacity: opacityAtZoom('plots', zoom) })
+        const plot = new Style({ fill: new Fill({ color: withOpacity(look.color, look.fillOpacity) }), stroke: new Stroke({ color: '#1c1c1c', width: look.strokeWidth }) })
+        if (!look.dot) return plot
+        const geometry = feature.getGeometry()
+        const point = geometry.getType() === 'MultiPolygon' ? geometry.getInteriorPoints() : geometry.getInteriorPoint?.()
+        return [plot, new Style({ geometry: point, image: new CircleStyle({ radius: dotRadius(statusFocusCountRef.current), fill: new Fill({ color: look.color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }) })]
+      },
+    })
+    statusFocusLayer.setZIndex(900)
+    map.addLayer(statusFocusLayer)
 
     const dssSource = new VectorSource()
     const dssLayer = new VectorLayer({
@@ -267,6 +344,7 @@ function MapContainer({
           nature: feature.get('nature'),
           zoom: map.getView().getZoom() ?? 0,
           selectedCount: selection?.featureCount ?? 0,
+          remarkCode: feature.get('field_remark_code'),
         })
         const fill = new Fill({ color: look.missing ? missingPattern(look.fillOpacity) : withOpacity(look.fillColor, look.fillOpacity) })
         const plot = new Style({ fill, stroke: new Stroke({ color: look.strokeColor, width: look.strokeWidth }) })
@@ -275,7 +353,7 @@ function MapContainer({
         const point = geometry.getType() === 'MultiPolygon' ? geometry.getInteriorPoints() : geometry.getInteriorPoint?.()
         return [plot, new Style({
           geometry: point,
-          image: new CircleStyle({ radius: 6, fill: new Fill({ color: look.missing ? MISSING_LINE : look.fillColor }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+          image: new CircleStyle({ radius: look.dotRadius, fill: new Fill({ color: look.missing ? MISSING_LINE : look.fillColor }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
         })]
       },
     })
@@ -288,6 +366,8 @@ function MapContainer({
     baseLayersRef.current = baseLayers
     highlightSourceRef.current = highlightSource
     categoryHighlightSourceRef.current = categoryHighlightSource
+    roadPlotDotsSourceRef.current = roadPlotDotsSource
+    statusFocusSourceRef.current = statusFocusSource
     dssSourceRef.current = dssSource
     dssLayerRef.current = dssLayer
     const clickKey = map.on('singleclick', async (event) => {
@@ -301,13 +381,19 @@ function MapContainer({
         (feature) => feature,
         { layerFilter: (layer) => layer === dssLayer, hitTolerance: 4 },
       )
+      const focusFeature = map.forEachFeatureAtPixel(
+        event.pixel,
+        (feature) => feature,
+        { layerFilter: (layer) => layer === statusFocusLayer, hitTolerance: 2 },
+      )
       const location = clickedLocation(event.coordinate, map.getView().getProjection())
       setPopup({ loading: true, features: [], error: '' })
       const { layers: currentLayers, visibleLayers: currentVisibility, dssSelection: selection } = layerConfigRef.current
       const activeLayers = topFirst(currentLayers)
         .filter(({ id }) => currentVisibility[id])
         .map((item) => ({ ...item, mapLayer: wmsLayersRef.current[item.id] }))
-        .filter(({ mapLayer }) => mapLayer?.getVisible())
+        // in the status focus the layout layer is hidden (the exact shapes are drawn instead) but it still answers the click
+        .filter(({ id, mapLayer }) => mapLayer?.getVisible() || (id === 'vrindavan-layout' && mapLayer && statusFocusSource.getFeatures().length > 0))
 
       async function readDssRecord() {
         if (!dssFeature || !selection) return null
@@ -336,11 +422,16 @@ function MapContainer({
           throw new Error(`${item.name}: the map server did not return details.`)
         }
         const data = await response.json()
+        // the field team's inspection remark of each clicked plot (one small call; if it fails the plot still shows)
+        const remarks = item.id === 'vrindavan-layout' ? await Promise.all((data.features ?? []).map(plotRemarkOf)) : []
         return {
           item,
-          popupFeatures: (data.features ?? []).map((feature) => {
+          popupFeatures: (data.features ?? []).map((feature, index) => {
             const properties = feature.properties ?? {}
-            if (item.id === 'vrindavan-layout') return { layerName: item.name, properties }
+            if (item.id === 'vrindavan-layout') {
+              const remark = remarks[index]
+              return { layerName: item.name, properties: remark ? { ...properties, field_remark: remark.label, field_remark_text: remark.text, field_remark_points: remark.points } : properties }
+            }
             const rows = item.id === 'vrindavan-masterplan-2031' ? masterplanRows(properties) : layerRows(item.id, properties)
             // only a road gets a Street View position: that is where imagery is taken from
             return { layerName: item.name, rows, location: item.id === 'vrindavan-roads' ? location : undefined }
@@ -359,6 +450,7 @@ function MapContainer({
       const features = [...(plot ? [plot] : []), ...found.flatMap(({ popupFeatures }) => popupFeatures)]
       const failed = [record, ...answers].find(({ status }) => status === 'rejected')
       if (dssFeature) highlightSource.addFeature(dssFeature.clone())
+      else if (focusFeature) highlightSource.addFeature(focusFeature.clone()) // the exact shape, not the rounded one from the map server
       else highlightSource.addFeatures(found.filter(({ item }) => item.id === 'vrindavan-layout').flatMap(({ highlightFeatures }) => highlightFeatures))
       setPopup({ loading: false, features, error: !features.length && failed ? failed.reason?.message ?? 'Unable to read this location.' : '' })
     })
@@ -373,6 +465,8 @@ function MapContainer({
       baseLayersRef.current = null
       highlightSourceRef.current = null
       categoryHighlightSourceRef.current = null
+      roadPlotDotsSourceRef.current = null
+      statusFocusSourceRef.current = null
       dssSourceRef.current = null
       dssLayerRef.current = null
       dssRequestRef.current?.abort()
@@ -643,7 +737,7 @@ function MapContainer({
           })
         })
       }
-      layer.setVisible(Boolean(visibleLayers[item.id]))
+      layer.setVisible(Boolean(visibleLayers[item.id]) && !(statusFocus && item.id === 'vrindavan-layout'))
       layer.setZIndex(drawOrder(item.id, focusLayers)) // the layer in focus comes to the front of its kind
       // keep the layer's style settings up to date (they change when the plots switch between filled and outline)
       const source = layer.getSource()
@@ -651,8 +745,10 @@ function MapContainer({
       const wanted = { CQL_FILTER: layerFilters?.[item.id] ?? '', SLD_BODY: item.sldBody ?? '' } // '' = not used
       // a transparency the person set replaces the zoom ramp of the fill (ENV fo: 1 = solid); automatic keeps the ramp
       const setByViewer = hasOpacitySlider(item.id) && customTransparency[item.id] !== undefined
-      wanted.ENV = setByViewer ? `fo:${(1 - customTransparency[item.id] / 100).toFixed(2)}` : ''
+      wanted.ENV = setByViewer ? `fo:${(1 - customTransparency[item.id] / 100).toFixed(2)}` : item.id === 'vrindavan-layout' ? plotFillEnv(mapRef.current?.getView().getZoom() ?? 16) : ''
       if (!item.zoomStyle) wanted.STYLES = geometryStyle(item.id, item.style ?? '') // zoom-styled layers get STYLES from the effect below
+      // the Roads layer, while a road width is chosen, is drawn stronger in place (config/roadHighlight.js): the same layer, not another one
+      if (item.id === ROADS_LAYER_ID) Object.assign(wanted, roadHighlightParams({ cqlFilter: wanted.CQL_FILTER, setByViewer }))
       if (Object.entries(wanted).some(([key, value]) => (current[key] ?? '') !== value)) {
         const params = { ...current, ...wanted }
         for (const key of ['CQL_FILTER', 'SLD_BODY', 'ENV']) if (!params[key]) delete params[key]
@@ -661,11 +757,16 @@ function MapContainer({
       }
       const supportsTransparency = hasOpacitySlider(item.id)
       const transparency = supportsTransparency ? layerTransparency[item.id] ?? 0 : 0
-      layer.setOpacity(setByViewer ? 1 : 1 - transparency / 100) // set by the viewer: applied to the fill itself, outlines stay solid
+      // set by the viewer: applied to the fill itself, outlines stay solid; the dimming picked on the map (Analysis) comes on top, for the whole layer
+      layer.setOpacity((setByViewer ? 1 : 1 - transparency / 100) * opacityFactor(layerDimming, item.id))
     })
 
     // The names of all visible layers: one picture above every layer's shapes (config/labelStyles.js)
-    const request = labelRequest(layers, visibleLayers, layerFilters, quietNames)
+    // the plot numbers of the status in focus only
+    const labelFilters = statusFocus
+      ? { ...layerFilters, 'vrindavan-layout': [layerFilters?.['vrindavan-layout'] && `(${layerFilters['vrindavan-layout']})`, `(${buildChartHighlightFilter(selectedLulcCategory)})`].filter(Boolean).join(' AND ') }
+      : layerFilters
+    const request = labelRequest(layers, visibleLayers, labelFilters, quietNames)
     let namesLayer = namesLayerRef.current
     if (!namesLayer) {
       namesLayer = new ImageLayer({
@@ -696,7 +797,7 @@ function MapContainer({
         source.updateParams(next)
       }
     }
-  }, [layers, visibleLayers, layerTransparency, customTransparency, layerFilters, focusLayers, quietNames])
+  }, [layers, visibleLayers, layerTransparency, customTransparency, layerDimming, layerFilters, focusLayers, quietNames, statusFocus, selectedLulcCategory])
 
   useEffect(() => {
     if (!mapInstance) return undefined
@@ -713,20 +814,22 @@ function MapContainer({
         const source = layer.getSource()
         // Fired for every animation frame of a zoom: reload the image only when the style really changes.
         if ((source.getParams().STYLES ?? '') !== style) source.updateParams({ STYLES: style })
+        // the plots' fill strength follows the browser's ramp (config/zoomOpacity.js), unless the viewer moved the slider
+        if (item.id === 'vrindavan-layout' && customTransparency['vrindavan-layout'] === undefined && (source.getParams().ENV ?? '') !== plotFillEnv(zoom)) source.updateParams({ ENV: plotFillEnv(zoom) })
       })
     }
 
     updateZoomStyles()
     const resolutionKey = mapInstance.getView().on('change:resolution', updateZoomStyles)
     return () => unByKey(resolutionKey)
-  }, [layers, mapInstance, onZoomChange, propertyStatusEnabled])
+  }, [layers, mapInstance, onZoomChange, propertyStatusEnabled, customTransparency])
 
   useEffect(() => {
     const source = categoryHighlightSourceRef.current
     source?.clear()
     setSelectionError('')
     setSelectionLoading(false)
-    if (!source || !mapInstance || !selectedLulcCategory) return undefined
+    if (!source || !mapInstance || !selectedLulcCategory || statusFocus) return undefined
 
     const selectedLayer =
       layers.find(({ layer }) => layer === selectedLulcCategory.layer) ??
@@ -787,7 +890,92 @@ function MapContainer({
       controller.abort()
       source.clear()
     }
-  }, [city, layers, layerFilters, mapInstance, selectedLulcCategory, visibleLayers])
+  }, [city, layers, layerFilters, mapInstance, selectedLulcCategory, statusFocus, visibleLayers])
+
+  // the Analysis plots (a layer of the dashboard, not of the map server) take the same dimming
+  useEffect(() => {
+    dssLayerRef.current?.setOpacity(opacityFactor(layerDimming, DSS_PLOTS_ID))
+  }, [layerDimming, mapInstance])
+
+  // The status in focus: its plots, with the property type of each, drawn by the dashboard in the colours of the chart rows. The map server's own
+  // plots are hidden meanwhile (below), so nothing is drawn twice.
+  const layoutPlotsVisible = Boolean(visibleLayers['vrindavan-layout'])
+  const layoutScopeKey = JSON.stringify(plotScope)
+  useEffect(() => {
+    const source = statusFocusSourceRef.current
+    source?.clear()
+    statusFocusCountRef.current = 0
+    if (!source || !mapInstance || !statusFocus || !layoutPlotsVisible) return undefined
+    const controller = new AbortController()
+    async function loadFocus() {
+      setSelectionError('')
+      setSelectionLoading(true)
+      try {
+        const url = statusPlotsUrl({ apiBase: API_BASE, status: statusFocus, scope: plotScope })
+        let data = highlightCacheRef.current.get(url)
+        if (!data) {
+          data = await fetchPlotShapes(url, controller.signal)
+          highlightCacheRef.current.set(url, data)
+        }
+        if (controller.signal.aborted) return
+        const features = new GeoJSON().readFeatures(data, {
+          dataProjection: 'EPSG:4326',
+          featureProjection: mapInstance.getView().getProjection(),
+        }).filter((feature) => feature.getGeometry())
+        if (!features.length) {
+          setSelectionError('No plots matched this status.')
+          return
+        }
+        statusFocusCountRef.current = features.length
+        source.addFeatures(features)
+        mapInstance.getView().fit(source.getExtent(), { padding: [70, 70, 70, 70], maxZoom: 17, duration: 600 })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        setSelectionError(error instanceof Error ? error.message : 'Unable to show the plots of this status.')
+      } finally {
+        if (!controller.signal.aborted) setSelectionLoading(false)
+      }
+    }
+    loadFocus()
+    return () => {
+      controller.abort()
+      source.clear()
+      statusFocusCountRef.current = 0
+    }
+  }, [layoutPlotsVisible, layoutScopeKey, mapInstance, statusFocus])
+
+  // The plots on the chosen roads, as dots when the map is zoomed out (inside the Analysis the dashboard already draws them: dssFeatureStyle).
+  useEffect(() => {
+    const source = roadPlotDotsSourceRef.current
+    source?.clear()
+    roadPlotDotsCountRef.current = 0
+    if (!source || !mapInstance || !roadPlotsActive || !plotScope?.roadWidth) return undefined
+    const controller = new AbortController()
+    async function loadPlots() {
+      try {
+        const url = statusPlotsUrl({ apiBase: API_BASE, scope: plotScope })
+        let data = highlightCacheRef.current.get(url)
+        if (!data) {
+          data = await fetchPlotShapes(url, controller.signal)
+          highlightCacheRef.current.set(url, data)
+        }
+        if (controller.signal.aborted) return
+        const features = new GeoJSON().readFeatures(data, {
+          dataProjection: 'EPSG:4326',
+          featureProjection: mapInstance.getView().getProjection(),
+        }).filter((feature) => feature.getGeometry())
+        roadPlotDotsCountRef.current = features.length
+        source.addFeatures(features)
+      } catch {
+        // without the dots the plots are still drawn by the map server
+      }
+    }
+    loadPlots()
+    return () => {
+      controller.abort()
+      source.clear()
+    }
+  }, [layoutScopeKey, mapInstance, roadPlotsActive])
 
   // Zoom to a scheme / sector selection: try each target in turn (e.g. the sector boundary, then the plots) until one has a shape.
   useEffect(() => {
@@ -834,6 +1022,8 @@ function MapContainer({
     
   const legendZoom = mapInstance?.getView().getZoom() ?? 0
   const plotLayer = layers.find(({ id }) => id === 'vrindavan-layout')
+  // how solid the map draws the plots now (the viewer's slider, else the zoom ramp): the legend swatches are drawn the same
+  const plotFillOpacity = plotLayer && customTransparency[plotLayer.id] !== undefined ? 1 - customTransparency[plotLayer.id] / 100 : opacityAtZoom('plots', legendZoom)
   const showMasterplan = Boolean(visibleLayers['vrindavan-masterplan-2031']) && layers.some(({ id }) => id === 'vrindavan-masterplan-2031')
   const mapLegendItems = topFirst(layers, focusLayers)
     // the masterplan and the DSS selection have their own readable legends; outline plots need none
@@ -875,15 +1065,26 @@ function MapContainer({
       aria-label="Interactive map"
     >
       <div className="map-container__canvas" ref={targetRef} />
-      <SelectionChip selection={selectedLulcCategory || null} onClear={onSelectionClear} />
+      <SelectionChip selection={statusFocus ? null : selectedLulcCategory || null} onClear={onSelectionClear} /> {/* in focus, the chart's own button says it */}
       <MapLegend
         plots={plotLayer && !plotLayer.outline && visibleLayers[plotLayer.id]
           ? propertyStatusEnabled ? 'status' : legendZoom >= (plotLayer.zoomStyle?.threshold ?? Infinity) ? 'propertyType' : 'scheme'
           : null}
         items={mapLegendItems}
         showMasterplan={showMasterplan}
+        statusBreakdown={statusBreakdown}
+        statusFocus={statusFocus}
+        plotOpacity={plotFillOpacity}
         dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
       />
+      {dssSelection && (
+        <LayerOpacityControl
+          options={dimmableLayers({ layers, visibleLayers, dssActive: true })}
+          dimming={layerDimming}
+          onChange={onLayerDimming}
+          onReset={onLayerDimmingReset}
+        />
+      )}
       <MapInfoControl map={mapInstance} />
       <MapPopup popup={popup} onClose={closePopup} />
       {statusMessage && (

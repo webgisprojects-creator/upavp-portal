@@ -1,3 +1,4 @@
+import { PARK_GREEN, GREEN_BELT } from './semanticColors.js'
 // The Masterplan 2031 land-use classes: ONE list for both the map style and the on-screen legend, so they cannot disagree.
 // The style file is generated from this list:  node geoserver/tools/make_masterplan_style.mjs
 // Colours follow the usual Indian land-use convention (residential yellow, commercial blue, industrial violet,
@@ -29,13 +30,13 @@ export const MASTERPLAN_GROUPS = [
     ['Cremation grounds / Burial ground', '#a98a87', 'Cremation and burial ground'], ['Prohibited area', '#8f4d47'],
   ] },
   { id: 'green', label: 'Parks and green areas', classes: [
-    ['Park and open spaces', '#74cf5c', 'Parks and open spaces'], ['Botanical garden / Park', '#5cbc49', 'Botanical garden'],
+    ['Park and open spaces', PARK_GREEN, 'Parks and open spaces'], ['Botanical garden / Park', '#5cbc49', 'Botanical garden'],
     ['Regional park and sport complex', '#43a83c', 'Regional park and sports'],
     ['Exhibition/Fair and rally ground', '#97da84', 'Exhibition and rally ground'], ['Zoo/Museum', '#86cf93', 'Zoo and museum'],
-    ['Green belt', '#2e9a4a'], ['Orchard / Garden', '#acd86f', 'Orchard and garden'],
-    ['Forest', '#1d7434'], ['Environmental Park / Forest', '#3c8f50', 'Environmental park and forest'],
+    ['Green belt', GREEN_BELT], ['Orchard / Garden', '#acd86f', 'Orchard and garden'],
+    ['Forest', '#154a28'], ['Environmental Park / Forest', '#3c8f50', 'Environmental park and forest'],
   ] },
-  { id: 'agriculture', label: 'Agriculture', classes: [['Agricultural Area', '#e6f2c6', 'Agricultural land']] },
+  { id: 'agriculture', label: 'Agriculture', classes: [['Agricultural Area', '#e3d9a8', 'Agricultural land']] },
   { id: 'water', label: 'Water', classes: [
     ['River / Nala / Reservoir', '#79c8ec', 'River, nala and reservoir'], ['Water body', '#4fb0de'], ['Dam', '#98d6ef'],
   ] },

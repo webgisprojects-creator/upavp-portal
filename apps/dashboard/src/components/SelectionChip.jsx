@@ -1,8 +1,9 @@
 import { X } from 'lucide-react'
 import { LAYOUT_FIELDS } from '../config/layoutFields.js'
+import { PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 
 const KIND = {
-  [LAYOUT_FIELDS.propertyType]: 'Property type',
+  [LAYOUT_FIELDS.propertyType]: PROPERTY_TYPE_LABEL,
   [LAYOUT_FIELDS.propertyStatus]: 'Allotment status',
   scheme: 'Scheme',
 }

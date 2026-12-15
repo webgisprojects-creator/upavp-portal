@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, Table2 } from 'lucide-react'
 import { DSS_COLOR_STYLE } from '../config/dssColors.js'
 import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
+import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
+import { roadWidthLabel } from '../lib/vrindavan.js'
+import { remarkColor } from '../config/fieldRemarks.js'
 import { DEFAULT_DSS_FILTERS, reconcileDssFilters, updateDssFilter } from '../lib/dssAnalysis.js'
 import '../style/DssAnalysis.css'
 
@@ -33,28 +36,42 @@ const PAYMENT_RANGE_MODES = [
 ]
 const SOURCE_COLUMN_FILTERS = [
   ['sourceBlock', 'Block'],
-  ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
-  ['sourceCategory', 'Category'],
-  ['sourceCategory1', 'Sub-category'],
-  ['sourceLandUse', 'Land use'],
+  ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG / Group Housing)'],
+  ['fieldRemark', 'Field remark (unverified inspection note)'],
+  ['hasFieldRemark', 'Plot has a field remark'],
+  ['disputeReported', 'Dispute reported (unverified field note)'],
+  ['layoutMismatchReported', 'Layout mismatch reported (unverified field note)'],
+  ['categoryGroup', 'Category group'],
+  ['categoryType', 'Category type'],
+  ['finish', 'Finish'],
+  ['sourceCategory', 'Category (as typed)'],
+  ['sourceCategory1', 'Sub-category (as typed)'],
+  ['sourceLandUse', LAND_USE_LABEL],
   ['sourcePropertyCo', 'Property cost'],
 ]
 
 const FILTER_NAMES = {
-  sourcePropertyT: 'Property type',
+  sourcePropertyT: PROPERTY_TYPE_LABEL,
   scheme: 'Scheme',
   sector: 'Sector',
   administrativeStatus: 'Status',
   sourceStatus: 'Status',
   sourceAreaSqM: 'Area',
-  sourceCategory: 'Category',
-  sourceCategory1: 'Sub-category',
+  fieldRemark: 'Field remark',
+  hasFieldRemark: 'Has a field remark',
+  disputeReported: 'Dispute reported',
+  layoutMismatchReported: 'Layout mismatch reported',
+  categoryGroup: 'Category group',
+  categoryType: 'Category type',
+  finish: 'Finish',
+  sourceCategory: 'Category (as typed)',
+  sourceCategory1: 'Sub-category (as typed)',
   sourceLandUse: 'Land use',
   sourcePropertyCo: 'Property cost',
   sourceHousingSegment: 'Housing group',
   sourceRoadWidth: 'Road width',
   sourceBlock: 'Block',
-  mainCategory: 'Land use',
+  mainCategory: LAND_USE_LABEL,
   propertyForm: 'Property form',
   classificationStatus: 'Classification',
   paymentStatus: 'Payment',
@@ -64,8 +81,8 @@ const FILTER_NAMES = {
 const COLUMN_LABELS = {
   'sourceValues.gid': 'Record', 'sourceValues.plot_no_': 'Plot number', 'sourceValues.scheme': 'Scheme', 'sourceValues.sector': 'Sector',
   'sourceValues.property_n': 'Property number', 'sourceValues.uniqueprop': 'Property ID', 'sourceValues.enclavena': 'Enclave',
-  'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category', 'sourceValues.category_1': 'Sub-category',
-  'sourceValues.landusenam': 'Land use', 'sourceValues.property_t': 'Property type', 'sourceValues.propertyt': 'Registered type',
+  'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category (as typed)', 'sourceValues.category_1': 'Sub-category (as typed)',
+  'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.housing_group': 'Housing group', 'sourceValues.field_remark': 'Field remark', 'sourceValues.field_remark_text': 'Field remark (as typed)', 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
   'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
   remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
   'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)', 'sourceValues.plot_area_m2': 'Measured plot area (sq. m)', 'sourceValues.main_road_width_m': 'Main road width (m)',
@@ -334,23 +351,8 @@ export function DssExplorer({
               </select>
             </label>
           )}
-          {availableFilters.has('mainCategory') && (
-            <label>
-              Land use
-              <select
-                value={draft.mainCategory}
-                onChange={(event) => changeFilter('mainCategory', event.target.value)}
-                disabled={controlsDisabled}
-              >
-                <option value="">All land uses</option>
-                {(filterOptions?.mainCategories ?? []).map(({ key, label, count }) => (
-                  <option key={key} value={key}>{filterValueLabel('mainCategory', key) || label} ({formatNumber(count, 0)})</option>
-                ))}
-              </select>
-            </label>
-          )}
           <label>
-            Property type
+            {PROPERTY_TYPE_LABEL}
             <select
               value={draft.sourcePropertyT}
               onChange={(event) => changeFilter('sourcePropertyT', event.target.value)}
@@ -414,6 +416,9 @@ export function DssExplorer({
           {SOURCE_COLUMN_FILTERS.some(([key]) => availableFilters.has(key)) && (
             <details className="dss-source-filters">
               <summary>More filters</summary>
+              <p className="dss-source-filters__note">
+                Category group, type and finish come from the new plot-use rules and may differ from the older "{LAND_USE_LABEL}" chart.
+              </p>
               {SOURCE_COLUMN_FILTERS.map(([key, column]) => {
                 if (!availableFilters.has(key)) return null
                 const options = sourceValues[key] ?? []
@@ -544,6 +549,7 @@ export function DssSummary({ result, status, error }) {
         ? `Entered for ${formatNumber(kpis.areaRecordCount, 0)} of ${formatNumber(kpis.propertyParcelCount ?? kpis.spatialFeatureCount, 0)} properties`
         : '',
     },
+    ...(status === 'ready' && kpis.fieldRemarkPlotCount > 0 ? [{ label: 'Field-inspected plots', value: formatNumber(kpis.fieldRemarkPlotCount, 0), note: `${formatNumber(kpis.fieldRemarkDisputePlotCount, 0)} with a dispute reported (unverified field note)` }] : []),
   ]
 
   return (
@@ -562,8 +568,9 @@ export function DssSummary({ result, status, error }) {
 }
 
 function chartColor(chartId, group) {
-  if (chartId === 'administrativeStatus') return themeChartColor('status', group.label === 'Not recorded' ? '' : group.label)
+  if (chartId === 'administrativeStatus' || chartId === 'fieldRemarkStatus') return themeChartColor('status', group.label === 'Not recorded' ? '' : group.label)
   if (chartId === 'mainCategory') return themeChartColor('landUse', group.key)
+  if (chartId === 'fieldRemark') return remarkColor(group.label)
   return '#6f9fc4'
 }
 
@@ -778,7 +785,7 @@ function DssCoverage({ coverage }) {
 }
 
 function filterValueLabel(key, value) {
-  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return String(value).startsWith('>=') ? `${String(value).slice(2)} m and wider` : String(value).startsWith('<') ? `under ${String(value).slice(1)} m` : `${value} m only`
+  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return roadWidthLabel(value)
   if (value === SOURCE_VALUE_BLANK) return 'Not recorded'
   const theme = key === 'mainCategory' ? 'landUse' : key === 'administrativeStatus' ? 'status' : key === 'paymentStatus' ? 'payment' : null
   return DSS_THEMES[theme]?.classes.find((item) => item.key === value)?.label ?? String(value)

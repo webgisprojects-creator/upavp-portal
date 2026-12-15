@@ -4,6 +4,7 @@ import {
   getPublicDssAnalyses,
 } from '../config/dssAnalyses.js'
 import { classifyLayoutRecord } from './dss.classification.js'
+import { derivePlotCategory } from '../utils/plotUse.js'
 
 function badRequest(message) {
   return Object.assign(new Error(message), { status: 400 })
@@ -24,7 +25,14 @@ const SOURCE_FILTER_FIELDS = {
   sourceLandUse: 'landusenam',
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
-  sourceHousingSegment: 'housing_segment',
+  sourceHousingSegment: 'housing_group', // housing_segment (EWS / LIG / MIG / HIG) plus "Group Housing", worked out per plot in toPreparedRows
+  fieldRemark: 'field_remark', // the field team's inspection remark of the plot (db/field-remarks.sql), "No field remark" when it has none
+  hasFieldRemark: 'has_remark_flag', // Yes / No: the plot has a field remark at all
+  disputeReported: 'dispute_flag', // Yes / No
+  layoutMismatchReported: 'layout_mismatch_flag', // Yes / No
+  categoryGroup: 'category_group', // derived per plot (utils/plotUse.js), not a database column
+  categoryType: 'category_type',
+  finish: 'finish',
   sourceRoadWidth: 'main_road_width_m',
   sourceBlock: 'blockname',
   sourceStatus: 'status',
@@ -42,6 +50,13 @@ const FILTER_OPTION_ORDER = [
   'sourceLandUse',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'fieldRemark',
+  'hasFieldRemark',
+  'disputeReported',
+  'layoutMismatchReported',
+  'categoryGroup',
+  'categoryType',
+  'finish',
   'sourceRoadWidth',
   'sourceBlock',
   'paymentStatus',
@@ -237,7 +252,11 @@ function normalizePage(value, label, defaultValue, maximum) {
 }
 
 function toPreparedRows(rawRows) {
-  return rawRows.map((raw) => {
+  return rawRows.map((record) => {
+    // category group / type / finish are worked out here, once per plot, from the category text and land use
+    const derived = derivePlotCategory(record)
+    // the Housing group list: EWS / LIG / MIG / HIG as recorded, and the Group Housing plots, which have no housing segment (128 plots)
+    const raw = { ...record, ...derived, field_remark: record.field_remark_label || 'No field remark', has_remark_flag: record.field_remark_label ? 'Yes' : 'No', dispute_flag: record.dispute_reported === 'true' ? 'Yes' : 'No', layout_mismatch_flag: record.layout_mismatch_reported === 'true' ? 'Yes' : 'No', housing_group: record.housing_segment || (derived.category_group === 'Group housing' ? 'Group Housing' : null) }
     const classification = classifyLayoutRecord(raw)
     // lucknow.category_nature decides, per plot, what is public land: drawn and listed, never counted as property
     classification.countsAsProperty = raw.counts_as_property !== 'false'
@@ -249,13 +268,30 @@ function toPreparedRows(rawRows) {
 // the plots that are counted: public land is left out of every figure about allotment, payment, records and status
 const propertyRows = (rows) => rows.filter(({ classification }) => classification.countsAsProperty)
 
+const ROAD_WIDTH_BANDS = [ // the lower width of a group is included, the upper one is not
+  { value: '<9', label: 'Below 9 m' },
+  { value: '9..12', label: '9 to under 12 m' },
+  { value: '12..18', label: '12 to under 18 m' },
+  { value: '18..24', label: '18 to under 24 m' },
+  { value: '>=24', label: '24 m and above' },
+]
+
+function parseMeasuredRange(value) {
+  let match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value)
+  if (match) return match[1] === '>=' ? { min: Number(match[2]), max: null } : { min: null, max: Number(match[2]) }
+  match = /^(\d+(?:\.\d+)?)\.\.(\d+(?:\.\d+)?)$/.exec(value)
+  return match ? { min: Number(match[1]), max: Number(match[2]) } : null
+}
+
 function matchesSourceValue(actual, selected) {
   if (selected == null) return true
   if (selected === SOURCE_VALUE_BLANK) return actual == null || actual === ''
-  // ">=18" / "<9": a measured number at least / under this (road width: "18 m and wider", "narrow lanes")
-  if (typeof selected === 'string' && /^(>=|<)\d/.test(selected)) {
+  // a measured number (road width): ">=24" at least, "<9" under, "9..12" at least 9 and under 12
+  const range = typeof selected === 'string' ? parseMeasuredRange(selected) : null
+  if (range) {
     if (actual == null || String(actual).trim() === '') return false
-    return selected.startsWith('>=') ? Number(actual) >= Number(selected.slice(2)) : Number(actual) < Number(selected.slice(1))
+    const value = Number(actual)
+    return (range.min == null || value >= range.min) && (range.max == null || value < range.max)
   }
   return String(actual ?? '') === selected
 }
@@ -369,6 +405,11 @@ function toReportRecord(row) {
     ...getPaymentDetails(raw),
     sourceValues: {
       ...classification.sourceValues,
+      field_remark: raw.field_remark_label ?? null, // the field team's inspection remark (a note, not a legal status)
+      field_remark_text: raw.field_remark_raw ?? null,
+      field_remark_points: raw.field_remark_points ?? null,
+      field_remark_code: raw.field_remark_code ?? null,
+      housing_group: raw.housing_group, // EWS / LIG / MIG / HIG / Group Housing: the same value the Housing group filter uses
       propertyco: raw.propertyco,
       paidamount: raw.paidamount,
       area: raw.area,
@@ -454,7 +495,7 @@ function buildSourceValueGroups(rows, sourceField, filterKey, getColorKey = () =
 function buildCharts(rows, analysis) {
   const chartDefinitions = {
     mainCategory: {
-      title: 'Land use',
+      title: 'Land use (As per Layout)',
       type: 'bar',
       groups: countBy(
         rows,
@@ -466,9 +507,22 @@ function buildCharts(rows, analysis) {
     administrativeStatus: {
       title: 'Allotment status',
       type: 'donut',
-      groups: buildSourceValueGroups(propertyRows(rows), 'status', 'sourceStatus', ({ classification }) => (
+      // every selected plot, public land too (parks, schools, roads...): the right panel adds up to the same total as the table. The cards on top show the split.
+      groups: buildSourceValueGroups(rows, 'status', 'sourceStatus', ({ classification }) => (
         classification.administrativeStatus.key
       )),
+    },
+    fieldRemark: {
+      title: 'Field remark (unverified inspection note)',
+      type: 'bar',
+      groups: buildSourceValueGroups(rows.filter(({ raw }) => raw.field_remark_code), 'field_remark', 'fieldRemark'), // only plots that have one; hidden when none
+    },
+    fieldRemarkStatus: {
+      title: 'Allotment status of the field-inspected plots',
+      type: 'donut',
+      // the plots that have a remark, by their allotment status: a click keeps the status AND "has a remark"
+      groups: buildSourceValueGroups(rows.filter(({ raw }) => raw.field_remark_code), 'status', 'sourceStatus', ({ classification }) => classification.administrativeStatus.key)
+        .map((group) => ({ ...group, selection: { ...group.selection, hasFieldRemark: 'Yes' } })),
     },
     sector: {
       title: 'Plots by sector',
@@ -505,7 +559,8 @@ function buildCharts(rows, analysis) {
 
 function buildSchemeSummary(rows) {
   const schemes = new Map()
-  for (const row of propertyRows(rows)) {
+  // every selected plot, public land too: the same total as the table and the other charts
+  for (const row of rows) {
     const name = String(row.raw.scheme ?? '').trim() || 'Unspecified'
     const summary = schemes.get(name) ?? { name, allotted: 0, vacant: 0, other: 0, unknown: 0, total: 0 }
     summary[row.classification.administrativeStatus.key] += 1
@@ -592,19 +647,18 @@ function buildFilterOptions(baseRows, filters) {
       buildColumnOptions(facetRows(filterKey), ({ raw }) => raw[sourceField]),
     ]),
   )
-  // road width reads best as "18 m and wider" (cumulative) followed by each exact width, narrowest first
+  // road width: five groups (below 9 | 9 to under 12 | 12 to under 18 | 18 to under 24 | 24 and above), then "no road within 6 m"
   const widthRows = facetRows('sourceRoadWidth')
-  const exactWidths = (sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value !== SOURCE_VALUE_BLANK)
-    .sort((a, b) => Number(a.value) - Number(b.value))
-    .map((option) => ({ ...option, label: `${option.label} m only` }))
-  const widerThan = [9, 12, 18, 24, 30].map((metres) => ({
-    value: `>=${metres}`,
-    label: `${metres} m and wider`,
-    count: widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) >= metres).length,
-  })).filter(({ count }) => count > 0)
-  const narrow = widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) < 9).length
+  const widthOf = ({ raw }) => (raw.main_road_width_m == null || String(raw.main_road_width_m).trim() === '' ? null : Number(raw.main_road_width_m))
   sourceValues.sourceRoadWidth = [
-    ...widerThan, ...(narrow ? [{ value: '<9', label: 'Narrow lanes (under 9 m)', count: narrow }] : []), ...exactWidths,
+    ...ROAD_WIDTH_BANDS.map(({ value, label }) => {
+      const range = parseMeasuredRange(value)
+      const count = widthRows.filter((row) => {
+        const width = widthOf(row)
+        return width != null && (range.min == null || width >= range.min) && (range.max == null || width < range.max)
+      }).length
+      return { value, label, count }
+    }).filter(({ count }) => count > 0),
     ...(sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value === SOURCE_VALUE_BLANK).map((option) => ({ ...option, label: 'No road within 6 m' })),
   ]
   const paymentCounts = new Map()
@@ -662,6 +716,9 @@ function summarizeKpis(rows) {
     areaRecordCount: storedAreas.filter((area) => area > 0).length,
     totalSourceAreaSqM: totalAreaSqM,
     missingSourceAreaCount: rows.length - areas.length,
+    // plots the field team inspected (a remark), counted by plot, public land included
+    fieldRemarkPlotCount: rows.filter(({ raw }) => raw.field_remark_code).length,
+    fieldRemarkDisputePlotCount: rows.filter(({ raw }) => raw.dispute_reported === 'true').length,
     registeredPropertyRecordCount: null,
     physicalStatus: 'Unknown',
   }
@@ -737,6 +794,7 @@ function buildThemeCounts(rows) {
       return PROPERTY_TYPE_KEYS.includes(text) ? text : 'other'
     }),
     payment: countProperty(({ raw }) => getPaymentStatus(getPaymentDetails(raw))),
+    fieldRemark: count(({ raw }) => (raw.field_remark_code ? 'remark' : 'none')), // plots with a field remark (drawn with a stronger outline)
   }
 }
 

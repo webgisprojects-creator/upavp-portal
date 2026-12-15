@@ -1,19 +1,22 @@
+import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from './fieldNames.js'
+import { PARK_GREEN, GREEN_BELT, greenOfNature } from './semanticColors.js'
 // How the selected plots are coloured on the DSS map. The map and its legend both read this list.
-// One strong colour per meaning; grey always means "not recorded".
+// One strong colour per meaning; grey always means "not recorded". Green belongs to parks and green belt only (semanticColors.js),
+// so the payment scale runs red to blue, not red to green.
 export const DSS_THEMES = {
   landUse: {
-    label: 'Land use',
+    label: LAND_USE_LABEL,
     property: 'landUse',
     classes: [
       { key: 'residential', label: 'Residential', color: '#f2c200' },
-      { key: 'group-housing', label: 'Group housing', color: '#b8651f' },
+      { key: 'group-housing', label: 'Group housing', color: '#e07b00' },
       { key: 'commercial', label: 'Commercial', color: '#2f5fc4' },
       { key: 'institutional', label: 'Institutional', color: '#d9483b' },
-      { key: 'open-space', label: 'Parks and open space', color: '#3f9b46' },
+      { key: 'open-space', label: 'Parks and open space', color: PARK_GREEN },
       { key: 'public-utility', label: 'Public utility', color: '#8d6b4c' },
-      { key: 'mixed-use', label: 'Mixed use', color: '#f59e42' },
-      { key: 'non-residential-untyped', label: 'Non-residential, use not stated', color: '#7a6cf0' },
-      { key: 'plot-use-not-stated', label: 'Plot, use not stated', color: '#4fc3d9' },
+      { key: 'mixed-use', label: 'Mixed use', color: '#00a7b5' },
+      { key: 'non-residential-untyped', label: 'Non-residential, use not stated', color: '#5e35b1' },
+      { key: 'plot-use-not-stated', label: 'Plot, use not stated', color: '#b39ddb' },
       { key: 'existing-structures', label: 'Existing structures / encroachment', color: '#c2185b' },
       { key: 'road', label: 'Road inside the layout', color: '#9aa5ad' },
       { key: 'needs-review', label: 'Records disagree', color: '#f48fb1' },
@@ -31,19 +34,19 @@ export const DSS_THEMES = {
     ],
   },
   propertyType: {
-    label: 'Property type',
+    label: PROPERTY_TYPE_LABEL,
     property: 'property_t',
     classes: [
       { key: 'residential', label: 'Residential', color: '#f2c200' },
       { key: 'non residential', label: 'Non-residential', color: '#2f5fc4' },
       { key: 'vacant', label: 'Vacant', color: '#f26b1d' },
       // public land: drawn to tell it apart, never counted as property (the database column counts_as_property)
-      { key: 'park', label: 'Park and open space', color: '#3f9b46', publicLand: true },
-      { key: 'green-belt', label: 'Green belt', color: '#2e7d32', publicLand: true },
+      { key: 'park', label: 'Park and open space', color: PARK_GREEN, publicLand: true },
+      { key: 'green-belt', label: 'Green belt', color: GREEN_BELT, publicLand: true },
       { key: 'institutional', label: 'Institutional and community', color: '#d9483b', publicLand: true },
       { key: 'public-utility', label: 'Utility and services', color: '#8d6b4c', publicLand: true },
       { key: 'road', label: 'Road inside the layout', color: '#9aa5ad', publicLand: true },
-      { key: 'railway-land', label: 'Railway land', color: '#6b7280', publicLand: true },
+      { key: 'railway-land', label: 'Railway land', color: '#4b5563', publicLand: true },
       { key: 'water', label: 'Canal and water', color: '#4fb0de', publicLand: true },
       { key: 'village', label: 'Existing village / encroachment', color: '#c2185b', publicLand: true },
       { key: 'reserved', label: 'Land not yet planned', color: '#cdbfa6', publicLand: true },
@@ -58,9 +61,9 @@ export const DSS_THEMES = {
       { key: 'no-payment', label: 'No payment', color: '#c62828' },
       { key: 'above-0-up-to-25', label: 'Up to 25%', color: '#ef6c00' },
       { key: 'above-25-up-to-50', label: '25% to 50%', color: '#f9a825' },
-      { key: 'above-50-up-to-75', label: '50% to 75%', color: '#c0ca33' },
-      { key: 'above-75-below-100', label: '75% to below 100%', color: '#7cb342' },
-      { key: 'fully-paid', label: 'Fully paid', color: '#2e7d32' },
+      { key: 'above-50-up-to-75', label: '50% to 75%', color: '#4fc3f7' },
+      { key: 'above-75-below-100', label: '75% to below 100%', color: '#1e88e5' },
+      { key: 'fully-paid', label: 'Fully paid', color: '#0d47a1' },
       { key: 'excess-payment', label: 'Paid above cost', color: '#6a3fa0' },
       { key: 'unavailable', label: 'Payment not recorded', color: '#ffffff', missing: true },
     ],
@@ -89,13 +92,24 @@ export function themeKey(themeId, value, nature) {
 }
 
 export function themeColor(themeId, value, nature) {
+  const green = greenOfNature(nature)
+  if (green) return green
   const key = themeKey(themeId, value, nature)
   return DSS_THEMES[themeId].classes.find((item) => item.key === key).color
+}
+
+// parks and green belt are drawn green under EVERY colouring (themeClass above), so every legend names them
+const GREEN_CLASSES = DSS_THEMES.propertyType.classes.filter(({ key }) => key === 'park' || key === 'green-belt')
+export function greenLegendClasses(themeId) {
+  const used = new Set((DSS_THEMES[themeId]?.classes ?? []).map(({ color }) => color.toLowerCase()))
+  return GREEN_CLASSES.filter(({ color }) => !used.has(color.toLowerCase())) // a theme that already has that green names it itself
 }
 
 export const MISSING_LINE = '#37474f'
 
 export function themeClass(themeId, value, nature) {
+  const green = greenOfNature(nature)
+  if (green) return { key: nature, label: nature === 'park' ? 'Park and open space' : 'Green belt', color: green, publicLand: true } // green under every colouring
   const key = themeKey(themeId, value, nature)
   return DSS_THEMES[themeId].classes.find((item) => item.key === key)
 }

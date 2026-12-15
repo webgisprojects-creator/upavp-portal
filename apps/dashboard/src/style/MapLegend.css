@@ -65,6 +65,17 @@
   border-radius: 2px;
 }
 
+.map-legend__swatch--picture { width: 34px; height: 16px; object-fit: fill; border: 1px solid #555; background: #fff; image-rendering: auto; }
+.map-legend__swatch--ring {
+  box-sizing: border-box;
+  border-width: 3px;
+  background: #fff;
+}
+
+.map-legend__swatch--plot {
+  border-color: #3a3a3a; /* the plot outline of the map */
+}
+
 .map-legend__swatch--missing {
   background-image: repeating-linear-gradient(135deg, #37474f 0 1.5px, transparent 1.5px 4.5px);
 }
@@ -77,3 +88,26 @@
 
 /* a village's parcels are drawn as outlines: the swatch is a box with a thick border in the village colour */
 .map-legend__swatch--outline { background: #fff; border-width: 3px; border-style: solid; }
+
+/* area and plots of a status, under its row in the plot legend (same list as the chart) */
+.map-legend__figures {
+  padding: 0 0 1px 18px;
+  color: #52606d;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a status that is split by use: its heading is the strongest line of the block, as in the chart */
+.map-legend__status > .map-legend__row {
+  font-weight: 700;
+  font-size: 13px;
+  color: #1f2d3a;
+}
+
+/* said once under the title: this legend explains one status only */
+.map-legend__focus {
+  margin: 2px 0 6px;
+  font-size: 11px;
+  color: #12456f;
+  font-weight: 600;
+}

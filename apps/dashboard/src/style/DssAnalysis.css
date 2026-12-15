@@ -44,7 +44,7 @@
 
 .dss-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); /* 4 or 5 cards: always one row on a wide screen, wraps only when the screen is narrow */
   gap: 12px;
   margin-bottom: 14px;
 }

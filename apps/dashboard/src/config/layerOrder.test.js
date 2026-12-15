@@ -46,7 +46,7 @@ describe('layer drawing order', () => {
     expect(hasMapLegend('vrindavan-masterplan-2031')).toBe(true)
   })
 
-  it('orders the whole Vrindavan stack: Masterplan < layout < sector 6 land use < cadastral < sector boundary < village boundary < Dhara < scheme', () => {
+  it('orders the whole Vrindavan stack: Masterplan < layout < sector 6 land use < cadastral < sector boundary < village boundary < scheme < Dhara', () => {
     const order = [
       'vrindavan-masterplan-2031',
       'vrindavan-layout',
@@ -54,13 +54,13 @@ describe('layer drawing order', () => {
       'vrindavan-village-cadastral',
       'vrindavan-sector-boundary',
       'vrindavan-village-boundary',
-      'dhara-28',
       'vrindavan-scheme-boundary',
+      'dhara-28',
     ]
     expect(topFirst(order.map((id) => ({ id }))).map(({ id }) => id)).toEqual([...order].reverse())
-    // Dhara 32 lies inside Dhara 28, so it is drawn just above it, and both stay under the scheme boundary
+    // Dhara 32 lies inside Dhara 28, so it is drawn just above it, and both are above the scheme boundary
     expect(drawOrder('dhara-32')).toBeGreaterThan(drawOrder('dhara-28'))
-    expect(drawOrder('dhara-32')).toBeLessThan(drawOrder('vrindavan-scheme-boundary'))
+    expect(drawOrder('dhara-32')).toBeGreaterThan(drawOrder('vrindavan-scheme-boundary'))
   })
 
   it('draws every village boundary outline above the plots', () => {
@@ -136,5 +136,16 @@ describe('layer drawing order', () => {
     const items = katra.map((id) => ({ id }))
     expect(topFirst(items).map(({ id }) => id)).toEqual(['katra-scheme', 'katra-village', 'katra-cadastral', 'katra-lulc'])
     expect(items.map(({ id }) => id)).toEqual(katra)
+  })
+})
+
+describe('Dhara lines are above the scheme boundary', () => {
+  it('always, also when the scheme boundary is the focus layer', async () => {
+    const { drawOrder } = await import('./layerOrder.js')
+    expect(drawOrder('dhara-28')).toBeGreaterThan(drawOrder('vrindavan-scheme-boundary'))
+    expect(drawOrder('dhara-32')).toBeGreaterThan(drawOrder('dhara-28'))
+    const focus = ['vrindavan-scheme-boundary']
+    expect(drawOrder('dhara-28', focus)).toBeGreaterThan(drawOrder('vrindavan-scheme-boundary', focus))
+    expect(drawOrder('dhara-32', ['dhara-32'])).toBeGreaterThan(drawOrder('vrindavan-scheme-boundary', ['dhara-32']))
   })
 })

@@ -3,11 +3,12 @@
 // black sector), so a parcel line is never mistaken for a boundary. A new village adds a line here.
 export const VILLAGE_COLORS = [
   { village: 'Barauli Khalilabad', color: '#3b82c4' },
-  { village: 'Haiwatmau Mawaiya', color: '#2e9e6b' },
+  { village: 'Haiwatmau Mawaiya', color: '#a0522d' },
   { village: 'Kalli Paschim', color: '#8e6bbf' },
   { village: 'Kharika', color: '#d98a1c' },
   { village: 'Uthrethiya', color: '#c2548f' },
-  { village: 'Birura', color: '#7a8b3c' },
+  { village: 'Birura', color: '#5d6d7e' },
+  { village: 'Shakurpur', color: '#00acc1' },
 ]
 
 // how the land stands in the acquisition: the tint of the cadastral fill (same colours as the Dhara lines)

@@ -1,4 +1,6 @@
 import { ChevronLeft, ChevronRight, Layers, LayoutDashboard, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
+import { STATUS_STYLE_NAME } from './config/statusMapStyle.js'
+import { PROPERTY_TYPE_LABEL } from './config/fieldNames.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
@@ -6,7 +8,7 @@ import { DEFAULT_VIEW, viewFocus, viewQuietNames, viewVisibility } from './confi
 import ViewMenu from './components/ViewMenu.jsx'
 import { readInitialCity, rememberCity } from './lib/cityStore.js'
 import { loadLayoutCatalog } from './lib/layoutCatalog.js'
-import { layoutFilter, schemeBoundaryFilter, sectorBoundaryFilter } from './lib/vrindavan.js'
+import { layoutFilter, roadLayerWidthFilter, schemeBoundaryFilter, sectorBoundaryFilter } from './lib/vrindavan.js'
 import BasemapSwitcher from './components/BasemapSwitcher.jsx'
 import CityLayerPanel from './components/CityLayerPanel.jsx'
 import {
@@ -18,6 +20,7 @@ import {
 } from './components/DssAnalysis.jsx'
 import { useDssAnalysis } from './lib/useDssAnalysis.js'
 import Footer from './components/Footer.jsx'
+import GroupHousing3D from './components/GroupHousing3D.jsx'
 import Header from './components/Header.jsx'
 import { DEFAULT_DSS_FILTERS } from './lib/dssAnalysis.js'
 import LulcChart from './components/LulcChart.jsx'
@@ -112,12 +115,12 @@ const planningLayers = [
     zoomStyle: {
       threshold: 16,
       style: '', // the layer's default style on the map server changes by itself at this zoom
-      statusStyle: 'Planning:vrindavan_layout_status',
+      statusStyle: STATUS_STYLE_NAME, // config/statusMapStyle.js
     },
   },
   {
     id: 'vrindavan-landuse',
-    name: 'Land use (all sectors)',
+    name: 'Land use (As per Layout, all sectors)',
     layer: 'Planning:vrindavan_landuse',
     defaultVisible: false,
   },
@@ -154,6 +157,7 @@ function App() {
   const setBasemap = (id) => { setBasemapChoice(id); setPlaceNamesChoice(null) }
   const [city, setCity] = useState(() => readInitialCity(Object.keys(cityLayers))) // survives a refresh
   const [mapInstance, setMapInstance] = useState(null)
+  const [statusBreakdown, setStatusBreakdown] = useState(null) // the status chart's list (with uses), shown again in the map legend
   const [zoomLevel, setZoomLevel] = useState(14.5)
   const previousZoomLevelRef = useRef(14.5)
   const zoomDependentChartRef = useRef(false) // true while the chart's categories change at zoom 16 (Vrindavan layout)
@@ -182,7 +186,10 @@ function App() {
   const [layoutCatalog, setLayoutCatalog] = useState({ status: 'idle', catalog: null, error: '' })
   const [selectedSchemes, setSelectedSchemes] = useState(null) // null = every scheme is checked
   const [selectedSector, setSelectedSector] = useState(null) // null = all sectors
-  const [roadWidth, setRoadWidth] = useState('') // '' = any road; '>=18' = plots on roads 18 m and wider
+  const [roadWidth, setRoadWidth] = useState('') // '' = any road; '>=24' = plots on roads 24 m and above; '9..12' = 9 to under 12 m
+  // the road width choice that is narrowing the map now: the Analysis filter while the Analysis is open, else the layer panel's
+  const activeRoadWidth = (dssMode ? dss.filters?.sourceRoadWidth : roadWidth) || ''
+  const roadsFilter = city === 'lucknow' ? roadLayerWidthFilter(activeRoadWidth) : ''
   const [focusRequest, setFocusRequest] = useState(null)
   const catalog = layoutCatalog.catalog
   const allSchemeKeys = useMemo(() => catalog?.schemes.map(({ key }) => key) ?? [], [catalog])
@@ -208,14 +215,44 @@ function App() {
 
   // CQL filters per map layer: the plots of the checked schemes / the chosen sector, and ONLY their boundaries.
   const layerFilters = useMemo(() => {
-    if (!hasLayoutScope || !catalog) return {}
+    // the roads layer shows only the roads of the chosen width (nothing is chosen: all roads)
+    const roads = roadsFilter ? { 'vrindavan-roads': roadsFilter } : {}
+    if (!hasLayoutScope || !catalog) return roads
     const filters = {
       'vrindavan-layout': layoutFilter(activeSchemeKeys, selectedSector, catalog, roadWidth),
       'vrindavan-scheme-boundary': schemeBoundaryFilter(activeSchemeKeys, catalog),
       'vrindavan-sector-boundary': sectorBoundaryFilter(selectedSector),
     }
-    return Object.fromEntries(Object.entries(filters).filter(([, cql]) => cql))
-  }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector, roadWidth])
+    return { ...Object.fromEntries(Object.entries(filters).filter(([, cql]) => cql)), ...roads }
+  }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector, roadWidth, roadsFilter])
+
+  // The Roads layer is on in the background while the Analysis is open (not highlighted), and a chosen road width switches it on too
+  // (then it shows only the roads of that width, stronger). When neither applies any more, the layer goes back to how it was: off again
+  // only if it was switched on this way (a layer the viewer switched on himself stays on).
+  const roadsWanted = city === 'lucknow' && (dssMode || Boolean(roadsFilter))
+  // what the scheme, sector and road width choices of the layer panel leave: the chart reads it, and so does the map for the plots of a status
+  const plotScope = useMemo(() => (catalog ? {
+    schemeValues: selectedSchemes === null ? null : catalog.schemes
+      .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
+    includeUnspecified: activeSchemeKeys.includes('unspecified'),
+    roadWidth,
+    sectorValues: selectedSector === null ? null :
+      catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
+  } : null), [catalog, selectedSchemes, activeSchemeKeys, roadWidth, selectedSector])
+  const visibleLayersRef = useRef(visibleLayers)
+  visibleLayersRef.current = visibleLayers
+  const roadsSwitchedOnByApp = useRef(false)
+  useEffect(() => {
+    if (roadsWanted) {
+      if (!visibleLayersRef.current['vrindavan-roads']) {
+        roadsSwitchedOnByApp.current = true
+        setVisibleLayers((current) => ({ ...current, 'vrindavan-roads': true }))
+      }
+    } else if (roadsSwitchedOnByApp.current) {
+      roadsSwitchedOnByApp.current = false
+      setVisibleLayers((current) => ({ ...current, 'vrindavan-roads': false }))
+    }
+  }, [roadsWanted])
   // Zoom to what was just selected: the sector's boundary, else the checked schemes' boundaries, else (nothing has a boundary) the
   // plots themselves. Everything checked again = back to the city view.
   function focusOnScope(keys, sector) {
@@ -272,6 +309,7 @@ function App() {
       }
     : null
   const [customTransparency, setCustomTransparency] = useState({}) // only what the viewer moved; the rest is automatic
+  const [layerDimming, setLayerDimming] = useState({}) // layer id -> % dimmed, set on the map while the Analysis is open
   const layers = cityLayers[city]
   const activePlanningLayers = useMemo(() => (city === 'lucknow' ? planningLayers : []), [city])
   // Must keep the same identity between renders: the map re-syncs its WMS layers whenever this array changes,
@@ -397,6 +435,15 @@ function App() {
     setCustomTransparency((current) => ({ ...current, [layerId]: transparency }))
   }
 
+  // the dimming of a layer picked on the map while the Analysis is open (components/LayerOpacityControl.jsx)
+  function handleLayerDimmingChange(layerId, percent) {
+    setLayerDimming((current) => ({ ...current, [layerId]: percent }))
+  }
+
+  function handleLayerDimmingReset(layerId) {
+    setLayerDimming(({ [layerId]: _dropped, ...rest }) => rest)
+  }
+
   function handleLayerTransparencyReset(layerId) {
     setCustomTransparency(({ [layerId]: _dropped, ...rest }) => rest)
   }
@@ -513,6 +560,12 @@ function App() {
             dssTheme={dssTheme}
             onDssThemeChange={setDssTheme}
             dssCounts={dssMode ? dss.result?.map?.themes : null}
+            statusBreakdown={statusBreakdown}
+            layerDimming={layerDimming}
+            onLayerDimming={handleLayerDimmingChange}
+            onLayerDimmingReset={handleLayerDimmingReset}
+            plotScope={plotScope}
+            roadPlotsActive={!dssMode && Boolean(roadWidth) && Boolean(visibleLayers['vrindavan-layout'])}
           />
           {dssMode ? (
             <DssResults
@@ -540,22 +593,16 @@ function App() {
                   ? propertyStatusEnabled
                     ? 'Layout by Property Status'
                     : zoomLevel >= 16
-                      ? 'Area by Property Type'
+                      ? `Area by ${PROPERTY_TYPE_LABEL}`
                       : 'Area by Scheme Name'
                   : 'LULC by class'
               }
               selectedCategory={selectedLulcCategory}
               onCategorySelect={handleCategorySelect}
               highlightLoading={selectionLoading}
+              onBreakdownChange={setStatusBreakdown}
               cqlFilter={isLayoutChart ? layerFilters['vrindavan-layout'] ?? '' : ''}
-              layoutChartScope={isLayoutChart && catalog ? {
-                schemeValues: selectedSchemes === null ? null : catalog.schemes
-                  .filter(({ key }) => activeSchemeKeys.includes(key)).flatMap(({ rawValues }) => rawValues),
-                includeUnspecified: activeSchemeKeys.includes('unspecified'),
-                roadWidth,
-                sectorValues: selectedSector === null ? null :
-                  catalog.sectors.find(({ number }) => number === selectedSector)?.rawValues ?? [],
-              } : null}
+              layoutChartScope={isLayoutChart ? plotScope : null}
             />
           )}
         </div>
@@ -590,6 +637,7 @@ function App() {
         )}
       </main>
       <Footer />
+      <GroupHousing3D />
     </div>
   )
 }

@@ -10,8 +10,8 @@
 //   cadastral       1 px parcel lines + gata numbers -> fine detail over the areas
 //   sector          green sector outlines + names    -> planning division, under the village line
 //   village         3 px black line + village names  -> administrative boundary
-//   dhara           Dhara 28 (yellow) / Dhara 32 (red) outlines -> statutory boundaries, kept visible over the village line
-//   scheme          3 px red dashed line             -> the project outline: the most important line, never covered
+//   scheme          3 px purple line                 -> the project outline, under the two Dhara lines
+//   dhara           Dhara 28 (yellow) / Dhara 32 (red) outlines -> statutory boundaries: the top of all lines, even when the scheme boundary is the focus
 // Basemap imagery is drawn first; the Esri place-name labels of the "Hybrid" basemap are drawn above the data
 // (they are transparent), because under the opaque LULC they were never visible.
 // The place names stay on top of everything, including highlights and selected plots (z-indexes 850-1000).
@@ -28,12 +28,13 @@ export const NAMES_Z_INDEX = 2100
 //   3. FOCUS: the layer that matters at this moment is lifted to the top of its own class. A view names its focus layers; with no
 //      view the layer the viewer switched on last is the focus. A filled focus layer comes to the front of the areas but stays under
 //      the lines; a line focus layer comes in front of all lines.
-const DATA_Z_INDEX = { masterplan: 1, lulc: 8, layout: 10, landuse: 15, roads: 18, cadastral: 32, railway: 30, sector: 35, villagearea: 38, village: 40, dhara: 45, scheme: 50 }
+const DATA_Z_INDEX = { masterplan: 1, lulc: 8, layout: 10, landuse: 15, roads: 18, cadastral: 32, railway: 30, sector: 35, villagearea: 38, village: 40, scheme: 45, dhara: 50 }
 const FILL_ROLES = new Set(['masterplan', 'lulc', 'layout', 'landuse', 'roads'])
 // Vrindavan's village cadastral is the one cadastral with a tint (acquisition status), so it counts as an area; the other cities' cadastral
 // layers are thin parcel lines and stay above their railway.
 const isArea = (id) => FILL_ROLES.has(layerRole(id)) || id === 'vrindavan-village-cadastral'
 const DEFAULT_Z_INDEX = 15
+const DHARA_BASE = 50
 const TOP_OF_AREAS = 28.5
 const TOP_OF_LINES = 59
 const LEGEND_ROLES = new Set(['villagearea', 'layout', 'landuse', 'cadastral', 'sector', 'village', 'dhara', 'masterplan', 'scheme'])
@@ -60,6 +61,8 @@ export function drawOrder(id, focus = []) {
   const base = id === 'vrindavan-village-cadastral' ? 22 : (DATA_Z_INDEX[layerRole(id)] ?? DEFAULT_Z_INDEX) + (id === 'dhara-32' ? 1 : 0)
   const rank = focus.indexOf(id)
   if (rank < 0) return base
+  // the scheme boundary may come forward as a focus layer, but never over the two Dhara lines (the owner's rule)
+  if (layerRole(id) === 'scheme') return Math.min(TOP_OF_LINES - rank * 0.1, DHARA_BASE - 0.5)
   // the first focus layer is the topmost of its class, the next one just below it
   return (isArea(id) ? TOP_OF_AREAS : TOP_OF_LINES) - rank * 0.1
 }

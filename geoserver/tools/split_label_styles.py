@@ -24,7 +24,7 @@ SYMBOLIZERS = {q(t) for t in ('PolygonSymbolizer', 'LineSymbolizer', 'PointSymbo
 
 # style -> which of its text rules the shared labels style is built from
 SPLIT = [
-    'vrindavan_layout_default', 'vrindavan_layout_type', 'vrindavan_layout_status', 'vrindavan_layout_scheme', 'vrindavan_layout_outline',
+    'vrindavan_layout_default', 'vrindavan_layout_type', 'vrindavan_layout_status', 'vrindavan_layout_status_use', 'vrindavan_layout_scheme', 'vrindavan_layout_outline',
     'vr_roads', 'vr_sector_boundary', 'vr_village_boundary', 'vr_scheme_boundary', 'vr_cadastral_village', 'vr_landuse', 'masterplan2031_lucknow_v2',
 ]
 LABELS_ONLY_ONE = {  # all plot styles share one label style

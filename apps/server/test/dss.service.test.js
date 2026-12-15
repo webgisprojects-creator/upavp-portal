@@ -112,7 +112,7 @@ test('default DSS results show every selected plot in a land use chart', async (
   })
 
   const landUse = result.charts.find(({ id }) => id === 'mainCategory')
-  assert.equal(landUse.title, 'Land use')
+  assert.equal(landUse.title, 'Land use (As per Layout)')
   assert.equal(landUse.groups.reduce((sum, { count }) => sum + count, 0), result.counts.spatialFeatureCount)
 })
 
@@ -401,4 +401,30 @@ test('road width analyses keep only properties on roads wide enough, and leave o
   assert.equal(commercial.counts.sourceRecordCount, 1)
   const large = await service.query({ analysisId: 'large-plots-wide-roads', filters: {} })
   assert.equal(large.counts.sourceRecordCount, 1)
+})
+
+test('road width is offered as five groups with their counts, and a group filters the plots', async () => {
+  const widths = [3, 4.5, 6, 7.5, 9, 9, 12, 14, 15, 18, 24, 30, null]
+  const rows = widths.map((width, index) => ({
+    gid: index + 1, plot_no_: `P-${index + 1}`, scheme: 'Vrindavan', sector: 'Sector 1', category: 'EWS HOUSE', property_t: 'Residential',
+    status: 'Alloted', counts_as_property: 'true', main_road_width_m: width == null ? '' : String(width), plot_area_m2: '30',
+  }))
+  const service = createDssService({ async getDssLayoutRecords() { return rows }, async getDssSelectionExtent() { return null }, async getDssMapFeatures() { return [] } })
+  const result = await service.query({ analysisId: 'layout-parcels', filters: {} })
+  const options = result.filterOptions.sourceValues.sourceRoadWidth
+  assert.deepEqual(options.map(({ value, label, count }) => [value, label, count]), [
+    ['<9', 'Below 9 m', 4],
+    ['9..12', '9 to under 12 m', 2],
+    ['12..18', '12 to under 18 m', 3],
+    ['18..24', '18 to under 24 m', 1],
+    ['>=24', '24 m and above', 2],
+    [SOURCE_VALUE_BLANK, 'No road within 6 m', 1],
+  ])
+  const counts = async (value) => (await service.query({ analysisId: 'layout-parcels', filters: { sourceRoadWidth: value } })).counts.sourceRecordCount
+  assert.equal(await counts('<9'), 4)
+  assert.equal(await counts('9..12'), 2)   // 12 m is not in 9..12: the upper width is not included
+  assert.equal(await counts('12..18'), 3)  // 12 is in, 18 is not
+  assert.equal(await counts('18..24'), 1)
+  assert.equal(await counts('>=24'), 2)
+  assert.equal(await counts(SOURCE_VALUE_BLANK), 1)
 })

@@ -106,29 +106,58 @@ export function sectorFilter(sectorNo, catalog) {
 }
 
 // The road a plot lies on, by width (the widest road within 6 m of the plot, measured into the layout table: db/road-access.sql).
-// Values: '' = any, '>=18' = 18 m and wider, '<9' = narrower than 9 m. Plots with no road within 6 m never match.
+// Five groups, the lower width of each included: below 9 m | 9 to under 12 | 12 to under 18 | 18 to under 24 | 24 m and above.
+// Values: '' = any, '<9', '9..12', '12..18', '18..24', '>=24'. Plots with no road within 6 m never match. (A single '>=18' is still understood.)
 export const ROAD_WIDTH_OPTIONS = [
   { value: '', label: 'Any road width' },
-  { value: '>=9', label: '9 m and wider' },
-  { value: '>=12', label: '12 m and wider' },
-  { value: '>=18', label: '18 m and wider' },
-  { value: '>=24', label: '24 m and wider' },
-  { value: '>=30', label: '30 m and wider' },
-  { value: '<9', label: 'Narrow lanes (under 9 m)' },
+  { value: '<9', label: 'Below 9 m' },
+  { value: '9..12', label: '9 to under 12 m' },
+  { value: '12..18', label: '12 to under 18 m' },
+  { value: '18..24', label: '18 to under 24 m' },
+  { value: '>=24', label: '24 m and above' },
 ]
+
+// a road width choice as numbers: { min, max } with min included and max excluded (null = no limit), or null when it is not a choice
+export function parseRoadWidth(value) {
+  const text = String(value ?? '')
+  let match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(text)
+  if (match) return match[1] === '>=' ? { min: Number(match[2]), max: null } : { min: null, max: Number(match[2]) }
+  match = /^(\d+(?:\.\d+)?)\.\.(\d+(?:\.\d+)?)$/.exec(text)
+  return match ? { min: Number(match[1]), max: Number(match[2]) } : null
+}
+
+export function roadWidthLabel(value) {
+  const known = ROAD_WIDTH_OPTIONS.find((option) => option.value === value && value)
+  if (known) return known.label
+  const range = parseRoadWidth(value)
+  if (!range) return String(value)
+  return range.max == null ? `${range.min} m and above` : range.min == null ? `Below ${range.max} m` : `${range.min} to under ${range.max} m`
+}
+
+// CQL on one column for a road width choice ('' when it is not a choice)
+function widthCql(column, value) {
+  const range = parseRoadWidth(value)
+  if (!range) return ''
+  return [range.min != null && `${column} >= ${range.min}`, range.max != null && `${column} < ${range.max}`].filter(Boolean).join(' AND ')
+}
 
 /** CQL for the layout layer: only plots on roads of the chosen width ('' when any). */
 export function roadWidthFilter(value) {
-  const match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value ?? '')
-  return match ? `main_road_width_m ${match[1]} ${match[2]}` : ''
+  return widthCql('main_road_width_m', value)
+}
+
+/** CQL for the ROADS layer: only the roads of the chosen width ('' when any). `row_width` is the width of the road itself, in metres. */
+export function roadLayerWidthFilter(value) {
+  return widthCql('row_width', value)
 }
 
 /** Does a chart row (or any record with main_road_width_m) pass the road width choice? */
 export function matchesRoadWidth(widthM, value) {
-  const match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value ?? '')
-  if (!match) return true
+  const range = parseRoadWidth(value)
+  if (!range) return true
   if (widthM == null || widthM === '') return false
-  return match[1] === '>=' ? Number(widthM) >= Number(match[2]) : Number(widthM) < Number(match[2])
+  const width = Number(widthM)
+  return (range.min == null || width >= range.min) && (range.max == null || width < range.max)
 }
 
 /** All filters for the layout layer, joined. */

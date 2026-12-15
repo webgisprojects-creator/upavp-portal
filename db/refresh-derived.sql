@@ -68,7 +68,7 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT; what := 'plot area'; rows_changed := n; RETURN NEXT;
 
   -- 5. width of the widest road within 6 m of the plot
-  CREATE TEMP TABLE d_plot ON COMMIT DROP AS SELECT gid, ST_Transform(geom, 32644) g FROM lucknow.vrindavan_layout WHERE counts_as_property;
+  CREATE TEMP TABLE d_plot ON COMMIT DROP AS SELECT gid, ST_Transform(geom, 32644) g FROM lucknow.vrindavan_layout; -- every plot: public land on a road has a road width too
   CREATE INDEX ON d_plot USING gist (g);
   CREATE TEMP TABLE d_road ON COMMIT DROP AS
     SELECT (regexp_match(row_label, '^\s*([0-9.]+)\s*M', 'i'))[1]::numeric w, ST_Transform(geom, 32644) g

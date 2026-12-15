@@ -1,3 +1,4 @@
+import { PARK_GREEN, FOREST_GREEN } from './semanticColors.js'
 // The land use of the Vrindavan sectors (layer vrindavan_landuse, column `landuse`): ONE list for the map style
 // (geoserver/tools/make_landuse_style.mjs) and the on-screen legend, so they cannot disagree. Colours follow the Masterplan legend.
 // `group` is the family shown in the legend. Values are the cleaned spellings loaded into the database.
@@ -12,14 +13,14 @@ export const LANDUSE_CLASSES = [
   { value: 'Government', color: '#8f4d47', group: 'Institutional and public' },
   { value: 'Religious', color: '#c87d74', group: 'Institutional and public' },
   { value: 'Heritage', color: '#b5655c', group: 'Institutional and public' },
-  { value: 'Recreational', color: '#97da84', group: 'Parks, green and water' },
-  { value: 'Green Areas', color: '#5cbc49', group: 'Parks, green and water' },
+  { value: 'Recreational', color: PARK_GREEN, group: 'Parks, green and water' },
+  { value: 'Green Areas', color: FOREST_GREEN, group: 'Parks, green and water' },
   { value: 'Water Bodies', color: '#4fb0de', group: 'Parks, green and water' },
   { value: 'Public Utilities', color: '#c89a6b', group: 'Utilities and transport' },
   { value: 'Solid Waste Management', color: '#8d6b4c', group: 'Utilities and transport' },
   { value: 'Traffic Related', color: '#a7adb3', group: 'Utilities and transport' },
   { value: 'Railway', color: '#565b61', group: 'Utilities and transport' },
-  { value: 'Vacant Land', color: '#e6f2c6', group: 'Other' },
+  { value: 'Vacant Land', color: '#efe7c8', group: 'Other' },
   { value: 'Encroachment', color: '#c2185b', group: 'Other' },
   { value: 'Existing Structure', color: '#f48fb1', group: 'Other' },
   { value: 'Others', color: '#bdbdbd', group: 'Other' },
