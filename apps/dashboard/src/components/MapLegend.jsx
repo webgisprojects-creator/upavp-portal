@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
 import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
 import { NOTIFICATION_TINTS, VILLAGE_COLORS } from '../config/villageColors.js'
-import { DSS_THEMES, MISSING_LINE } from '../config/dssThemes.js'
+import { DSS_THEMES, MISSING_LINE, greenLegendClasses } from '../config/dssThemes.js'
 import { LAND_USE_LABEL } from '../config/fieldNames.js'
 import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
 import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
@@ -82,6 +82,7 @@ function PlotLegend({ mode, breakdown, opacity, focus = '' }) {
           </div>
         )
       })}
+      {!focus && mode === 'scheme' && greenLegendClasses(mode).map(({ key, label, color }) => <Row key={key} label={`${label} (public land)`} color={color} opacity={opacity} />)}
       {mode === 'status' && !focus && byStatus.get(PUBLIC_LAND) && (
         <div className="map-legend__status">
           <Row label="Public land" color={PUBLIC_LAND_COLOR} opacity={opacity} />
@@ -95,6 +96,7 @@ function PlotLegend({ mode, breakdown, opacity, focus = '' }) {
 
 function DssLegend({ theme, onThemeChange, counts }) {
   const byKey = new Map((counts?.[theme] ?? []).map(({ key, count }) => [key, count]))
+  const byGreen = new Map((counts?.propertyType ?? []).map(({ key, count }) => [key, count])) // the server counts public land by kind in this list
   return (
     <section className="map-legend__section" aria-label="Selected plots">
       <label className="map-legend__theme">
@@ -105,6 +107,9 @@ function DssLegend({ theme, onThemeChange, counts }) {
       </label>
       {DSS_THEMES[theme].classes.filter(({ key }) => !counts || byKey.get(key) > 0).map(({ key, label, color, missing }) => (
         <Row key={key} label={label} color={color} missing={missing} count={counts ? byKey.get(key) : null} />
+      ))}
+      {greenLegendClasses(theme).filter(({ key }) => !counts || byGreen.get(key) > 0).map(({ key, label, color }) => (
+        <Row key={key} label={`${label} (public land)`} color={color} count={counts ? byGreen.get(key) : null} />
       ))}
     </section>
   )

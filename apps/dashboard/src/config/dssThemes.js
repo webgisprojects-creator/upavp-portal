@@ -98,6 +98,13 @@ export function themeColor(themeId, value, nature) {
   return DSS_THEMES[themeId].classes.find((item) => item.key === key).color
 }
 
+// parks and green belt are drawn green under EVERY colouring (themeClass above), so every legend names them
+const GREEN_CLASSES = DSS_THEMES.propertyType.classes.filter(({ key }) => key === 'park' || key === 'green-belt')
+export function greenLegendClasses(themeId) {
+  const used = new Set((DSS_THEMES[themeId]?.classes ?? []).map(({ color }) => color.toLowerCase()))
+  return GREEN_CLASSES.filter(({ color }) => !used.has(color.toLowerCase())) // a theme that already has that green names it itself
+}
+
 export const MISSING_LINE = '#37474f'
 
 export function themeClass(themeId, value, nature) {
