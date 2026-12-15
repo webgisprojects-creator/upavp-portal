@@ -47,12 +47,12 @@ for target in (ROOT / 'geoserver/amenities/icons', ROOT / 'apps/dashboard/src/as
 # ---- styles
 HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.0.0">\n  <NamedLayer><Name>Planning:vrindavan_amenities</Name><UserStyle><Name>{name}</Name><Title>{title}</Title>\n    <FeatureTypeStyle>\n'
 TAIL = '    </FeatureTypeStyle>\n  </UserStyle></NamedLayer>\n</StyledLayerDescriptor>\n'
-MAXSCALE = 9000       # icons from about zoom 16 (1:8600)
+MAXSCALE = 80000      # icons at every zoom of the Yojana (about zoom 12 and closer)
 # the icon grows as you zoom in: 12 px at 1:9000 (zoom 16), 15 px at 1:4300 (zoom 17), 19 px at 1:2133 (zoom 18), 24 px at 1:1000 (zoom 19), 30 px beyond.
 # An SVG is drawn fresh at every size, so it stays sharp. (Categorize: below the first number the first size, then one size per step.)
 SIZE = ('<ogc:Function name="Categorize"><ogc:Function name="env"><ogc:Literal>wms_scale_denominator</ogc:Literal><ogc:Literal>1000</ogc:Literal></ogc:Function>'
         '<ogc:Literal>30</ogc:Literal><ogc:Literal>1000</ogc:Literal><ogc:Literal>24</ogc:Literal><ogc:Literal>2133</ogc:Literal><ogc:Literal>19</ogc:Literal>'
-        '<ogc:Literal>4300</ogc:Literal><ogc:Literal>15</ogc:Literal><ogc:Literal>9000</ogc:Literal><ogc:Literal>12</ogc:Literal></ogc:Function>')
+        '<ogc:Literal>4300</ogc:Literal><ogc:Literal>15</ogc:Literal><ogc:Literal>9000</ogc:Literal><ogc:Literal>12</ogc:Literal><ogc:Literal>20000</ogc:Literal><ogc:Literal>10</ogc:Literal></ogc:Function>')
 def icon_rule(title, flt, icon):
     return (f'      <Rule><Name>{title}</Name><Title>{title}</Title>{flt}<MaxScaleDenominator>{MAXSCALE}</MaxScaleDenominator><PointSymbolizer><Graphic>'
             f'<ExternalGraphic><OnlineResource xlink:type="simple" xlink:href="amenities/{icon}.svg"/><Format>image/svg+xml</Format></ExternalGraphic><Size>{SIZE}</Size></Graphic></PointSymbolizer></Rule>\n')
