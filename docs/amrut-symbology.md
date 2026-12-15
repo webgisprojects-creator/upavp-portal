@@ -15,7 +15,7 @@ The Masterplan 2031 layer and the layout land use are drawn in the symbols of th
 ## Rebuild (when the mapping or the PDF changes)
 1. `python -I geoserver/tools/extract_amrut_swatches.py "<the PDF>"` (cuts the symbols out of the PDF; the PDF is not kept in the repo)
 2. `python -I geoserver/tools/build_amrut_dictionary.py` (class colours, solid flags, mapping)
-3. `python -I geoserver/tools/make_amrut_styles.py` (the four SLD files, `amrutColors.js`, the legend pictures)
+3. `python -I geoserver/tools/make_amrut_styles.py` (the four SLD files, `amrutColors.js`, the legend pictures), then `python -I geoserver/tools/make_amrut_dictionary_page.py` (the visual dictionary page)
 4. Publish: `infra/geoserver-local/publish-amrut-styles.py` (header of the file has the exact commands). It uploads the pattern pictures and the four styles; no default style changes.
 
 ## Rules we follow
