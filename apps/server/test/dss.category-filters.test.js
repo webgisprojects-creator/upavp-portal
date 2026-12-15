@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createDssService } from '../src/services/dss.service.js'
+
+const PROPERTY_TOTAL = 18259
+const PUBLIC_TOTAL = 938
+
+// the same shape as the real layout: property plots with many spellings, and public land told apart by nature
+const PROPERTY_SPELLINGS = [
+  { category: 'E.W.S. 18/40 TYPE HOUSE' }, { category: 'S. F. S.  80 /122 TYPE HOUSE' }, { category: 'PLOTS OF 162 SQM' },
+  { category: '31/63 TYPE HOUSE', landusenam: 'MIG HOUSE' }, { category: 'COMMERCIAL PLOT' }, { category: 'HOTEL PLOT' },
+  { category: 'GROUP HOUSING' }, { category: 'HIGH SCHOOL PLOT' }, { category: 'MIXED LANDUSE' }, { category: 'TRANSFARMER' },
+  { category: 'BLOCK' }, { category: null },
+]
+const NATURES = ['park', 'road', 'institutional', 'green-belt', null]
+
+function syntheticRows() {
+  const rows = []
+  for (let i = 0; i < PROPERTY_TOTAL; i += 1) {
+    rows.push({ gid: String(i + 1), plot_no_: String(i), scheme: 'Vrindavan', sector: `S${i % 3}`, status: 'Vacant', counts_as_property: 'true', ...PROPERTY_SPELLINGS[i % PROPERTY_SPELLINGS.length] })
+  }
+  for (let i = 0; i < PUBLIC_TOTAL; i += 1) {
+    rows.push({ gid: String(PROPERTY_TOTAL + i + 1), plot_no_: null, scheme: 'Vrindavan', sector: `S${i % 3}`, status: null, counts_as_property: 'false', nature: NATURES[i % NATURES.length], category: null })
+  }
+  return rows
+}
+
+function createService(rows = syntheticRows()) {
+  return createDssService({
+    async getDssLayoutRecords() { return rows },
+    async getDssSelectionExtent() { return null },
+    async getDssMapFeatures() { return [] },
+  })
+}
+
+const sum = (options) => options.reduce((total, { count }) => total + count, 0)
+
+test('every plot is in exactly one Category group: 19,197 = 18,259 property + 938 public land', async () => {
+  const options = await createService().getFilterOptions({ analysisId: 'layout-parcels', filters: {} })
+  const groups = options.sourceValues.categoryGroup
+  assert.equal(sum(groups), PROPERTY_TOTAL + PUBLIC_TOTAL)
+  assert.equal(groups.find(({ value }) => value === 'Public land').count, PUBLIC_TOTAL)
+  assert.equal(sum(groups.filter(({ value }) => value !== 'Public land')), PROPERTY_TOTAL)
+  // every other filter of the same family adds up to the same total
+  assert.equal(sum(options.sourceValues.categoryType), PROPERTY_TOTAL + PUBLIC_TOTAL)
+  assert.equal(sum(options.sourceValues.finish), PROPERTY_TOTAL + PUBLIC_TOTAL)
+  assert.ok(!groups.some(({ label }) => label === 'Not recorded'), 'every plot gets a group name')
+})
+
+test('Category type is nested under the chosen Category group, and Finish under both', async () => {
+  const service = createService()
+  const residential = await service.getFilterOptions({ analysisId: 'layout-parcels', filters: { categoryGroup: 'Residential' } })
+  const types = residential.sourceValues.categoryType.map(({ value }) => value).sort()
+  assert.deepEqual(types, ['EWS', 'House - group not stated', 'MIG', 'Plot (no house)'])
+  assert.equal(sum(residential.sourceValues.categoryType), sum(residential.sourceValues.categoryGroup.filter(({ value }) => value === 'Residential')))
+  assert.deepEqual(residential.sourceValues.finish.find(({ value }) => value === 'Semi-finished').count > 0, true)
+
+  const publicLand = await service.getFilterOptions({ analysisId: 'layout-parcels', filters: { categoryGroup: 'Public land' } })
+  assert.deepEqual(publicLand.sourceValues.categoryType.map(({ value }) => value).sort(), ['Green belt', 'Other public land', 'Parks', 'Roads', 'Schools and institutions'])
+
+  // choosing a type narrows the groups the same way
+  const hotel = await service.getFilterOptions({ analysisId: 'layout-parcels', filters: { categoryType: 'Hotel and resort' } })
+  assert.deepEqual(hotel.sourceValues.categoryGroup.map(({ value }) => value), ['Commercial'])
+})
+
+test('the new filters narrow the plots of a query', async () => {
+  const service = createService()
+  const result = await service.query({ analysisId: 'layout-parcels', filters: { categoryGroup: 'Residential', finish: 'Semi-finished' } })
+  const expected = Math.ceil((PROPERTY_TOTAL - 1) / PROPERTY_SPELLINGS.length) // the second spelling is the semi-finished house
+  assert.equal(result.counts.sourceRecordCount, expected)
+  const all = await service.query({ analysisId: 'layout-parcels', filters: {} })
+  assert.equal(all.counts.sourceRecordCount, PROPERTY_TOTAL + PUBLIC_TOTAL)
+})

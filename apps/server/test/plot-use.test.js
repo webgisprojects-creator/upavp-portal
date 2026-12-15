@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { aggregateByUse, classifyPlotUse } from '../src/utils/plotUse.js'
+import { aggregateByUse, classifyPlotUse, derivePlotCategory, plotFinish } from '../src/utils/plotUse.js'
 
 const use = (input) => { const { group, sub } = classifyPlotUse(input); return `${group} > ${sub}` }
 
@@ -65,4 +65,61 @@ test('adds rows that share every value, keeps plot counts and areas, and gives p
     { ...base, use_group: 'Commercial', sub_use: 'Commercial plots (general)', plot_count: 5, area_ha: 2 })
   assert.equal(rows.find((row) => row.nature === 'park').use_group, null)
   assert.equal(rows.reduce((total, row) => total + row.plot_count, 0), 10)
+})
+
+test('spaced initials are read: "S. F. S.  80 /122 TYPE HOUSE" is a semi-finished house', () => {
+  assert.equal(use({ category: 'S. F. S.  80 /122 TYPE HOUSE' }), 'Residential > Semi-finished and premium houses')
+  assert.equal(plotFinish('S. F. S.  80 /122 TYPE HOUSE'), 'Semi-finished')
+  assert.equal(plotFinish('PREMIUM HOUSE'), 'Premium')
+  assert.equal(plotFinish('PLOT'), null)
+})
+
+test('TRANSFARMER (typo) is a utility', () => {
+  assert.equal(use({ category: 'TRANSFARMER' }), 'Use not stated > Utility, structure or other')
+})
+
+test('a bare BLOCK is not a house, and 11/12/1 plotted development is not a house', () => {
+  assert.equal(use({ category: 'BLOCK' }), 'Use not stated > Not recorded')
+  assert.equal(use({ category: '11/12/1 PLOTTED DEVLOPMENT' }), 'Residential > Residential plots')
+  assert.equal(use({ category: '11/12/1' }), 'Use not stated > Not recorded')
+  assert.equal(use({ category: '31/63' }), 'Residential > Houses (group not stated)')
+})
+
+test('UT / UTI is only a weak sign: land use rules come first, a real use in the text wins', () => {
+  assert.equal(use({ category: 'UT' }), 'Use not stated > Utility, structure or other')
+  assert.equal(use({ category: 'UTI', landuse: 'OTHER COMMERCIAL (COMMERCIAL)' }), 'Commercial > Commercial plots (general)')
+  assert.equal(use({ category: 'UTI HOTEL' }), 'Commercial > Hotel and resort')
+  assert.equal(use({ category: 'UT', landuse: 'something unreadable' }), 'Use not stated > Utility, structure or other')
+})
+
+test('park and green words are a park, not a house', () => {
+  assert.equal(use({ category: 'PARK' }), 'Use not stated > Park or green area')
+  assert.equal(use({ category: 'GREEN BELT' }), 'Use not stated > Park or green area')
+  assert.equal(use({ category: 'HOTEL NEAR PARK' }), 'Commercial > Hotel and resort')
+})
+
+test('landusenam gives the housing group when the category text has none, text first', () => {
+  assert.equal(use({ category: '31/63 TYPE HOUSE', landuse: 'MIG HOUSE' }), 'Residential > MIG')
+  assert.equal(use({ category: 'E.W.S. 18/40 TYPE HOUSE', landuse: 'MIG HOUSE' }), 'Residential > EWS')
+  assert.equal(use({ landuse: 'LIG HOUSE' }), 'Residential > LIG')
+  assert.equal(use({ category: 'PLOT', landuse: 'HIG HOUSE' }), 'Residential > HIG')
+})
+
+test('category group / type / finish for a plot', () => {
+  const d = (row) => derivePlotCategory({ counts_as_property: 'true', ...row })
+  assert.deepEqual(d({ category: '122/200 (SFS (PREMIUM))' }), { category_group: 'Residential', category_type: 'House - group not stated', finish: 'Semi-finished' })
+  assert.deepEqual(d({ category: 'PLOTS OF 162 SQM' }), { category_group: 'Residential', category_type: 'Plot (no house)', finish: null })
+  assert.deepEqual(d({ category: 'X', landusenam: 'EWS HOUSE' }), { category_group: 'Residential', category_type: 'EWS', finish: null })
+  assert.deepEqual(d({ category: 'HOTEL PLOT' }), { category_group: 'Commercial', category_type: 'Hotel and resort', finish: null })
+  assert.deepEqual(d({ category: 'TRANSFARMER' }), { category_group: 'Utilities', category_type: 'Utility, structure or other', finish: null })
+  assert.deepEqual(d({}), { category_group: 'Use not stated', category_type: 'Not recorded', finish: null })
+})
+
+test('public land is its own group, told apart by nature, then by words', () => {
+  const d = (row) => derivePlotCategory({ counts_as_property: 'false', ...row })
+  assert.deepEqual(d({ nature: 'park' }), { category_group: 'Public land', category_type: 'Parks', finish: null })
+  assert.equal(d({ nature: 'road' }).category_type, 'Roads')
+  assert.equal(d({ nature: 'institutional' }).category_type, 'Schools and institutions')
+  assert.equal(d({ category: 'PARK' }).category_type, 'Parks')
+  assert.equal(d({}).category_type, 'Other public land')
 })

@@ -31,6 +31,9 @@ const sourceValueFilters = [
   'sourcePropertyT',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'categoryGroup',
+  'categoryType',
+  'finish',
   'sourceRoadWidth',
   'sourceBlock',
 ]

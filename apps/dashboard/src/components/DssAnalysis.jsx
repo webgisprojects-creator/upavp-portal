@@ -36,8 +36,11 @@ const PAYMENT_RANGE_MODES = [
 const SOURCE_COLUMN_FILTERS = [
   ['sourceBlock', 'Block'],
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
-  ['sourceCategory', 'Category'],
-  ['sourceCategory1', 'Sub-category'],
+  ['categoryGroup', 'Category group'],
+  ['categoryType', 'Category type'],
+  ['finish', 'Finish'],
+  ['sourceCategory', 'Category (as typed)'],
+  ['sourceCategory1', 'Sub-category (as typed)'],
   ['sourceLandUse', LAND_USE_LABEL],
   ['sourcePropertyCo', 'Property cost'],
 ]
@@ -49,8 +52,11 @@ const FILTER_NAMES = {
   administrativeStatus: 'Status',
   sourceStatus: 'Status',
   sourceAreaSqM: 'Area',
-  sourceCategory: 'Category',
-  sourceCategory1: 'Sub-category',
+  categoryGroup: 'Category group',
+  categoryType: 'Category type',
+  finish: 'Finish',
+  sourceCategory: 'Category (as typed)',
+  sourceCategory1: 'Sub-category (as typed)',
   sourceLandUse: 'Land use',
   sourcePropertyCo: 'Property cost',
   sourceHousingSegment: 'Housing group',
@@ -66,7 +72,7 @@ const FILTER_NAMES = {
 const COLUMN_LABELS = {
   'sourceValues.gid': 'Record', 'sourceValues.plot_no_': 'Plot number', 'sourceValues.scheme': 'Scheme', 'sourceValues.sector': 'Sector',
   'sourceValues.property_n': 'Property number', 'sourceValues.uniqueprop': 'Property ID', 'sourceValues.enclavena': 'Enclave',
-  'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category', 'sourceValues.category_1': 'Sub-category',
+  'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category (as typed)', 'sourceValues.category_1': 'Sub-category (as typed)',
   'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
   'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
   remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
@@ -401,6 +407,9 @@ export function DssExplorer({
           {SOURCE_COLUMN_FILTERS.some(([key]) => availableFilters.has(key)) && (
             <details className="dss-source-filters">
               <summary>More filters</summary>
+              <p className="dss-source-filters__note">
+                Category group, type and finish come from the new plot-use rules and may differ from the older "{LAND_USE_LABEL}" chart.
+              </p>
               {SOURCE_COLUMN_FILTERS.map(([key, column]) => {
                 if (!availableFilters.has(key)) return null
                 const options = sourceValues[key] ?? []

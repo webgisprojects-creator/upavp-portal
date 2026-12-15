@@ -4,6 +4,7 @@ import {
   getPublicDssAnalyses,
 } from '../config/dssAnalyses.js'
 import { classifyLayoutRecord } from './dss.classification.js'
+import { derivePlotCategory } from '../utils/plotUse.js'
 
 function badRequest(message) {
   return Object.assign(new Error(message), { status: 400 })
@@ -25,6 +26,9 @@ const SOURCE_FILTER_FIELDS = {
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
   sourceHousingSegment: 'housing_segment',
+  categoryGroup: 'category_group', // derived per plot (utils/plotUse.js), not a database column
+  categoryType: 'category_type',
+  finish: 'finish',
   sourceRoadWidth: 'main_road_width_m',
   sourceBlock: 'blockname',
   sourceStatus: 'status',
@@ -42,6 +46,9 @@ const FILTER_OPTION_ORDER = [
   'sourceLandUse',
   'sourcePropertyCo',
   'sourceHousingSegment',
+  'categoryGroup',
+  'categoryType',
+  'finish',
   'sourceRoadWidth',
   'sourceBlock',
   'paymentStatus',
@@ -237,7 +244,9 @@ function normalizePage(value, label, defaultValue, maximum) {
 }
 
 function toPreparedRows(rawRows) {
-  return rawRows.map((raw) => {
+  return rawRows.map((record) => {
+    // category group / type / finish are worked out here, once per plot, from the category text and land use
+    const raw = { ...record, ...derivePlotCategory(record) }
     const classification = classifyLayoutRecord(raw)
     // lucknow.category_nature decides, per plot, what is public land: drawn and listed, never counted as property
     classification.countsAsProperty = raw.counts_as_property !== 'false'

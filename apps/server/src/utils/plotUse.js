@@ -16,15 +16,21 @@ export const USE_GROUPS = {
   notStated: 'Use not stated',
 }
 
-const text = (value) => String(value ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
+// lower case, one space between words, and spaced initials joined ("S. F. S.  80" -> "s.f.s. 80") so the rules below can see them
+const text = (value) => String(value ?? '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/\b([a-z])\. (?=[a-z]\.)/g, '$1.')
 const SEGMENTS = new Set(['EWS', 'LIG', 'MIG', 'HIG'])
+
+const UTILITY_SUB = 'Utility, structure or other'
+const PARK_SUB = 'Park or green area'
+// short codes (UT, UTI, TW) are only a weak sign of a utility: a real land use written next to them wins, so they are checked after the use rules
+const WEAK_UTILITY = /\buti?\b|\but\b|\btw\b/
 
 // [pattern, group, sub-heading]
 const CATEGORY_RULES = [
   [/group housing|\bgh\b/, USE_GROUPS.groupHousing, 'Group housing plots'],
   // things that are not a house or a shop even when their name contains "house" or "plot"
-  [/garbage|water tank|over head tank|\boht\b|sub ?station|transformer|pump house|toilet|urinal|\btw\b|\buti?\b|\but\b|utilit|utikity|\bsdt\b|grave|samadhi|masjid|boundary|pipal|pond|rasta|paving|built ?up|structure|tin shade|store of|greenhut|parking|not feasible|khaasra|khasra/,
-    USE_GROUPS.notStated, 'Utility, structure or other'],
+  [/garbage|water tank|over head tank|\boht\b|sub ?station|transformer|transfarmer|pump house|toilet|urinal|utilit|utikity|\bsdt\b|grave|samadhi|masjid|boundary|pipal|pond|rasta|paving|built ?up|structure|tin shade|store of|greenhut|parking|not feasible|khaasra|khasra/,
+    USE_GROUPS.notStated, UTILITY_SUB],
   // commercial: specific headings first, then the general word
   [/hotel|resort|dormitory/, USE_GROUPS.commercial, 'Hotel and resort'],
   [/multiplex|mall|\bmtlx\b/, USE_GROUPS.commercial, 'Multiplex and mall'],
@@ -38,6 +44,8 @@ const CATEGORY_RULES = [
   [/nursing|health|hospital|dispensary/, USE_GROUPS.institutional, 'Nursing home and health'],
   [/institution|\bins\b|public and semi|community/, USE_GROUPS.institutional, 'Other institutional'],
   [/mixed/, USE_GROUPS.mixed, 'Mixed land use'],
+  // last, so a hotel or school next to the word park keeps its own use
+  [/\bpark\b|\bparks\b|green belt|green area|\bgreen\b|garden|playground/, USE_GROUPS.notStated, PARK_SUB],
 ]
 
 const LANDUSE_RULES = [
@@ -46,10 +54,15 @@ const LANDUSE_RULES = [
   [/school|college|health|community|public facility/, USE_GROUPS.institutional, 'Other institutional'],
 ]
 
-const RESIDENTIAL_WORDS = /plot|house|\bews\b|e\.w\.s|\blig\b|l\.i\.g|\bmig\b|m\.i\.g|\bhig\b|h\.i\.g|residential|\d+\/\d+|bhk|kastkar|sfs|s\.f\.s|premium|\bsq|vambay|duplex|\bhdc\b|h\.d\.c|\d+ ?m\b|rooms|type|block|sardar/
+// "block" alone is not a house; "11/12/1" (three numbers) is a plot reference, only "31/63" (two numbers) is a house type
+const RESIDENTIAL_WORDS = /plot|house|\bews\b|e\.w\.s|\blig\b|l\.i\.g|\bmig\b|m\.i\.g|\bhig\b|h\.i\.g|residential|(?<![\d/])\d+ ?\/ ?\d+(?![\d/])|bhk|kastkar|sfs|s\.f\.s|premium|\bsq|vambay|duplex|\bhdc\b|h\.d\.c|\d+ ?m\b|rooms|type|sardar/
+const PLOTTED = /plotted|devlopment|development/
+const SEGMENT_WORDS = [['EWS', /\bews\b|e\.w\.s/], ['LIG', /\blig\b|l\.i\.g/], ['MIG', /\bmig\b|m\.i\.g/], ['HIG', /\bhig\b|h\.i\.g/]]
+const segmentIn = (t) => SEGMENT_WORDS.find(([, pattern]) => pattern.test(t))?.[0] ?? ''
 
 function residentialSub(c, segment) {
   if (SEGMENTS.has(segment)) return segment
+  if (PLOTTED.test(c)) return 'Residential plots' // plotted development: land is sold, no house is built
   if (/sfs|s\.f\.s|premium|pre housing|diamond|pearl|platinum|semi fin/.test(c)) return 'Semi-finished and premium houses'
   if (/plot/.test(c)) return 'Residential plots'
   return 'Houses (group not stated)'
@@ -58,21 +71,82 @@ function residentialSub(c, segment) {
 // category: free text; landuse: landusenam; propertyType: PEMS property_t; inferred: property_type_inferred (database); segment: housing_segment
 export function classifyPlotUse({ category, landuse, propertyType, inferred, segment } = {}) {
   const c = text(category)
-  const seg = String(segment ?? '').trim().toUpperCase()
-  if (c) {
-    for (const [pattern, group, sub] of CATEGORY_RULES) if (pattern.test(c)) return { group, sub }
-    if (RESIDENTIAL_WORDS.test(c)) return { group: USE_GROUPS.residential, sub: residentialSub(c, seg) }
-  }
   const u = text(landuse)
-  if (u) {
+  // housing group: the category text first, then the recorded column, then the land use name ("MIG HOUSE")
+  const seg = segmentIn(c) || String(segment ?? '').trim().toUpperCase() || segmentIn(u)
+  const fromLanduse = () => {
     for (const [pattern, group, sub] of LANDUSE_RULES) if (pattern.test(u)) return { group, sub }
     if (/residential|house/.test(u)) return { group: USE_GROUPS.residential, sub: residentialSub(u, seg) }
+    return null
+  }
+  if (c) {
+    for (const [pattern, group, sub] of CATEGORY_RULES) if (pattern.test(c)) return { group, sub }
+    if (WEAK_UTILITY.test(c)) {
+      const byLanduse = u && fromLanduse()
+      return byLanduse || { group: USE_GROUPS.notStated, sub: UTILITY_SUB }
+    }
+    if (RESIDENTIAL_WORDS.test(c)) return { group: USE_GROUPS.residential, sub: residentialSub(c, seg) }
+  }
+  if (u) {
+    const byLanduse = fromLanduse()
+    if (byLanduse) return byLanduse
   }
   // no readable category or land use: only the plain type is known
   const type = text(inferred) || text(propertyType)
   if (type === 'residential') return { group: USE_GROUPS.residential, sub: residentialSub('', seg) }
   if (type === 'non residential') return { group: USE_GROUPS.notStated, sub: 'Non-residential, use not stated' }
   return { group: USE_GROUPS.notStated, sub: 'Not recorded' }
+}
+
+// ---- the filters "Category group", "Category type" and "Finish" of the DSS analysis ----
+export const CATEGORY_GROUPS = { ...USE_GROUPS, utilities: 'Utilities', publicLand: 'Public land' }
+
+const PUBLIC_LAND_KINDS = {
+  park: 'Parks', 'green-belt': 'Green belt', institutional: 'Schools and institutions', utility: 'Utilities',
+  road: 'Roads', 'railway-land': 'Railway land', water: 'Water bodies', village: 'Village land', reserved: 'Reserved land',
+}
+// when the database gave no nature, the words of the category are read
+const PUBLIC_LAND_TEXT = [
+  [/\bparks?\b|garden|playground/, 'Parks'],
+  [/green/, 'Green belt'],
+  [/school|college|institution/, 'Schools and institutions'],
+  [/road|rasta|paving/, 'Roads'],
+  [/railway/, 'Railway land'],
+  [/pond|water|talab/, 'Water bodies'],
+]
+
+export function publicLandKind({ nature, category } = {}) {
+  const key = String(nature ?? '').trim().toLowerCase()
+  if (PUBLIC_LAND_KINDS[key]) return PUBLIC_LAND_KINDS[key]
+  const c = text(category)
+  for (const [pattern, kind] of PUBLIC_LAND_TEXT) if (pattern.test(c)) return kind
+  return 'Other public land'
+}
+
+// Semi-finished (SFS) or Premium house, read from the category text. Both written: semi-finished is reported.
+export function plotFinish(category) {
+  const c = text(category)
+  if (/sfs|s\.f\.s|semi fin/.test(c)) return 'Semi-finished'
+  if (/premium|pre housing|diamond|pearl|platinum/.test(c)) return 'Premium'
+  return null
+}
+
+// one plot -> { category_group, category_type, finish }; row is a layout record (raw column names)
+export function derivePlotCategory(row = {}) {
+  if (row.counts_as_property === false || row.counts_as_property === 'false') {
+    return { category_group: CATEGORY_GROUPS.publicLand, category_type: publicLandKind({ nature: row.nature, category: row.category }), finish: null }
+  }
+  const { group, sub } = classifyPlotUse({
+    category: row.category, landuse: row.landusenam, propertyType: row.property_t, inferred: row.property_type_inferred, segment: row.housing_segment,
+  })
+  let categoryGroup = group
+  let type = sub
+  if (group === USE_GROUPS.notStated && (sub === UTILITY_SUB || sub === PARK_SUB)) categoryGroup = CATEGORY_GROUPS.utilities
+  if (group === USE_GROUPS.residential) {
+    if (sub === 'Residential plots') type = 'Plot (no house)'
+    else if (!SEGMENTS.has(sub)) type = 'House - group not stated'
+  }
+  return { category_group: categoryGroup, category_type: type, finish: group === USE_GROUPS.residential ? plotFinish(row.category) : null }
 }
 
 // Rows of the layout summary come grouped by category text (many variants). This clubs them: each row gets use_group and sub_use,
