@@ -7,7 +7,7 @@ import {
   getLayoutSectors,
   searchLayout,
 } from '../services/layout.service.js'
-import { getStatusPlots, getPlotRemark } from '../services/layout.service.js'
+import { getStatusPlots, getPlotRemark, getAmenities } from '../services/layout.service.js'
 import { createError } from '../utils/error.js'
 import { requiredQuery } from '../utils/request.js'
 
@@ -56,6 +56,11 @@ const listParam = (value, name) => {
     if (Array.isArray(list) && list.length <= 200 && list.every((item) => typeof item === 'string' && item.length <= 300)) return list
   } catch { /* falls to the error below */ }
   throw createError(`Query parameter "${name}" must be a JSON list of texts.`, 400)
+}
+
+// GET /api/layout/amenities -> GeoJSON points: category, name, address, phone, source (DB or OSM)
+export async function amenities(_req, res) {
+  res.json(await getAmenities())
 }
 
 // GET /api/layout/plot-remark?gid=123 -> { remark: { code, label, text, points } | null }

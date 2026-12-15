@@ -15,6 +15,8 @@ import CircleStyle from 'ol/style/Circle.js'
 import Fill from 'ol/style/Fill.js'
 import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
+import Text from 'ol/style/Text.js'
+import { AMENITY_LABEL_ZOOM, AMENITY_MIN_ZOOM, amenityColor, amenityRows } from '../config/amenities.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, NAMES_Z_INDEX } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
 import { opacityAtZoom } from '../config/zoomOpacity.js'
@@ -193,6 +195,7 @@ function MapContainer({
   roadPlotsActive = false,
   plotScope = null,
   layerDimming = {},
+  amenities = null,
   onLayerDimming,
   onLayerDimmingReset,
 }) {
@@ -205,6 +208,8 @@ function MapContainer({
   const categoryHighlightSourceRef = useRef(null)
   const roadPlotDotsSourceRef = useRef(null)
   const statusFocusSourceRef = useRef(null)
+  const amenitiesSourceRef = useRef(null)
+  const amenitiesLayerRef = useRef(null)
   const statusFocusCountRef = useRef(0)
   // a click on a status of the chart while the map is coloured by status: only that status is shown, plots filled by property type (lib/statusFocus.js)
   const statusFocus = focusedStatus({ selection: selectedLulcCategory, statusColouring: propertyStatusEnabled, layer: layers.find(({ id }) => id === 'vrindavan-layout')?.layer })
@@ -332,6 +337,26 @@ function MapContainer({
     statusFocusLayer.setZIndex(900)
     map.addLayer(statusFocusLayer)
 
+    // the amenities (schools, banks, hospitals...): small round markers from zoom 16, the name beside them from 18.5; under the plot numbers and place names
+    const amenitiesSource = new VectorSource()
+    const amenitiesLayer = new VectorLayer({
+      source: amenitiesSource,
+      className: 'amenities-layer',
+      minZoom: AMENITY_MIN_ZOOM - 0.01,
+      declutter: true,
+      visible: false,
+      style: (feature) => {
+        const zoom = map.getView().getZoom() ?? 0
+        const marker = new Style({ image: new CircleStyle({ radius: zoom >= 18 ? 7 : 5.5, fill: new Fill({ color: amenityColor(feature.get('category')) }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }) })
+        if (zoom < AMENITY_LABEL_ZOOM || !feature.get('name')) return marker
+        return [marker, new Style({ text: new Text({ text: String(feature.get('name')), font: '600 11px system-ui, sans-serif', offsetY: 15, fill: new Fill({ color: '#1c2b36' }), stroke: new Stroke({ color: '#ffffff', width: 3 }) }) })]
+      },
+    })
+    amenitiesLayer.setZIndex(860)
+    map.addLayer(amenitiesLayer)
+    amenitiesSourceRef.current = amenitiesSource
+    amenitiesLayerRef.current = amenitiesLayer
+
     const dssSource = new VectorSource()
     const dssLayer = new VectorLayer({
       source: dssSource,
@@ -395,6 +420,9 @@ function MapContainer({
         // in the status focus the layout layer is hidden (the exact shapes are drawn instead) but it still answers the click
         .filter(({ id, mapLayer }) => mapLayer?.getVisible() || (id === 'vrindavan-layout' && mapLayer && statusFocusSource.getFeatures().length > 0))
 
+      // an amenity under the click (its marker is small: a few pixels of room)
+      const amenityFeature = amenitiesLayer.getVisible() ? map.forEachFeatureAtPixel(event.pixel, (feature) => feature, { layerFilter: (layer) => layer === amenitiesLayer, hitTolerance: 6 }) : null
+
       async function readDssRecord() {
         if (!dssFeature || !selection) return null
         const response = await fetchDssWithRetry(`${apiBaseUrl}/dss/feature-details`, {
@@ -447,7 +475,7 @@ function MapContainer({
       const found = answers.filter(({ status, value }) => status === 'fulfilled' && value).map(({ value }) => value)
         // the plot is already described by its record: do not list it a second time
         .filter(({ item }) => !(plot && item.id === 'vrindavan-layout'))
-      const features = [...(plot ? [plot] : []), ...found.flatMap(({ popupFeatures }) => popupFeatures)]
+      const features = [...(amenityFeature ? [{ layerName: 'Amenity', rows: amenityRows(amenityFeature.getProperties()) }] : []), ...(plot ? [plot] : []), ...found.flatMap(({ popupFeatures }) => popupFeatures)]
       const failed = [record, ...answers].find(({ status }) => status === 'rejected')
       if (dssFeature) highlightSource.addFeature(dssFeature.clone())
       else if (focusFeature) highlightSource.addFeature(focusFeature.clone()) // the exact shape, not the rounded one from the map server
@@ -467,6 +495,8 @@ function MapContainer({
       categoryHighlightSourceRef.current = null
       roadPlotDotsSourceRef.current = null
       statusFocusSourceRef.current = null
+      amenitiesSourceRef.current = null
+      amenitiesLayerRef.current = null
       dssSourceRef.current = null
       dssLayerRef.current = null
       dssRequestRef.current?.abort()
@@ -799,6 +829,18 @@ function MapContainer({
     }
   }, [layers, visibleLayers, layerTransparency, customTransparency, layerDimming, layerFilters, focusLayers, quietNames, statusFocus, selectedLulcCategory])
 
+  // the amenities: the markers follow the data and the switch
+  useEffect(() => {
+    const source = amenitiesSourceRef.current
+    const layer = amenitiesLayerRef.current
+    if (!source || !layer || !mapInstance) return
+    source.clear()
+    if (amenities?.features?.length) {
+      source.addFeatures(new GeoJSON().readFeatures(amenities, { dataProjection: 'EPSG:4326', featureProjection: mapInstance.getView().getProjection() }))
+    }
+    layer.setVisible(Boolean(amenities?.features?.length))
+  }, [amenities, mapInstance])
+
   useEffect(() => {
     if (!mapInstance) return undefined
 
@@ -1076,6 +1118,7 @@ function MapContainer({
         statusFocus={statusFocus}
         plotOpacity={plotFillOpacity}
         dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
+        amenities={amenities}
       />
       {dssSelection && (
         <LayerOpacityControl

@@ -11,6 +11,7 @@ import { areaWithPlots } from '../lib/plotFigures.js'
 import { withOpacity } from '../lib/dssFeatureStyle.js'
 import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
 import { amrutColor, amrutSymbol, amrutPicture, AMRUT_STYLES } from '../config/amrutStyles.js'
+import { amenityCounts } from '../config/amenities.js'
 import { AMRUT_LANDUSE_LEGEND } from '../config/amrutColors.js'
 import { PUBLIC_LAND } from '../lib/layoutChart.js'
 import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
@@ -18,8 +19,10 @@ import '../style/MapLegend.css'
 
 // opacity: the plots are drawn with the dark outline and a see-through fill (the satellite shows through); a swatch given the opacity is drawn so
 // ring: the status is the plot's OUTLINE on the map (status map 'use'): the swatch is an outline in the status colour, nothing inside
-const Swatch = ({ color, missing, opacity, ring, image }) => (
-  image ? (
+const Swatch = ({ color, missing, opacity, ring, image, dot }) => (
+  dot ? (
+    <span className="map-legend__swatch map-legend__swatch--dot" style={{ backgroundColor: color }} />
+  ) : image ? (
     <img className="map-legend__swatch map-legend__swatch--picture" src={image} alt="" />
   ) : ring ? (
     <span className="map-legend__swatch map-legend__swatch--ring" style={{ borderColor: color }} />
@@ -31,9 +34,9 @@ const Swatch = ({ color, missing, opacity, ring, image }) => (
   )
 )
 
-const Row = ({ color, missing, label, count, opacity, ring, image }) => (
+const Row = ({ color, missing, label, count, opacity, ring, image, dot }) => (
   <div className="map-legend__row">
-    <Swatch color={color} missing={missing} opacity={opacity} ring={ring} image={image} />
+    <Swatch color={color} missing={missing} opacity={opacity} ring={ring} image={image} dot={dot} />
     <span>{label}</span>
     {count != null && <b>{count.toLocaleString('en-IN')}</b>}
   </div>
@@ -202,9 +205,21 @@ function MasterplanLegend() {
 
 // plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
 // config/overlaySymbols.js, other cities' layers use the picture the map server provides.
-function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity, statusFocus = '' }) {
+function AmenitiesLegend({ collection }) {
+  const counts = amenityCounts(collection)
+  if (!counts.length) return null
+  return (
+    <section className="map-legend__section" aria-label="Amenities">
+      <em>Amenities (shown when zoomed in)</em>
+      {counts.map(({ category, color, count }) => <Row key={category} label={category} color={color} count={count} dot />)}
+      {collection.features.some(({ properties }) => properties.source === 'OSM') && <p className="map-legend__focus">Some are from OpenStreetMap (© OpenStreetMap contributors).</p>}
+    </section>
+  )
+}
+
+function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity, statusFocus = '', amenities = null }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
-  if (!plots && !items.length && !dss && !showMasterplan) return null
+  if (!plots && !items.length && !dss && !showMasterplan && !amenities) return null
   const showCadastral = items.some(({ id }) => id === 'vrindavan-village-cadastral')
   const lines = items.filter(({ id }) => OVERLAY_SYMBOLS[id] && id !== 'vrindavan-village-cadastral')
   const showLanduse = items.some(({ id }) => id === 'vrindavan-landuse')
@@ -222,6 +237,7 @@ function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpa
           {showLanduse && <LanduseLegend />}
           {showCadastral && <CadastralLegend />}
           {showMasterplan && <MasterplanLegend />}
+          {amenities && <AmenitiesLegend collection={amenities} />}
           {lines.length > 0 && (
             <section className="map-legend__section" aria-label="Boundaries and routes">
               <em>Boundaries and routes</em>

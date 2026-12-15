@@ -8,7 +8,7 @@ import {
 } from '../repositories/layout.repository.js'
 
 export { checkDatabaseConnection, getLayoutChartData, getLanduseChartData }
-export { getStatusPlots, getPlotRemark } from '../repositories/layout.repository.js'
+export { getStatusPlots, getPlotRemark, getAmenities } from '../repositories/layout.repository.js'
 
 export function getLayoutSchemes() {
   return getDistinctLayoutValues(layoutColumns.scheme)

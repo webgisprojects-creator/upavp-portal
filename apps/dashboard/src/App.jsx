@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Layers, LayoutDashboard, Map as MapIcon, Sli
 import { STATUS_STYLE_NAME } from './config/statusMapStyle.js'
 import { PROPERTY_TYPE_LABEL } from './config/fieldNames.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { API_BASE } from './lib/paths.js'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
 import { DEFAULT_VIEW, viewFocus, viewQuietNames, viewVisibility } from './config/mapViews.js'
@@ -167,6 +168,18 @@ function App() {
   const [visibleLayers, setVisibleLayers] = useState(() => (city === 'lucknow' ? viewVisibility(DEFAULT_VIEW, Object.keys(defaultVisibility(city))) : defaultVisibility(city)))
   const [activeView, setActiveView] = useState(city === 'lucknow' ? DEFAULT_VIEW : 'custom')
   const [lastSwitchedOn, setLastSwitchedOn] = useState(null)
+  // the amenities of the Yojana (schools, banks, hospitals...): one switch, on by default; small markers that only show when zoomed in
+  const [amenities, setAmenities] = useState(null)
+  const [amenitiesVisible, setAmenitiesVisible] = useState(true)
+  useEffect(() => {
+    if (city !== 'lucknow') return undefined
+    const controller = new AbortController()
+    fetch(`${API_BASE}/layout/amenities`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((collection) => { if (collection?.features) setAmenities(collection) })
+      .catch(() => {}) // without them the map is as before
+    return () => controller.abort()
+  }, [city])
   const quietNames = useMemo(() => viewQuietNames(activeView), [activeView])
   // the layer(s) that matter now are drawn in front of the others of their kind (config/layerOrder.js)
   const focusLayers = useMemo(() => (activeView === 'custom' ? (lastSwitchedOn ? [lastSwitchedOn] : []) : viewFocus(activeView)), [activeView, lastSwitchedOn])
@@ -498,6 +511,7 @@ function App() {
             />
           ) : (
             <CityLayerPanel
+              amenities={city === 'lucknow' && amenities ? { collection: amenities, visible: amenitiesVisible, onToggle: () => setAmenitiesVisible((on) => !on) } : null}
               city={city}
               layers={panelLayers}
               planningLayers={panelPlanningLayers}
@@ -538,6 +552,7 @@ function App() {
             {rightOpen ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}
           </button>
           <MapContainer
+            amenities={city === 'lucknow' && amenitiesVisible ? amenities : null}
             basemap={basemap}
             placeNames={placeNames}
             city={city}

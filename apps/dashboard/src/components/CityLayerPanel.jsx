@@ -192,6 +192,7 @@ function CityLayerPanel({
   onLayerTransparencyChange,
   onLayerTransparencyReset,
   layoutScope,
+  amenities = null,
 }) {
   // the layers of the city in groups an officer thinks in; a city without descriptions gets one plain group
   const all = [...planningLayers, ...layers].sort((a, b) => drawOrder(b.id) - drawOrder(a.id))
@@ -252,6 +253,18 @@ function CityLayerPanel({
           </section>
         )
       })}
+      {amenities && (
+        <section className="layer-group" aria-label="Amenities">
+          <header className="layer-group__head">
+            <h2>Amenities</h2>
+            <span className="layer-group__count">{amenities.collection.features.length}</span>
+          </header>
+          <label className="layer-panel__layer layer-card__option">
+            <input type="checkbox" checked={amenities.visible} onChange={amenities.onToggle} />
+            <span>Schools, banks, hospitals, post offices... <em>(small markers, shown when zoomed in)</em></span>
+          </label>
+        </section>
+      )}
     </aside>
   )
 }
