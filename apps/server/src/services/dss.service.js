@@ -25,7 +25,7 @@ const SOURCE_FILTER_FIELDS = {
   sourceLandUse: 'landusenam',
   sourcePropertyT: 'property_t',
   sourcePropertyCo: 'propertyco',
-  sourceHousingSegment: 'housing_segment',
+  sourceHousingSegment: 'housing_group', // housing_segment (EWS / LIG / MIG / HIG) plus "Group Housing", worked out per plot in toPreparedRows
   categoryGroup: 'category_group', // derived per plot (utils/plotUse.js), not a database column
   categoryType: 'category_type',
   finish: 'finish',
@@ -246,7 +246,9 @@ function normalizePage(value, label, defaultValue, maximum) {
 function toPreparedRows(rawRows) {
   return rawRows.map((record) => {
     // category group / type / finish are worked out here, once per plot, from the category text and land use
-    const raw = { ...record, ...derivePlotCategory(record) }
+    const derived = derivePlotCategory(record)
+    // the Housing group list: EWS / LIG / MIG / HIG as recorded, and the Group Housing plots, which have no housing segment (128 plots)
+    const raw = { ...record, ...derived, housing_group: record.housing_segment || (derived.category_group === 'Group housing' ? 'Group Housing' : null) }
     const classification = classifyLayoutRecord(raw)
     // lucknow.category_nature decides, per plot, what is public land: drawn and listed, never counted as property
     classification.countsAsProperty = raw.counts_as_property !== 'false'

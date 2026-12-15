@@ -35,7 +35,7 @@ const PAYMENT_RANGE_MODES = [
 ]
 const SOURCE_COLUMN_FILTERS = [
   ['sourceBlock', 'Block'],
-  ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
+  ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG / Group Housing)'],
   ['categoryGroup', 'Category group'],
   ['categoryType', 'Category type'],
   ['finish', 'Finish'],

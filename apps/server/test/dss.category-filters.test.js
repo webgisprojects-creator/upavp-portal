@@ -84,3 +84,19 @@ test('the right panel counts public land too: status chart and scheme summary ad
   assert.equal(result.kpis.propertyParcelCount, 5)                                    // the cards keep the split
   assert.equal(result.kpis.publicLandParcelCount, 2)
 })
+
+test('the Housing group list has Group Housing as its own option, taken out of "Not recorded"', async () => {
+  const row = (gid, props) => ({ gid: String(gid), plot_no_: `P${gid}`, scheme: 'V', sector: 'S1', status: 'Alloted', counts_as_property: 'true', ...props })
+  const rows = [
+    row(1, { category: 'E.W.S. 18/40 TYPE HOUSE', housing_segment: 'EWS' }),
+    row(2, { category: 'GROUP HOUSING' }), row(3, { category: 'GROUP HOUSING' }),
+    row(4, { category: 'COMMERCIAL PLOT' }),
+  ]
+  const options = await createService(rows).getFilterOptions({ analysisId: 'layout-parcels', filters: {} })
+  const count = (label) => options.sourceValues.sourceHousingSegment.find((o) => o.label === label)?.count
+  assert.equal(count('EWS'), 1)
+  assert.equal(count('Group Housing'), 2)
+  assert.equal(count('Not recorded'), 1)
+  const only = await createService(rows).query({ analysisId: 'layout-parcels', filters: { sourceHousingSegment: 'Group Housing' } })
+  assert.equal(only.counts.spatialFeatureCount, 2)
+})
