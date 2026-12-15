@@ -26,6 +26,7 @@ export function dssRows(record) {
     [LAND_USE_LABEL, record.mainCategory],
     [PROPERTY_TYPE_LABEL, source.property_t],
     ['Category', source.category || source.category_1],
+    ['Housing group', source.housing_group], // EWS / LIG / MIG / HIG / Group Housing, only when the plot has one
     ['Allotment status', source.status],
     ['Unique property ID', source.uniqueprop],
     ['Property cost', money(record.propertyCost)],

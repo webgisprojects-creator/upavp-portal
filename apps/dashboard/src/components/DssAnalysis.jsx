@@ -73,7 +73,7 @@ const COLUMN_LABELS = {
   'sourceValues.gid': 'Record', 'sourceValues.plot_no_': 'Plot number', 'sourceValues.scheme': 'Scheme', 'sourceValues.sector': 'Sector',
   'sourceValues.property_n': 'Property number', 'sourceValues.uniqueprop': 'Property ID', 'sourceValues.enclavena': 'Enclave',
   'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category (as typed)', 'sourceValues.category_1': 'Sub-category (as typed)',
-  'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
+  'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.housing_group': 'Housing group', 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
   'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
   remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
   'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)', 'sourceValues.plot_area_m2': 'Measured plot area (sq. m)', 'sourceValues.main_road_width_m': 'Main road width (m)',

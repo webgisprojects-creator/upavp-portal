@@ -10,6 +10,7 @@ const reportColumns = [
   { key: 'sourceValues.category', label: 'category' },
   { key: 'sourceValues.category_1', label: 'category_1' },
   { key: 'sourceValues.landusenam', label: 'landusenam' },
+  { key: 'sourceValues.housing_group', label: 'housing_group' },
   { key: 'sourceValues.property_t', label: 'property_t' },
   { key: 'sourceValues.propertyt', label: 'propertyt' },
   { key: 'sourceValues.propertyco', label: 'propertyco' },

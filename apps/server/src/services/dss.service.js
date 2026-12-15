@@ -397,6 +397,7 @@ function toReportRecord(row) {
     ...getPaymentDetails(raw),
     sourceValues: {
       ...classification.sourceValues,
+      housing_group: raw.housing_group, // EWS / LIG / MIG / HIG / Group Housing: the same value the Housing group filter uses
       propertyco: raw.propertyco,
       paidamount: raw.paidamount,
       area: raw.area,

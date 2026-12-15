@@ -100,3 +100,15 @@ test('the Housing group list has Group Housing as its own option, taken out of "
   const only = await createService(rows).query({ analysisId: 'layout-parcels', filters: { sourceHousingSegment: 'Group Housing' } })
   assert.equal(only.counts.spatialFeatureCount, 2)
 })
+
+test('the table, the export and the plot details carry the Housing group, Group Housing included', async () => {
+  const rows = [
+    { gid: '1', plot_no_: 'A1', scheme: 'V', sector: 'S1', status: 'Alloted', counts_as_property: 'true', category: 'E.W.S. 18/40 TYPE HOUSE', housing_segment: 'EWS' },
+    { gid: '2', plot_no_: 'A2', scheme: 'V', sector: 'S1', status: 'Alloted', counts_as_property: 'true', category: 'GROUP HOUSING' },
+    { gid: '3', plot_no_: 'A3', scheme: 'V', sector: 'S1', status: 'Alloted', counts_as_property: 'true', category: 'COMMERCIAL PLOT' },
+  ]
+  const result = await createService(rows).query({ analysisId: 'layout-parcels', filters: {} })
+  assert.ok(result.analysis.reportColumns.some(({ key }) => key === 'sourceValues.housing_group'))
+  const byPlot = Object.fromEntries(result.records.items.map((r) => [r.plotNumber, r.sourceValues.housing_group]))
+  assert.deepEqual(byPlot, { A1: 'EWS', A2: 'Group Housing', A3: null })
+})
