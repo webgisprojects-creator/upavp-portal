@@ -205,25 +205,25 @@ function MasterplanLegend() {
 
 // plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
 // config/overlaySymbols.js, other cities' layers use the picture the map server provides.
-function AmenitiesLegend({ collection }) {
+function AmenitiesLegend({ collection, focus = '', onFocus }) {
   const counts = amenityCounts(collection)
   if (!counts.length) return null
   return (
     <section className="map-legend__section" aria-label="Amenities">
       <em>Amenities</em>
       {counts.map(({ category, count }) => (
-        <div className="map-legend__row" key={category}>
+        <button type="button" className={`map-legend__row map-legend__row--button${focus === category ? ' map-legend__row--active' : ''}`} key={category} aria-pressed={focus === category} title={focus === category ? 'Click to clear the highlight' : `Highlight all ${category} on the map`} onClick={() => onFocus?.(category)}>
           <img className="map-legend__icon" src={amenityIconUrl(category)} alt="" width="18" height="18" />
           <span>{category}</span>
           <b>{count.toLocaleString('en-IN')}</b>
-        </div>
+        </button>
       ))}
       {collection.features.some(({ properties }) => properties.source === 'OSM') && <p className="map-legend__focus">Some are from OpenStreetMap (© OpenStreetMap contributors).</p>}
     </section>
   )
 }
 
-function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity, statusFocus = '', amenities = null }) {
+function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity, statusFocus = '', amenities = null, amenityFocus = '', onAmenityFocus }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan && !amenities) return null
   const showCadastral = items.some(({ id }) => id === 'vrindavan-village-cadastral')
@@ -243,7 +243,7 @@ function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpa
           {showLanduse && <LanduseLegend />}
           {showCadastral && <CadastralLegend />}
           {showMasterplan && <MasterplanLegend />}
-          {amenities && <AmenitiesLegend collection={amenities} />}
+          {amenities && <AmenitiesLegend collection={amenities} focus={amenityFocus} onFocus={onAmenityFocus} />}
           {lines.length > 0 && (
             <section className="map-legend__section" aria-label="Boundaries and routes">
               <em>Boundaries and routes</em>

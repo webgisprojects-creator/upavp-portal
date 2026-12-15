@@ -113,3 +113,8 @@
   color: #12456f;
   font-weight: 600;
 }
+
+/* a kind of amenity in the legend: click to highlight all of them on the map */
+.map-legend__row--button { width: 100%; background: none; border: 0; border-radius: 6px; padding: 3px 4px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.map-legend__row--button:hover { background: #eef3f7; }
+.map-legend__row--active, .map-legend__row--active:hover { background: #fff1c2; outline: 2px solid #ff6f00; }
