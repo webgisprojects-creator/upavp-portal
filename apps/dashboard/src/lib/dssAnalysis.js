@@ -121,13 +121,16 @@ export function buildDssRequest(filters, page = 1, pageSize = 25) {
   }
 }
 
-// The options of every filter are counted with all the OTHER choices applied, the payment group included: choosing "Paid 0% to 25%"
-// narrows the schemes, sectors, statuses... like any other choice. Only a CUSTOM payment range is left out: it is typed into boxes, and
-// counting the options again at every keystroke (and on half-typed numbers) would be wasteful and confusing.
-export function buildDssFilterOptionsRequest(filters) {
-  const requestFilters = filters.paymentStatus === 'custom'
-    ? { ...filters, paymentStatus: '', paymentRangeBy: '', paymentRangeMin: '', paymentRangeMax: '' }
-    : filters
+// The options of every filter are counted with all the OTHER choices applied, the payment choice included: choosing "Paid 0% to 25%" or a
+// custom range narrows the schemes, sectors, statuses... like any other choice. A custom range is typed into boxes, so it counts only once it
+// is APPLIED (the boxes may be half typed, and a half typed range is not a valid request): `applied` holds the filters that were applied.
+export function buildDssFilterOptionsRequest(filters, applied = filters) {
+  let requestFilters = filters
+  if (filters.paymentStatus === 'custom') {
+    requestFilters = applied?.paymentStatus === 'custom'
+      ? { ...filters, paymentRangeBy: applied.paymentRangeBy, paymentRangeMin: applied.paymentRangeMin, paymentRangeMax: applied.paymentRangeMax }
+      : { ...filters, paymentStatus: '', paymentRangeBy: '', paymentRangeMin: '', paymentRangeMax: '' }
+  }
   const { analysisId, filters: normalizedFilters } = buildDssRequest(requestFilters, 1, 25)
   return { analysisId, filters: normalizedFilters }
 }

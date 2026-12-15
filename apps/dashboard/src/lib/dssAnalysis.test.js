@@ -88,17 +88,17 @@ describe('DSS selection helpers', () => {
     })
   })
 
-  it('leaves a custom payment range out of filter-option requests (it is typed, not chosen)', () => {
-    expect(buildDssFilterOptionsRequest({
-      analysisId: 'layout-parcels',
-      scheme: 'Vrindavan',
-      paymentStatus: 'custom',
-      paymentRangeBy: 'remainingAmount',
-      paymentRangeMin: '',
-      paymentRangeMax: '',
-    })).toEqual({
+  it('counts a custom payment range once it is applied, not while it is typed', () => {
+    const typed = { analysisId: 'layout-parcels', scheme: 'Vrindavan', paymentStatus: 'custom', paymentRangeBy: 'paidPercentage', paymentRangeMin: '3', paymentRangeMax: '' }
+    // nothing applied yet: the half typed range is left out (it would not even be a valid request)
+    expect(buildDssFilterOptionsRequest(typed, { analysisId: 'layout-parcels', scheme: 'Vrindavan' })).toEqual({
       analysisId: 'layout-parcels',
       filters: { scheme: 'Vrindavan' },
+    })
+    // a range was applied: the options are counted with it, whatever is typed in the boxes now
+    const applied = { ...typed, paymentRangeMin: '30', paymentRangeMax: '60' }
+    expect(buildDssFilterOptionsRequest(typed, applied).filters).toMatchObject({
+      scheme: 'Vrindavan', paymentStatus: 'custom', paymentRangeBy: 'paidPercentage', paymentRangeMin: 30, paymentRangeMax: 60,
     })
   })
 

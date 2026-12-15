@@ -32,8 +32,8 @@ export function useDssAnalysis(city, enabled) {
   const [draftFilters, setDraftFilters] = useState(DEFAULT_DSS_FILTERS)
   const [filterOptionsState, setFilterOptionsState] = useState({ requestKey: '', options: null, error: '' })
   const filterOptionsRequest = useMemo(
-    () => buildDssFilterOptionsRequest(draftFilters),
-    [draftFilters],
+    () => buildDssFilterOptionsRequest(draftFilters, request.filters), // a custom payment range counts once it is applied
+    [draftFilters, request.filters],
   )
   const filterOptionsRequestKey = JSON.stringify(filterOptionsRequest)
   const isAvailable = enabled && city === 'lucknow'
