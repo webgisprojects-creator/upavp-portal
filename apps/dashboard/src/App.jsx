@@ -625,7 +625,7 @@ function App() {
                     ? 'Layout by Property Status'
                     : zoomLevel >= 16
                       ? `Area by ${PROPERTY_TYPE_LABEL}`
-                      : 'Area by Scheme Name'
+                      : 'Area of Plots by Scheme Name'
                   : 'LULC by class'
               }
               selectedCategory={selectedLulcCategory}
