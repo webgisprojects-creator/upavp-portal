@@ -492,7 +492,8 @@ function buildCharts(rows, analysis) {
     administrativeStatus: {
       title: 'Allotment status',
       type: 'donut',
-      groups: buildSourceValueGroups(propertyRows(rows), 'status', 'sourceStatus', ({ classification }) => (
+      // every selected plot, public land too (parks, schools, roads...): the right panel adds up to the same total as the table. The cards on top show the split.
+      groups: buildSourceValueGroups(rows, 'status', 'sourceStatus', ({ classification }) => (
         classification.administrativeStatus.key
       )),
     },
@@ -531,7 +532,8 @@ function buildCharts(rows, analysis) {
 
 function buildSchemeSummary(rows) {
   const schemes = new Map()
-  for (const row of propertyRows(rows)) {
+  // every selected plot, public land too: the same total as the table and the other charts
+  for (const row of rows) {
     const name = String(row.raw.scheme ?? '').trim() || 'Unspecified'
     const summary = schemes.get(name) ?? { name, allotted: 0, vacant: 0, other: 0, unknown: 0, total: 0 }
     summary[row.classification.administrativeStatus.key] += 1

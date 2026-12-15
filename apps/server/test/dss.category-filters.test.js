@@ -71,3 +71,16 @@ test('the new filters narrow the plots of a query', async () => {
   const all = await service.query({ analysisId: 'layout-parcels', filters: {} })
   assert.equal(all.counts.sourceRecordCount, PROPERTY_TOTAL + PUBLIC_TOTAL)
 })
+
+test('the right panel counts public land too: status chart and scheme summary add up to every plot, the cards keep the split', async () => {
+  const rows = [
+    ...Array.from({ length: 5 }, (_, i) => ({ gid: String(i + 1), plot_no_: `P${i}`, scheme: 'Vrindavan', sector: 'S1', status: i < 3 ? 'Alloted' : 'Vacant', counts_as_property: 'true', category: 'COMMERCIAL PLOT' })),
+    ...Array.from({ length: 2 }, (_, i) => ({ gid: String(10 + i), plot_no_: null, scheme: 'Vrindavan', sector: 'S1', status: null, counts_as_property: 'false', nature: 'park' })),
+  ]
+  const result = await createService(rows).query({ analysisId: 'layout-parcels', filters: {} })
+  const status = result.charts.find(({ id }) => id === 'administrativeStatus')
+  assert.equal(status.groups.reduce((total, { count }) => total + count, 0), 7)       // 5 property + 2 public land
+  assert.equal(result.schemeSummary.reduce((total, { total: n }) => total + n, 0), 7)
+  assert.equal(result.kpis.propertyParcelCount, 5)                                    // the cards keep the split
+  assert.equal(result.kpis.publicLandParcelCount, 2)
+})
