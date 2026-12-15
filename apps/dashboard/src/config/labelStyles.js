@@ -5,6 +5,7 @@
 //   <style>_labels  its names only: all layers' names are asked for in ONE request that is drawn above all shapes; the map server
 //                   places them together and a higher label priority (set in those styles) wins when two names want the same spot.
 // layer id -> the layer's usual style (when the viewer asks for none) and its names-only style
+import { amrutStyle } from './amrutStyles.js'
 export const LABELLED = {
   'vrindavan-layout': { base: 'Planning:vrindavan_layout_default', labels: 'Planning:vrindavan_layout_labels' },
   'vrindavan-roads': { base: 'Planning:vr_roads', labels: 'Planning:vr_roads_labels' },
@@ -12,8 +13,8 @@ export const LABELLED = {
   'vrindavan-village-boundary': { base: 'Planning:vr_village_boundary', labels: 'Planning:vr_village_boundary_labels' },
   'vrindavan-scheme-boundary': { base: 'Planning:vr_scheme_boundary', labels: 'Planning:vr_scheme_boundary_labels' },
   'vrindavan-village-cadastral': { base: 'Planning:vr_cadastral_village', labels: 'Planning:vr_cadastral_village_labels' },
-  'vrindavan-landuse': { base: 'Planning:vr_landuse', labels: 'Planning:vr_landuse_labels' },
-  'vrindavan-masterplan-2031': { base: 'Planning:masterplan2031_lucknow_v2', labels: 'Planning:masterplan2031_lucknow_v2_labels' },
+  'vrindavan-landuse': { base: amrutStyle('Planning:vr_landuse'), labels: 'Planning:vr_landuse_labels' },
+  'vrindavan-masterplan-2031': { base: amrutStyle('Planning:masterplan2031_lucknow_v2'), labels: 'Planning:masterplan2031_lucknow_v2_labels' }, // the names style is the same for both
 }
 
 // the style to ask for when drawing a layer's shapes (layers without names keep the style they had)

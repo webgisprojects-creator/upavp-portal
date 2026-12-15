@@ -10,6 +10,7 @@ import UseBreakdown from './UseBreakdown.jsx'
 import { areaWithPlots } from '../lib/plotFigures.js'
 import { withOpacity } from '../lib/dssFeatureStyle.js'
 import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
+import { amrutColor } from '../config/amrutStyles.js'
 import { PUBLIC_LAND } from '../lib/layoutChart.js'
 import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import '../style/MapLegend.css'
@@ -123,10 +124,10 @@ function LanduseLegend() {
       {groups.map((group) => (
         <details key={group} className="map-legend__group">
           <summary>
-            <Swatch color={LANDUSE_CLASSES.find((item) => item.group === group).color} />
+            <Swatch color={(({ value, color }) => amrutColor('landuse', value, color))(LANDUSE_CLASSES.find((item) => item.group === group))} />
             <span>{group}</span>
           </summary>
-          {LANDUSE_CLASSES.filter((item) => item.group === group).map(({ value, color }) => <Row key={value} label={value} color={color} />)}
+          {LANDUSE_CLASSES.filter((item) => item.group === group).map(({ value, color }) => <Row key={value} label={value} color={amrutColor('landuse', value, color)} />)}
         </details>
       ))}
       <Row label={LANDUSE_NOT_RECORDED.label} color={LANDUSE_NOT_RECORDED.color} missing />
@@ -162,10 +163,10 @@ function MasterplanLegend() {
       {MASTERPLAN_GROUPS.map((group) => (
         <details key={group.id} className="map-legend__group">
           <summary>
-            <Swatch color={group.classes[0][1]} />
+            <Swatch color={amrutColor('masterplan', group.classes[0][0], group.classes[0][1])} />
             <span>{group.label}</span>
           </summary>
-          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={color} />)}
+          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={amrutColor('masterplan', value, color)} />)}
         </details>
       ))}
     </section>
