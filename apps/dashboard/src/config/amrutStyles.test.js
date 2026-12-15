@@ -5,10 +5,11 @@ import { MASTERPLAN_GROUPS } from './masterplanClasses.js'
 import { LANDUSE_CLASSES } from './landuseClasses.js'
 
 describe('AMRUT colours', () => {
-  it('are off until the styles are published: nothing changes', () => {
-    expect(AMRUT_STYLES).toBe(false)
-    expect(amrutColor('masterplan', 'Residential', '#ffe45c')).toBe('#ffe45c')
-    expect(amrutStyle('Planning:vr_landuse')).toBe('Planning:vr_landuse')
+  it('are on, and switching them off gives the usual colours and styles back', () => {
+    expect(AMRUT_STYLES).toBe(true)
+    expect(amrutColor('masterplan', 'Residential', '#ffe45c', false)).toBe('#ffe45c')
+    expect(amrutStyle('Planning:vr_landuse', false)).toBe('Planning:vr_landuse')
+    expect(amrutStyle('Planning:vr_landuse')).toBe('Planning:vr_landuse_amrut')
   })
   it('switch the colour and the style name together when on', () => {
     expect(amrutColor('masterplan', 'Residential', '#ffe45c', true)).toBe('#e6e400')
