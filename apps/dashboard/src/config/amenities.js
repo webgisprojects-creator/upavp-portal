@@ -7,7 +7,7 @@ import { AMENITY_ICON_FILE, AMENITY_DEFAULT_ICON } from './amenityIcons.js'
 // published by infra/geoserver-local/publish-amenities-layer.py. Switch it on only after that script has run.
 export const AMENITIES_FROM_GEOSERVER = true
 export const AMENITY_LAYER = { id: 'vrindavan-amenities', name: 'Amenities', layer: 'Planning:vrindavan_amenities' }
-export const AMENITY_MIN_ZOOM = 16        // markers appear from here
+export const AMENITY_MIN_ZOOM = 12        // markers appear from here
 export const AMENITY_LABEL_ZOOM = 18.5    // the name is written beside the marker from here
 export const AMENITY_CATEGORIES = {
   'Education': '#312f7e',
@@ -31,7 +31,7 @@ export const AMENITY_CATEGORIES = {
   'Graveyard': '#7b858f',
 }
 // icon size in pixels at a zoom: 12 px at zoom 16, 15 at 17, 19 at 18, 24 at 19, 30 from 20 (the SLD of geoserver/tools/make_amenity_assets.py uses the same steps)
-export const amenityIconSize = (zoom) => (zoom >= 20 ? 30 : zoom >= 19 ? 24 : zoom >= 18 ? 19 : zoom >= 17 ? 15 : 12)
+export const amenityIconSize = (zoom) => (zoom >= 20 ? 30 : zoom >= 19 ? 24 : zoom >= 18 ? 19 : zoom >= 17 ? 15 : zoom >= 16 ? 12 : 10)
 // the picture of a kind (the same SVG file the map server draws), for the checkboxes and the legend
 const ICONS = import.meta.glob('../assets/amenities/*.svg', { eager: true, query: '?url', import: 'default' })
 export const amenityIconUrl = (category) => ICONS[`../assets/amenities/${AMENITY_ICON_FILE[category] ?? AMENITY_DEFAULT_ICON}.svg`]

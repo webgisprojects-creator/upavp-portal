@@ -210,7 +210,7 @@ function AmenitiesLegend({ collection }) {
   if (!counts.length) return null
   return (
     <section className="map-legend__section" aria-label="Amenities">
-      <em>Amenities (shown when zoomed in)</em>
+      <em>Amenities</em>
       {counts.map(({ category, count }) => (
         <div className="map-legend__row" key={category}>
           <img className="map-legend__icon" src={amenityIconUrl(category)} alt="" width="18" height="18" />
