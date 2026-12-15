@@ -10,15 +10,17 @@ import UseBreakdown from './UseBreakdown.jsx'
 import { areaWithPlots } from '../lib/plotFigures.js'
 import { withOpacity } from '../lib/dssFeatureStyle.js'
 import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
-import { amrutColor } from '../config/amrutStyles.js'
+import { amrutColor, amrutSymbol } from '../config/amrutStyles.js'
 import { PUBLIC_LAND } from '../lib/layoutChart.js'
 import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import '../style/MapLegend.css'
 
 // opacity: the plots are drawn with the dark outline and a see-through fill (the satellite shows through); a swatch given the opacity is drawn so
 // ring: the status is the plot's OUTLINE on the map (status map 'use'): the swatch is an outline in the status colour, nothing inside
-const Swatch = ({ color, missing, opacity, ring }) => (
-  ring ? (
+const Swatch = ({ color, missing, opacity, ring, image }) => (
+  image ? (
+    <img className="map-legend__swatch map-legend__swatch--picture" src={image} alt="" />
+  ) : ring ? (
     <span className="map-legend__swatch map-legend__swatch--ring" style={{ borderColor: color }} />
   ) : (
     <span
@@ -28,9 +30,9 @@ const Swatch = ({ color, missing, opacity, ring }) => (
   )
 )
 
-const Row = ({ color, missing, label, count, opacity, ring }) => (
+const Row = ({ color, missing, label, count, opacity, ring, image }) => (
   <div className="map-legend__row">
-    <Swatch color={color} missing={missing} opacity={opacity} ring={ring} />
+    <Swatch color={color} missing={missing} opacity={opacity} ring={ring} image={image} />
     <span>{label}</span>
     {count != null && <b>{count.toLocaleString('en-IN')}</b>}
   </div>
@@ -160,13 +162,14 @@ function MasterplanLegend() {
   return (
     <section className="map-legend__section" aria-label="Masterplan 2031 land use">
       <em>Masterplan 2031: proposed land use</em>
+      {amrutSymbol('Residential') && <p className="map-legend__focus">Symbols as in the AMRUT standard. The pattern is drawn on the map when you zoom in.</p>}
       {MASTERPLAN_GROUPS.map((group) => (
         <details key={group.id} className="map-legend__group">
           <summary>
-            <Swatch color={amrutColor('masterplan', group.classes[0][0], group.classes[0][1])} />
+            <Swatch color={amrutColor('masterplan', group.classes[0][0], group.classes[0][1])} image={amrutSymbol(group.classes[0][0])} />
             <span>{group.label}</span>
           </summary>
-          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={amrutColor('masterplan', value, color)} />)}
+          {group.classes.map(([value, color, name]) => <Row key={value} label={name ?? value} color={amrutColor('masterplan', value, color)} image={amrutSymbol(value)} />)}
         </details>
       ))}
     </section>

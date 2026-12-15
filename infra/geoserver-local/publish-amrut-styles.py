@@ -1,8 +1,9 @@
-# Publish FOUR NEW styles (AMRUT colours): masterplan2031_lucknow_amrut(_geom) and vr_landuse_amrut(_geom). Nothing else is touched:
+# Publish FOUR NEW styles (AMRUT colours) and the pattern pictures they use (workspace Planning, styles/amrut/<code>.png): masterplan2031_lucknow_amrut(_geom) and vr_landuse_amrut(_geom). Nothing else is touched:
 # no live style is replaced, no layer's default style changes, the labels styles stay. Each new style is only OFFERED on its layer.
 # After it is published and the pictures look right, set AMRUT_STYLES = true in apps/dashboard/src/config/amrutStyles.js and release.
 # Undo: set AMRUT_STYLES back to false, then delete the four styles (GeoServer admin: Styles, or REST DELETE /rest/workspaces/Planning/styles/<name>).
 #
+#   scp -r geoserver/amrut/tiles db-primary:/tmp/upavp_styles/   (only the pictures the Masterplan style names are uploaded)
 #   scp geoserver/styles/planning/{masterplan2031_lucknow_amrut,masterplan2031_lucknow_amrut_geom,vr_landuse_amrut,vr_landuse_amrut_geom}.sld infra/geoserver-local/publish-amrut-styles.py db-primary:/tmp/upavp_styles/
 #   ssh db-primary "cd /tmp/upavp_styles && sudo python3 publish-amrut-styles.py"
 import base64, json, os, urllib.error, urllib.parse, urllib.request
@@ -29,6 +30,15 @@ def picture(layer, style, bbox):
     r = urllib.request.urlopen(urllib.request.Request(GS + '/Planning/wms?' + q, headers={'Authorization': AUTH}), timeout=120)
     return r.headers.get('content-type', ''), r.read()
 
+# the pattern pictures: the symbols of the standard, one file per sub-class that has a pattern (resource folder of the workspace's styles)
+import re
+used = sorted(set(re.findall(r'amrut/([0-9-]+)\.png', open(os.path.join(HERE, 'masterplan2031_lucknow_amrut_geom.sld'), encoding='utf-8').read())))
+for code in used:
+    png = open(os.path.join(HERE, 'tiles', code + '.png'), 'rb').read()
+    status = call('PUT', '/rest/resource/workspaces/Planning/styles/amrut/%s.png' % code, png, 'image/png')[0]
+    if status not in (200, 201):
+        raise SystemExit('picture upload failed: %s HTTP %s' % (code, status))
+print('uploaded', len(used), 'pattern pictures')
 for layer, names, live_style, new_style, bbox in PLAN:
     for name in names:
         sld = open(os.path.join(HERE, name + '.sld'), 'rb').read()

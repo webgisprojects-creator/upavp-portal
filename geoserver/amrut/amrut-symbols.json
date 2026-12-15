@@ -1,2237 +1,2641 @@
 {
- "source": "Formulation of GIS based Master Plan for AMRUT Cities - Design & Standards, Table 10 (pp.16-22) and Table 9",
- "method": "swatch colours sampled from the rendered PDF pages (dominant non-white, non-black pixel colour); hatch patterns of the sub-classes used by the Masterplan were read by eye",
+ "source": "AMRUT Design & Standards, Table 10 (PDF pp.27-33) and Table 9 (p.26); symbols cut from the PDF by geoserver/tools/extract_amrut_swatches.py",
+ "method": "swatches/ = the symbols as printed; tiles/ = the same with white made transparent (the map pattern); class colour = the flat symbol of the class (Mixed = mean of Residential and Commercial, Recreational = Park, Water Bodies = Lake, Others = neutral grey)",
  "classColors": {
-  "Slum": "#dac499",
-  "Rural": "#ce411b",
-  "Educational": "#004d93",
-  "State Govt. Property": "#e0b265",
-  "Solid Waste Management": "#959da5",
-  "Transportation": "#927846",
-  "Central Govt. Property": "#e1b366",
-  "Communication": "#f09621",
-  "Health Services": "#004c93",
-  "Green Areas": "#009e46",
-  "Wastelands": "#ce497d",
-  "Traffic related": "#45b440",
-  "Heritage": "#5bb765",
-  "Commercial": "#ec755d",
-  "Eco-Sensitive Areas": "#dee0e6",
-  "Wetlands": "#005fa4",
+  "Water Bodies": "#34bee9",
   "Residential": "#e6e400",
-  "Public & Semi-public": "#0073b5",
-  "Industrial": "#7d3079",
-  "Mixed": "#e9ac2e",
+  "Commercial": "#ed765e",
+  "Industrial": "#762c78",
+  "Mixed": "#e9ad2f",
+  "Educational": "#312f7e",
+  "Health Services": "#004d94",
+  "Central Govt. Property": "#e1b366",
+  "State Govt. Property": "#e0b265",
   "Railway": "#f5c968",
-  "Religious": "#e17492",
-  "Agricultural Land": "#a3d251",
-  "Specific Land Use": "#a7bcd2",
-  "Public Utilities": "#da8e5e",
+  "Public & Semi-public": "#0073b5",
+  "Religious": "#e27492",
   "Recreational": "#61ba4e",
-  "Others": "#d0d0d0",
-  "Vacant Land": "#927846",
-  "Water Bodies": "#34bcec"
+  "Public Utilities": "#da8e5e",
+  "Solid Waste Management": "#7b858f",
+  "Communication": "#f09621",
+  "Heritage": "#5bb765",
+  "Slum": "#dac499",
+  "Vacant Land": "#7c7d3b",
+  "Transportation": "#927846",
+  "Traffic related": "#45b440",
+  "Rural": "#ce411b",
+  "Green Areas": "#009e46",
+  "Agricultural Land": "#a8d497",
+  "Wetlands": "#005fa4",
+  "Wastelands": "#ce497d",
+  "Specific Land Use": "#7ac3b4",
+  "Eco-Sensitive Areas": "#17458e",
+  "Others": "#d0d0d0"
  },
  "subClasses": [
   {
-   "code": "06-01",
-   "classNo": 1,
-   "cls": "Residential",
-   "sub": "Polygon Polygon scheme Polygon",
+   "code": "05-01",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "River",
    "geom": "Polygon",
-   "color": "#e6e400",
+   "color": "#9ee7fe",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/05-01.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-02",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Stream",
+   "geom": "Polygon / Line",
+   "color": "#72defd",
+   "color2": null,
+   "swatch": "swatches/05-02.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-03",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Canal",
+   "geom": "Polygon / Line",
+   "color": "#0000fd",
+   "color2": null,
+   "swatch": "swatches/05-03.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-04",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Drain",
+   "geom": "Polygon / Line",
+   "color": "#65c5e9",
+   "color2": null,
+   "swatch": "swatches/05-04.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-05",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Ponds",
+   "geom": "Polygon",
+   "color": "#66abe8",
+   "color2": null,
+   "swatch": "swatches/05-05.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-06",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Lake",
+   "geom": "Polygon",
+   "color": "#34bee9",
+   "color2": null,
+   "swatch": "swatches/05-06.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-07",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Tank",
+   "geom": "Polygon",
+   "color": "#33d2e8",
+   "color2": null,
+   "swatch": "swatches/05-07.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-08",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Island (River/Lake)",
+   "geom": "Polygon",
+   "color": "#97d7f7",
+   "color2": null,
+   "swatch": "swatches/05-08.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-09",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Reservoir",
+   "geom": "Polygon",
+   "color": "#bed8fc",
+   "color2": null,
+   "swatch": "swatches/05-09.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-10",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Back Water",
+   "geom": "Polygon",
+   "color": "#0284a5",
+   "color2": null,
+   "swatch": "swatches/05-10.png",
+   "page": 26,
+   "solid": false
+  },
+  {
+   "code": "05-11",
+   "classNo": 0,
+   "cls": "Water Bodies",
+   "sub": "Sea (Stream, Canal, Drain)",
+   "geom": "Polygon GIS Data",
+   "color": "#bde5fe",
+   "color2": null,
+   "swatch": "swatches/05-11.png",
+   "page": 26,
+   "solid": false
   },
   {
    "code": "06-01",
    "classNo": 1,
    "cls": "Residential",
-   "sub": "Polygon",
+   "sub": "Residential Area/Colony",
    "geom": "Polygon",
    "color": "#e6e400",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/06-01.png",
+   "page": 27,
+   "solid": true
   },
   {
    "code": "06-02",
    "classNo": 1,
    "cls": "Residential",
-   "sub": "Polygon",
+   "sub": "Township",
    "geom": "Polygon",
-   "color": "#cbcbcb",
+   "color": null,
    "color2": null,
-   "page": 27
-  },
-  {
-   "code": "06-02",
-   "classNo": 1,
-   "cls": "Residential",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#898786",
-   "color2": null,
-   "page": 27
-  },
-  {
-   "code": "06-02",
-   "classNo": 1,
-   "cls": "Residential",
-   "sub": "Polygon scheme Polygon",
-   "geom": "Polygon",
-   "color": "#d4db01",
-   "color2": null,
-   "page": 27
+   "swatch": "swatches/06-02.png",
+   "page": 27,
+   "solid": true
   },
   {
    "code": "06-03",
    "classNo": 1,
    "cls": "Residential",
-   "sub": "scheme Polygon",
+   "sub": "Housing scheme",
    "geom": "Polygon",
-   "color": "#d4db01",
+   "color": "#d4db00",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/06-03.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-01",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Polygon Polygon Business Polygon / Lodge / Polygon Centre / Polygon / Cinema Polygon Hall / Polygon Garden Polygon Godown Polygon Polygon Pump / LPG Polygon station Shop Polygon Polygon (Daily & Polygon / Mandi",
+   "sub": "Retail",
    "geom": "Polygon",
-   "color": "#ec755d",
+   "color": "#e44200",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-01.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-02",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Polygon",
+   "sub": "Wholesale",
    "geom": "Polygon",
    "color": "#ec755d",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-02.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-03",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Business Polygon",
+   "sub": "General Business",
    "geom": "Polygon",
    "color": "#ed765e",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-03.png",
+   "page": 27,
+   "solid": true
   },
   {
    "code": "07-04",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "/ Lodge / Polygon",
+   "sub": "Hotel / Lodge / Restaurant",
    "geom": "Polygon",
    "color": "#e34200",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-04.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-05",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Centre / Polygon",
+   "sub": "Shopping Centre / Mall",
    "geom": "Polygon",
-   "color": "#e34201",
+   "color": "#e34200",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-05.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-06",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "/ Cinema Polygon",
+   "sub": "Multiplex / Cinema",
    "geom": "Polygon",
    "color": "#dd4515",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-06.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-07",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "p Hall / Polygon Garden",
-   "geom": "yg",
-   "color": "#e44201",
-   "color2": null,
-   "page": 27
-  },
-  {
-   "code": "07-07",
-   "classNo": 2,
-   "cls": "Commercial",
-   "sub": "Hall / Polygon Garden",
+   "sub": "Function Hall / Marriage Garden",
    "geom": "Polygon",
    "color": "#e44201",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-07.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-08",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Polygon",
+   "sub": "Warehouse",
    "geom": "Polygon",
    "color": "#cd411b",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-08.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-09",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Godown Polygon",
+   "sub": "Storage Godown",
    "geom": "Polygon",
    "color": "#e24600",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-09.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-10",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Polygon",
+   "sub": "Resort",
    "geom": "Polygon",
-   "color": "#e34301",
+   "color": "#e34200",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-10.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-11",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Pump / LPG Polygon station",
+   "sub": "Petrol Pump / LPG filling station",
    "geom": "Polygon",
    "color": "#ce411b",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-11.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-12",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Shop Polygon",
+   "sub": "Informal Shop",
    "geom": "Polygon",
-   "color": "#e34201",
+   "color": "#e34200",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-12.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-13",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "Polygon",
+   "sub": "Hostel",
    "geom": "Polygon",
    "color": "#e24601",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-13.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "07-14",
    "classNo": 2,
    "cls": "Commercial",
-   "sub": "(Daily & Polygon / Mandi",
+   "sub": "Market (Daily & Weekly) / Mandi",
    "geom": "Polygon",
    "color": "#e44200",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/07-14.png",
+   "page": 27,
+   "solid": false
   },
   {
    "code": "08-01",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon",
+   "sub": "Manufacturing",
    "geom": "Polygon",
    "color": "#762c78",
    "color2": null,
-   "page": 27
+   "swatch": "swatches/08-01.png",
+   "page": 27,
+   "solid": true
   },
   {
    "code": "08-02",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon Polygon Polygon Polygon Polygon Estate / Polygon based & Food Polygon Polygon and Polygon Industries Polygon",
+   "sub": "Service",
    "geom": "Polygon",
-   "color": "#914182",
+   "color": "#7d3079",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-02.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-03",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon",
+   "sub": "Chemical",
    "geom": "Polygon",
    "color": "#7d3079",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-03.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-04",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon",
+   "sub": "Pharmaceutical",
    "geom": "Polygon",
    "color": "#7d3079",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-04.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-05",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon",
+   "sub": "Textile",
    "geom": "Polygon",
    "color": "#822c76",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-05.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-06",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon",
+   "sub": "IT Parks",
    "geom": "Polygon",
-   "color": "#832c76",
+   "color": "#822c75",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-06.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-07",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Estate / Polygon",
+   "sub": "Industrial Estate / SEZ",
    "geom": "Polygon",
    "color": "#924182",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-07.png",
+   "page": 28,
+   "solid": true
   },
   {
    "code": "08-08",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "based & Food Polygon",
+   "sub": "Agro based & Food Processing",
    "geom": "Polygon",
    "color": "#7d3079",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-08.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-09",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Polygon",
+   "sub": "Obnoxious",
    "geom": "Polygon",
    "color": "#7d3079",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-09.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-10",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "and Polygon",
+   "sub": "Cottage and Household",
    "geom": "Polygon",
    "color": "#832c76",
-   "color2": null,
-   "page": 28
+   "color2": "#87c1d6",
+   "swatch": "swatches/08-10.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "08-11",
    "classNo": 3,
    "cls": "Industrial",
-   "sub": "Industries Polygon",
+   "sub": "Other Industries",
    "geom": "Polygon",
    "color": "#832c76",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/08-11.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-01",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon & Polygon Industry & Polygon & Health Polygon & Polygon & Polygon Services & Polygon & Polygon & & Polygon",
+   "sub": "Residential & Commercial",
    "geom": "Polygon",
    "color": "#dde300",
-   "color2": null,
-   "page": 28
+   "color2": "#ec765d",
+   "swatch": "swatches/09-01.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-02",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon Industry",
+   "sub": "Residential & Household Industry",
    "geom": "Polygon",
    "color": "#dde300",
-   "color2": null,
-   "page": 28
+   "color2": "#832c76",
+   "swatch": "swatches/09-02.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-03",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon",
+   "sub": "Residential & Educational",
    "geom": "Polygon",
    "color": "#dde300",
-   "color2": null,
-   "page": 28
+   "color2": "#17458e",
+   "swatch": "swatches/09-03.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-04",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Health Polygon",
+   "sub": "Residential & Health Services",
    "geom": "Polygon",
    "color": "#dde300",
-   "color2": null,
-   "page": 28
+   "color2": "#17458e",
+   "swatch": "swatches/09-04.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-05",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon",
+   "sub": "Commercial & Industrial",
    "geom": "Polygon",
    "color": "#ec755e",
-   "color2": null,
-   "page": 28
+   "color2": "#7d3078",
+   "swatch": "swatches/09-05.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-06",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon Services",
+   "sub": "Commercial & Health Services",
    "geom": "Polygon",
    "color": "#ed765e",
-   "color2": null,
-   "page": 28
+   "color2": "#17458e",
+   "swatch": "swatches/09-06.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-07",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon",
+   "sub": "Commercial & Educational",
    "geom": "Polygon",
    "color": "#ed765e",
-   "color2": null,
-   "page": 28
+   "color2": "#014d93",
+   "swatch": "swatches/09-07.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-08",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& Polygon",
+   "sub": "Commercial & Recreational",
    "geom": "Polygon",
    "color": "#ed765e",
-   "color2": null,
-   "page": 28
+   "color2": "#009f46",
+   "swatch": "swatches/09-08.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "09-09",
    "classNo": 4,
    "cls": "Mixed",
-   "sub": "& & Polygon",
+   "sub": "Residential & Commercial & Institutional",
    "geom": "Polygon",
    "color": "#dde300",
-   "color2": null,
-   "page": 28
+   "color2": "#e34200",
+   "swatch": "swatches/09-09.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "10-01",
    "classNo": 5,
    "cls": "Educational",
-   "sub": "Polygon Polygon Polygon Institute Polygon Polygon Institute Polygon",
+   "sub": "School",
    "geom": "Polygon",
-   "color": "#312f7e",
+   "color": "#004d94",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/10-01.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "10-02",
    "classNo": 5,
    "cls": "Educational",
-   "sub": "Polygon",
+   "sub": "College",
    "geom": "Polygon",
    "color": "#004d93",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/10-02.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "10-03",
    "classNo": 5,
    "cls": "Educational",
-   "sub": "Polygon",
+   "sub": "University",
    "geom": "Polygon",
    "color": "#312f7e",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/10-03.png",
+   "page": 28,
+   "solid": true
   },
   {
    "code": "10-04",
    "classNo": 5,
    "cls": "Educational",
-   "sub": "Institute Polygon",
+   "sub": "Vocational Institute",
    "geom": "Polygon",
    "color": "#004d93",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/10-04.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "10-05",
    "classNo": 5,
    "cls": "Educational",
-   "sub": "Polygon",
+   "sub": "Anganwari",
    "geom": "Polygon",
    "color": "#004d93",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/10-05.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "10-06",
    "classNo": 5,
    "cls": "Educational",
-   "sub": "Institute Polygon",
+   "sub": "Training Institute",
    "geom": "Polygon",
-   "color": "#0199d8",
+   "color": "#0099d8",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/10-06.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "11-01",
    "classNo": 6,
    "cls": "Health Services",
-   "sub": "Hospital Polygon Hospital Polygon Centre Polygon Polygon Home Polygon Polygon Centre",
+   "sub": "Govt. Hospital",
    "geom": "Polygon",
-   "color": "#004c93",
-   "color2": "#00a2db",
-   "page": 28
+   "color": "#004d94",
+   "color2": null,
+   "swatch": "swatches/11-01.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "11-02",
    "classNo": 6,
    "cls": "Health Services",
-   "sub": "Hospital Polygon",
+   "sub": "Private Hospital",
    "geom": "Polygon",
    "color": "#004d94",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/11-02.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "11-03",
    "classNo": 6,
    "cls": "Health Services",
-   "sub": "Centre Polygon",
+   "sub": "Diagnostic Centre",
    "geom": "Polygon",
    "color": "#00a2db",
    "color2": "#004d94",
-   "page": 28
+   "swatch": "swatches/11-03.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "11-04",
    "classNo": 6,
    "cls": "Health Services",
-   "sub": "Polygon",
+   "sub": "Clinic/Dispensary",
    "geom": "Polygon",
    "color": "#00a2db",
-   "color2": null,
-   "page": 28
+   "color2": "#004d94",
+   "swatch": "swatches/11-04.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "11-05",
    "classNo": 6,
    "cls": "Health Services",
-   "sub": "Home Polygon",
+   "sub": "Nursing Home",
    "geom": "Polygon",
    "color": "#83b3d2",
    "color2": "#004d94",
-   "page": 28
+   "swatch": "swatches/11-05.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "11-06",
    "classNo": 6,
    "cls": "Health Services",
-   "sub": "Polygon Centre",
+   "sub": "Primary/Community Health Centre",
    "geom": "Polygon",
-   "color": "#004c93",
+   "color": "#004d93",
    "color2": null,
-   "page": 28
+   "swatch": "swatches/11-06.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "12-01",
    "classNo": 7,
    "cls": "Central Govt. Property",
-   "sub": "Polygon",
+   "sub": "Office",
    "geom": "Polygon",
    "color": "#e1b366",
    "color2": "#9c6331",
-   "page": 28
+   "swatch": "swatches/12-01.png",
+   "page": 28,
+   "solid": false
   },
   {
    "code": "12-02",
    "classNo": 7,
    "cls": "Central Govt. Property",
-   "sub": "Polygon",
+   "sub": "Quarter",
    "geom": "Polygon",
    "color": "#e1b366",
    "color2": "#9c6331",
-   "page": 29
+   "swatch": "swatches/12-02.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "13-01",
    "classNo": 8,
    "cls": "State Govt. Property",
-   "sub": "Polygon Polygon",
+   "sub": "Office",
    "geom": "Polygon",
    "color": "#e0b265",
    "color2": "#9c6331",
-   "page": 29
+   "swatch": "swatches/13-01.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "13-02",
    "classNo": 8,
    "cls": "State Govt. Property",
-   "sub": "Polygon",
+   "sub": "Quarter",
    "geom": "Polygon",
    "color": "#e0b265",
-   "color2": null,
-   "page": 29
+   "color2": "#9c6331",
+   "swatch": "swatches/13-02.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "14-01",
    "classNo": 9,
    "cls": "Railway",
-   "sub": "Property@ Polygon",
+   "sub": "Railway Property@",
    "geom": "Polygon",
    "color": "#f5c968",
    "color2": "#ec9423",
-   "page": 29
+   "swatch": "swatches/14-01.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-01",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Office Polygon Polygon Society Polygon Polygon Station Polygon Polygon Polygon Burial Polygon /Grave Yard Polygon hall Polygon Polygon Facility Polygon Polygon Centre Polygon Polygon Library Polygon & Polygon Centre Gas Polygon Office Booking & Polygon Office Exchange Polygon Management Polygon Station Point Ghat Polygon Care Polygon Polygon Welfare Centre Polygon Polygon Home Polygon Shelter Polygon Station Polygon Point",
+   "sub": "Private Office",
    "geom": "Polygon",
-   "color": "#0072b4",
+   "color": "#0073b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-01.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-02",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Banks",
    "geom": "Polygon",
    "color": "#0073b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-02.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-03",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Society Polygon",
+   "sub": "Credit Society",
    "geom": "Polygon",
    "color": "#0073b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-03.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-04",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Foreign Establishment",
    "geom": "Polygon",
    "color": "#0073b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-04.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-05",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Station Polygon",
+   "sub": "Police Station",
    "geom": "Polygon",
    "color": "#0072b4",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-05.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-06",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Cantonment/Battalion",
    "geom": "Polygon",
    "color": "#0072b4",
-   "color2": null,
-   "page": 29
+   "color2": "#004d94",
+   "swatch": "swatches/15-06.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-07",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Jail",
    "geom": "Polygon",
-   "color": "#c5c4c3",
-   "color2": null,
-   "page": 29
+   "color": "#0073b5",
+   "color2": "#dcebf4",
+   "swatch": "swatches/15-07.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-08",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Burial Polygon /Grave Yard",
+   "sub": "Crematorium Burial Groun /Grave Yard",
    "geom": "Polygon",
-   "color": "#0173b5",
-   "color2": null,
-   "page": 29
+   "color": "#0073b5",
+   "color2": "#75b2d5",
+   "swatch": "swatches/15-08.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-09",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Guesthouse",
    "geom": "Polygon",
    "color": "#0071b4",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-09.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-10",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "hall Polygon",
+   "sub": "Community hall",
    "geom": "Polygon",
    "color": "#0070b3",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-10.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-11",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Dharmashala",
    "geom": "Polygon",
    "color": "#00a2db",
    "color2": "#0072b5",
-   "page": 29
+   "swatch": "swatches/15-11.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-12",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Facility Polygon",
+   "sub": "Tourist Facility Centre",
    "geom": "Polygon",
    "color": "#0173b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-12.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-13",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Auditorium",
    "geom": "Polygon",
    "color": "#0073b5",
    "color2": null,
-   "page": 29
-  },
-  {
-   "code": "15-13",
-   "classNo": 10,
-   "cls": "Public & Semi-public",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#0073b5",
-   "color2": null,
-   "page": 29
+   "swatch": "swatches/15-13.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-14",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Centre Polygon",
+   "sub": "Convention Centre",
    "geom": "Polygon",
    "color": "#0071b4",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-14.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-15",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Museum",
    "geom": "Polygon",
    "color": "#17458d",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-15.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-16",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Library Polygon",
+   "sub": "Public Library",
    "geom": "Polygon",
    "color": "#17458e",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-16.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-17",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "& Polygon Centre",
+   "sub": "Art Gallery & Cultural Centre",
    "geom": "Polygon",
    "color": "#0071b4",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-17.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-18",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Gas Polygon Office",
+   "sub": "LPG/CNG Gas Booking Office",
    "geom": "Polygon",
    "color": "#0071b4",
-   "color2": null,
-   "page": 29
+   "color2": "#86acd5",
+   "swatch": "swatches/15-18.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-19",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Booking & Polygon Office",
+   "sub": "Ticket Booking & Reservation Office",
    "geom": "Polygon",
    "color": "#0071b4",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-19.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-20",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Exchange Polygon",
+   "sub": "Stock Exchange",
    "geom": "Polygon",
-   "color": "#17458d",
+   "color": "#17458e",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-20.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-21",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Management Polygon",
+   "sub": "Disaster Management Centre",
    "geom": "Polygon",
    "color": "#17458e",
    "color2": null,
-   "page": 29
-  },
-  {
-   "code": "15-22",
-   "classNo": 10,
-   "cls": "Public & Semi-public",
-   "sub": "Station Point",
-   "geom": "Polygon",
-   "color": "#b5b5b5",
-   "color2": null,
-   "page": 29
+   "swatch": "swatches/15-21.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-23",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Ghat Polygon",
+   "sub": "Dhobi Ghat",
    "geom": "Polygon",
    "color": "#17458e",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-23.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-24",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Care Polygon",
+   "sub": "Crech/Day Care",
    "geom": "Polygon",
    "color": "#004d93",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-24.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-25",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Polygon",
+   "sub": "Public/Community Toilet",
    "geom": "Polygon",
-   "color": "#17458e",
+   "color": "#17458d",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-25.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-26",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Welfare Centre Polygon",
+   "sub": "Social Welfare Centre",
    "geom": "Polygon",
    "color": "#0073b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-26.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-27",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "f Polygon",
-   "geom": "yg",
+   "sub": "Orphanage",
+   "geom": "Polygon",
    "color": "#0073b5",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-27.png",
+   "page": 29,
+   "solid": true
   },
   {
    "code": "15-28",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Home Polygon",
+   "sub": "Old Age Home",
    "geom": "Polygon",
    "color": "#0071b4",
    "color2": "#86c0d5",
-   "page": 29
+   "swatch": "swatches/15-28.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-29",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Shelter Polygon",
+   "sub": "Night Shelter",
    "geom": "Polygon",
    "color": "#00a2db",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-29.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-30",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Station Polygon",
+   "sub": "Fire Station",
    "geom": "Polygon",
    "color": "#00a2db",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-30.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "15-31",
    "classNo": 10,
    "cls": "Public & Semi-public",
-   "sub": "Point",
-   "geom": "Polygon",
-   "color": "#b5b5b6",
+   "sub": "ATM",
+   "geom": "Point",
+   "color": "#00a2db",
    "color2": null,
-   "page": 29
+   "swatch": "swatches/15-31.png",
+   "page": 29,
+   "solid": false
   },
   {
    "code": "16-01",
    "classNo": 11,
    "cls": "Religious",
-   "sub": "Polygon Polygon Polygon Polygon Polygon Polygon Polygon Polygon",
+   "sub": "Temple",
+   "geom": "Polygon",
+   "color": "#e27492",
+   "color2": null,
+   "swatch": "swatches/16-01.png",
+   "page": 30,
+   "solid": false
+  },
+  {
+   "code": "16-02",
+   "classNo": 11,
+   "cls": "Religious",
+   "sub": "Mosque",
+   "geom": "Polygon",
+   "color": "#e27492",
+   "color2": null,
+   "swatch": "swatches/16-02.png",
+   "page": 30,
+   "solid": false
+  },
+  {
+   "code": "16-03",
+   "classNo": 11,
+   "cls": "Religious",
+   "sub": "Idgah",
    "geom": "Polygon",
    "color": "#e17492",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/16-03.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "16-04",
    "classNo": 11,
    "cls": "Religious",
-   "sub": "Polygon Polygon",
+   "sub": "Church",
    "geom": "Polygon",
-   "color": "#e17492",
+   "color": "#e27492",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/16-04.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "16-05",
    "classNo": 11,
    "cls": "Religious",
-   "sub": "Polygon",
+   "sub": "Gurudwara",
    "geom": "Polygon",
    "color": "#e17492",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/16-05.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "16-06",
    "classNo": 11,
    "cls": "Religious",
-   "sub": "Polygon",
+   "sub": "Monastery",
    "geom": "Polygon",
    "color": "#d894ab",
    "color2": "#d25a86",
-   "page": 30
+   "swatch": "swatches/16-06.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "16-07",
    "classNo": 11,
    "cls": "Religious",
-   "sub": "Polygon",
+   "sub": "Synagogue",
    "geom": "Polygon",
-   "color": "#e27592",
+   "color": "#e27492",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/16-07.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "16-08",
    "classNo": 11,
    "cls": "Religious",
-   "sub": "Polygon",
+   "sub": "Chhatri",
    "geom": "Polygon",
    "color": "#d894ab",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/16-08.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-01",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon Polygon Ground Polygon Polygon Centre Polygon Polygon Pool Polygon Polygon Polygon Polygon Air Theatre Polygon Course Polygon Course Polygon Ground Polygon /Theme Polygon",
+   "sub": "Garden",
    "geom": "Polygon",
-   "color": "#6a904b",
+   "color": "#a4d352",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-01.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "17-02",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon",
+   "sub": "Park",
    "geom": "Polygon",
    "color": "#61ba4e",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-02.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "17-03",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Ground Polygon",
+   "sub": "Play Ground",
    "geom": "Polygon",
    "color": "#c6cd0c",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-03.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "17-04",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon",
+   "sub": "Club",
    "geom": "Polygon",
    "color": "#009e45",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-04.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-05",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Centre Polygon",
+   "sub": "Sports Centre",
    "geom": "Polygon",
    "color": "#009e45",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-05.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-06",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon",
+   "sub": "Gymnasium",
    "geom": "Polygon",
    "color": "#a7d396",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-06.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-07",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Pool Polygon",
+   "sub": "Swimming Pool",
    "geom": "Polygon",
    "color": "#00ae9d",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-07.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "17-08",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon",
+   "sub": "Stadium",
    "geom": "Polygon",
-   "color": "#009f46",
-   "color2": null,
-   "page": 30
+   "color": "#009e46",
+   "color2": "#99d8b4",
+   "swatch": "swatches/17-08.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-09",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon Polygon",
+   "sub": "Planetarium",
    "geom": "Polygon",
    "color": "#d492a6",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-09.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-10",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Polygon Air Theatre Polygon",
+   "sub": "Aquarium",
+   "geom": "Polygon",
+   "color": "#31aed3",
+   "color2": null,
+   "swatch": "swatches/17-10.png",
+   "page": 30,
+   "solid": false
+  },
+  {
+   "code": "17-11",
+   "classNo": 12,
+   "cls": "Recreational",
+   "sub": "Open Air Theatre",
    "geom": "Polygon",
    "color": "#d492a6",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-11.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-12",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Course Polygon",
+   "sub": "Golf Course",
    "geom": "Polygon",
-   "color": "#009d47",
+   "color": "#009e47",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-12.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-13",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Course Polygon",
+   "sub": "Race Course",
    "geom": "Polygon",
    "color": "#6a904b",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-13.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-14",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "Ground Polygon",
+   "sub": "Exhibition Ground Amusement /Theme",
    "geom": "Polygon",
    "color": "#004d93",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/17-14.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "17-15",
    "classNo": 12,
    "cls": "Recreational",
-   "sub": "/Theme Polygon",
+   "sub": "Park Water Treatment",
    "geom": "Polygon",
    "color": "#6a904b",
    "color2": null,
-   "page": 30
-  },
-  {
-   "code": "17-15",
-   "classNo": 12,
-   "cls": "Recreational",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#6a904b",
-   "color2": null,
-   "page": 30
+   "swatch": "swatches/17-15.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "18-01-01",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Treatment Polygon Pumping Polygon Level Polygon Treatment Polygon Pumping Polygon Polygon Power Plant Polygon Sub-Station Gate Metering Polygon Regulator Polygon Water Polygon System Treatment Polygon",
+   "sub": "Plant Water Pumping",
    "geom": "Polygon",
    "color": "#d98d5d",
-   "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-01-01",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#da8e5e",
-   "color2": "#8e5430",
-   "page": 30
+   "color2": "#8f5530",
+   "swatch": "swatches/18-01-01.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-01-02",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Pumping Polygon",
-   "geom": "Polygon",
-   "color": "#d98d5d",
-   "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-01-02",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#d98d5d",
-   "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-01-03",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Level Polygon",
-   "geom": "Polygon",
-   "color": "#da8e5e",
-   "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-01-03",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Level Polygon",
-   "geom": "Polygon",
-   "color": "#da8e5e",
-   "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-03-01",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Treatment Polygon",
+   "sub": "Station",
    "geom": "Polygon",
    "color": "#d98d5d",
    "color2": "#953b2c",
-   "page": 30
+   "swatch": "swatches/18-01-02.png",
+   "page": 30,
+   "solid": false
+  },
+  {
+   "code": "18-01-03",
+   "classNo": 13,
+   "cls": "Public Utilities",
+   "sub": "Ground Level Reservoir Sewage Treatment",
+   "geom": "Polygon",
+   "color": "#da8e5e",
+   "color2": null,
+   "swatch": "swatches/18-01-03.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-03-01",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Polygon",
+   "sub": "Plant Sewage Pumping",
    "geom": "Polygon",
-   "color": "#953b2c",
-   "color2": "#d98d5d",
-   "page": 30
+   "color": "#d98d5d",
+   "color2": "#953b2c",
+   "swatch": "swatches/18-03-01.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-03-02",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Pumping Polygon",
+   "sub": "Station",
    "geom": "Polygon",
    "color": "#953b2c",
    "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-03-02",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#953b2c",
-   "color2": null,
-   "page": 30
+   "swatch": "swatches/18-03-02.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-04-01",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Polygon Power Plant",
+   "sub": "Electric Power Plant",
    "geom": "Polygon",
    "color": "#da8e5e",
    "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-04-01",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon Power Plant",
-   "geom": "Polygon",
-   "color": "#da8e5e",
-   "color2": null,
-   "page": 30
+   "swatch": "swatches/18-04-01.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-04-02",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Polygon Sub-Station",
+   "sub": "Electric Sub-Station",
    "geom": "Polygon",
    "color": "#da8e5e",
    "color2": null,
-   "page": 30
-  },
-  {
-   "code": "18-04-02",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon Sub-Station",
-   "geom": "Polygon",
-   "color": "#da8e5e",
-   "color2": null,
-   "page": 30
+   "swatch": "swatches/18-04-02.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-05-01",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Gate Metering Polygon",
+   "sub": "City Gate Metering Stations",
    "geom": "Polygon",
    "color": "#da8e5e",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/18-05-01.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "18-05-02",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Regulator Polygon",
+   "sub": "Area Regulator Stations Rain Water",
    "geom": "Polygon",
    "color": "#d2ac5d",
    "color2": null,
-   "page": 30
+   "swatch": "swatches/18-05-02.png",
+   "page": 30,
+   "solid": true
   },
   {
    "code": "18-06",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Water Polygon System",
+   "sub": "Harvesting System Effluent Treatment",
    "geom": "Polygon",
    "color": "#9c6331",
-   "color2": "#d88d5d",
-   "page": 30
-  },
-  {
-   "code": "18-06",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon System",
-   "geom": "Polygon",
-   "color": "#9c6331",
-   "color2": null,
-   "page": 30
+   "color2": "#d98d5d",
+   "swatch": "swatches/18-06.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "18-07",
    "classNo": 13,
    "cls": "Public Utilities",
-   "sub": "Treatment Polygon",
+   "sub": "Plant",
    "geom": "Polygon",
-   "color": "#eddd98",
-   "color2": "#da8e5e",
-   "page": 30
-  },
-  {
-   "code": "18-07",
-   "classNo": 13,
-   "cls": "Public Utilities",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#eddd98",
-   "color2": "#da8e5e",
-   "page": 30
+   "color": "#da8e5e",
+   "color2": "#edde98",
+   "swatch": "swatches/18-07.png",
+   "page": 30,
+   "solid": false
   },
   {
    "code": "19-01",
    "classNo": 14,
    "cls": "Solid Waste Management",
-   "sub": "Fill Site Polygon Yard Polygon Plant Polygon Collection Point",
+   "sub": "Land Fill Site",
    "geom": "Polygon",
-   "color": "#959da5",
-   "color2": "#7a848e",
-   "page": 31
+   "color": "#969ea6",
+   "color2": null,
+   "swatch": "swatches/19-01.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "19-02",
    "classNo": 14,
    "cls": "Solid Waste Management",
-   "sub": "Yard Polygon",
+   "sub": "Dumping Yard",
    "geom": "Polygon",
    "color": "#959da5",
-   "color2": "#69747b",
-   "page": 31
+   "color2": "#69757c",
+   "swatch": "swatches/19-02.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "19-03",
    "classNo": 14,
    "cls": "Solid Waste Management",
-   "sub": "Plant Polygon",
+   "sub": "Recycling Plant Garbage Collection",
    "geom": "Polygon",
    "color": "#7b858f",
    "color2": null,
-   "page": 31
-  },
-  {
-   "code": "19-04",
-   "classNo": 14,
-   "cls": "Solid Waste Management",
-   "sub": "Collection Point",
-   "geom": "Polygon",
-   "color": "#626e78",
-   "color2": null,
-   "page": 31
-  },
-  {
-   "code": "19-04",
-   "classNo": 14,
-   "cls": "Solid Waste Management",
-   "sub": "Point",
-   "geom": "Polygon",
-   "color": "#888888",
-   "color2": null,
-   "page": 31
+   "swatch": "swatches/19-03.png",
+   "page": 31,
+   "solid": true
   },
   {
    "code": "20-01",
    "classNo": 15,
    "cls": "Communication",
-   "sub": "exchange Polygon Office Polygon Station Polygon & Polygon Telephone Point Tower Point Hotspot Point",
+   "sub": "Telephone exchange",
    "geom": "Polygon",
    "color": "#f09621",
-   "color2": null,
-   "page": 31
+   "color2": "#fcead3",
+   "swatch": "swatches/20-01.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "20-02",
    "classNo": 15,
    "cls": "Communication",
-   "sub": "Office Polygon",
+   "sub": "Post/Telegraph Office",
    "geom": "Polygon",
    "color": "#f09621",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/20-02.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "20-03",
    "classNo": 15,
    "cls": "Communication",
-   "sub": "Station Polygon",
+   "sub": "Radio/TV Station Satellite &",
    "geom": "Polygon",
    "color": "#f09621",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/20-03.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "20-04",
    "classNo": 15,
    "cls": "Communication",
-   "sub": "& Polygon",
+   "sub": "Telecommunication Centre Public Telephone",
    "geom": "Polygon",
    "color": "#f09621",
    "color2": null,
-   "page": 31
-  },
-  {
-   "code": "20-04",
-   "classNo": 15,
-   "cls": "Communication",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#888888",
-   "color2": null,
-   "page": 31
-  },
-  {
-   "code": "20-05",
-   "classNo": 15,
-   "cls": "Communication",
-   "sub": "Telephone Point",
-   "geom": "Polygon",
-   "color": "#cdcdcd",
-   "color2": null,
-   "page": 31
-  },
-  {
-   "code": "20-05",
-   "classNo": 15,
-   "cls": "Communication",
-   "sub": "Point",
-   "geom": "Polygon",
-   "color": "#cdcdcd",
-   "color2": null,
-   "page": 31
-  },
-  {
-   "code": "20-06",
-   "classNo": 15,
-   "cls": "Communication",
-   "sub": "Tower Point H P",
-   "geom": "i",
-   "color": "#ea3c00",
-   "color2": null,
-   "page": 31
-  },
-  {
-   "code": "20-07",
-   "classNo": 15,
-   "cls": "Communication",
-   "sub": "Hotspot Point",
-   "geom": "Polygon",
-   "color": "#e34d00",
-   "color2": null,
-   "page": 31
+   "swatch": "swatches/20-04.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "21-01",
    "classNo": 16,
    "cls": "Heritage",
-   "sub": "Polygon Polygon Site Polygon",
+   "sub": "Monument",
    "geom": "Polygon",
    "color": "#5bb765",
-   "color2": null,
-   "page": 31
+   "color2": "#007e47",
+   "swatch": "swatches/21-01.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "21-02",
    "classNo": 16,
    "cls": "Heritage",
-   "sub": "Polygon",
+   "sub": "Fort",
    "geom": "Polygon",
    "color": "#5bb765",
-   "color2": "#007d46",
-   "page": 31
+   "color2": "#007e47",
+   "swatch": "swatches/21-02.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "21-03",
    "classNo": 16,
    "cls": "Heritage",
-   "sub": "Site Polygon",
+   "sub": "Archaeological Site",
    "geom": "Polygon",
    "color": "#5bb765",
    "color2": "#009e47",
-   "page": 31
+   "swatch": "swatches/21-03.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "22-01",
    "classNo": 17,
    "cls": "Slum",
-   "sub": "Slum Polygon notified Slum Polygon / Kachibasti Polygon",
+   "sub": "Notified Slum",
    "geom": "Polygon",
-   "color": "#dac499",
-   "color2": null,
-   "page": 31
+   "color": "#d9c398",
+   "color2": "#8f5530",
+   "swatch": "swatches/22-01.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "22-02",
    "classNo": 17,
    "cls": "Slum",
-   "sub": "notified Slum Polygon",
+   "sub": "Non- notified Slum",
    "geom": "Polygon",
    "color": "#dac499",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/22-02.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "22-03",
    "classNo": 17,
    "cls": "Slum",
-   "sub": "/ Kachibasti Polygon",
+   "sub": "Squatter / Kachibasti",
    "geom": "Polygon",
    "color": "#dac499",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/22-03.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "23-01",
    "classNo": 18,
    "cls": "Vacant Land",
-   "sub": "Vacant Polygon Asset Polygon Asset Polygon Land Polygon / Plotted Polygon",
+   "sub": "Private Vacant",
    "geom": "Polygon",
-   "color": "#927846",
-   "color2": null,
-   "page": 31
+   "color": "#7c7d3b",
+   "color2": "#b8b895",
+   "swatch": "swatches/23-01.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "23-02",
    "classNo": 18,
    "cls": "Vacant Land",
-   "sub": "Asset Polygon",
+   "sub": "Municipal Asset",
    "geom": "Polygon",
    "color": "#7c7d3b",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/23-02.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "23-03",
    "classNo": 18,
    "cls": "Vacant Land",
-   "sub": "Asset Polygon Land Polygon",
+   "sub": "Government Asset",
    "geom": "Polygon",
-   "color": "#927846",
+   "color": "#7c7d3b",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/23-03.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "23-04",
    "classNo": 18,
    "cls": "Vacant Land",
-   "sub": "Land Polygon / Plotted Polygon",
+   "sub": "Reclaimed Land",
    "geom": "Polygon",
    "color": "#927846",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/23-04.png",
+   "page": 31,
+   "solid": false
+  },
+  {
+   "code": "23-05",
+   "classNo": 18,
+   "cls": "Vacant Land",
+   "sub": "Layout / Plotted",
+   "geom": "Polygon",
+   "color": "#8e5530",
+   "color2": null,
+   "swatch": "swatches/23-05.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-01",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "/Terminus Polygon Station Polygon Yard / Siding Polygon Track Area Polygon / Airstrip Polygon Polygon Polygon Polygon Polygon Terminus Polygon Complex Polygon Stand Polygon Stand Polygon rickshaw/Cycle Polygon stand Polygon Polygon/Point Nagar Polygon",
+   "sub": "Bus stand /Terminus",
    "geom": "Polygon",
-   "color": "#927845",
+   "color": "#8e5530",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-01.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-02",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Station Polygon",
+   "sub": "Railway Station",
    "geom": "Polygon",
    "color": "#927846",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-02.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-03",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Yard / Siding Polygon",
+   "sub": "Railway Yard / Siding",
    "geom": "Polygon",
    "color": "#927846",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-03.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-04",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Track Area Polygon",
+   "sub": "Railway Track Area",
    "geom": "Polygon",
    "color": "#927846",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-04.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-05",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "/ Airstrip Polygon Polygon",
+   "sub": "Airport / Airstrip",
    "geom": "Polygon",
-   "color": "#927846",
-   "color2": "#c5c9d1",
-   "page": 31
+   "color": "#c5c9d1",
+   "color2": "#927846",
+   "swatch": "swatches/24-05.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-06",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Polygon Polygon",
+   "sub": "Helipad",
    "geom": "Polygon",
    "color": "#927846",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-06.png",
+   "page": 31,
+   "solid": false
+  },
+  {
+   "code": "24-07",
+   "classNo": 19,
+   "cls": "Transportation",
+   "sub": "Port",
+   "geom": "Polygon",
+   "color": "#927846",
+   "color2": null,
+   "swatch": "swatches/24-07.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-08",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Polygon",
+   "sub": "Harbour",
    "geom": "Polygon",
    "color": "#acb32a",
    "color2": "#927845",
-   "page": 31
+   "swatch": "swatches/24-08.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-09",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Polygon",
+   "sub": "Jetty",
    "geom": "Polygon",
    "color": "#adb42a",
-   "color2": null,
-   "page": 31
+   "color2": "#927846",
+   "swatch": "swatches/24-09.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-10",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Terminus Polygon",
+   "sub": "Truck Terminus",
    "geom": "Polygon",
    "color": "#927846",
    "color2": "#cfe4a1",
-   "page": 31
+   "swatch": "swatches/24-10.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-11",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Complex Polygon",
-   "geom": "yg",
+   "sub": "Freight Complex",
+   "geom": "Polygon",
    "color": "#b9d294",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-11.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-12",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Stand Polygon",
+   "sub": "Taxi Stand",
    "geom": "Polygon",
    "color": "#927845",
    "color2": "#acb32a",
-   "page": 31
+   "swatch": "swatches/24-12.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-13",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Stand Polygon",
-   "geom": "yg",
+   "sub": "Auto Stand",
+   "geom": "Polygon",
    "color": "#acb32a",
    "color2": null,
-   "page": 31
+   "swatch": "swatches/24-13.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-14",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "rickshaw/Cycle Polygon stand",
+   "sub": "Cycle rickshaw/Cycle /Cart stand",
    "geom": "Polygon",
    "color": "#927845",
-   "color2": null,
-   "page": 31
+   "color2": "#acb32a",
+   "swatch": "swatches/24-14.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-15",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Polygon",
+   "sub": "Bus Bay",
    "geom": "Polygon",
    "color": "#c2c523",
    "color2": "#927845",
-   "page": 31
+   "swatch": "swatches/24-15.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-16",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Polygon/Point",
-   "geom": "Polygon",
-   "color": "#aead1e",
-   "color2": null,
-   "page": 31
+   "sub": "Bus Stop",
+   "geom": "Polygon/Point",
+   "color": "#c2c523",
+   "color2": "#927845",
+   "swatch": "swatches/24-16.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "24-17",
    "classNo": 19,
    "cls": "Transportation",
-   "sub": "Nagar Polygon",
+   "sub": "Transport Nagar",
    "geom": "Polygon",
    "color": "#927845",
    "color2": "#acb32a",
-   "page": 31
+   "swatch": "swatches/24-17.png",
+   "page": 31,
+   "solid": false
   },
   {
    "code": "25-01",
    "classNo": 20,
    "cls": "Traffic related",
-   "sub": "Island Polygon / Divider Polygon Space / Area Polygon",
+   "sub": "Traffic Island",
    "geom": "Polygon",
    "color": "#45b440",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/25-01.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "25-02",
    "classNo": 20,
    "cls": "Traffic related",
-   "sub": "/ Divider Polygon",
+   "sub": "Median / Divider",
    "geom": "Polygon",
    "color": "#45b440",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/25-02.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "25-03",
    "classNo": 20,
    "cls": "Traffic related",
-   "sub": "Space / Area Polygon",
+   "sub": "Parking Space / Area",
    "geom": "Polygon",
    "color": "#45b440",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/25-03.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "26-01",
    "classNo": 21,
    "cls": "Rural",
-   "sub": "/ Abadi Area Polygon Forest Polygon",
+   "sub": "Village / Abadi Area",
    "geom": "Polygon",
    "color": "#ce411b",
-   "color2": "#007d46",
-   "page": 32
+   "color2": null,
+   "swatch": "swatches/26-01.png",
+   "page": 32,
+   "solid": true
   },
   {
    "code": "27-01",
    "classNo": 22,
    "cls": "Green Areas",
-   "sub": "Forest Polygon Forest / Polygon Forest Polygon belt Polygon Clad Area Polygon Point",
+   "sub": "Reserved Forest",
+   "geom": "Polygon",
+   "color": "#007e47",
+   "color2": null,
+   "swatch": "swatches/27-01.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "27-02",
+   "classNo": 22,
+   "cls": "Green Areas",
+   "sub": "Protected Forest / Notified Forest",
    "geom": "Polygon",
    "color": "#009e46",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/27-02.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "27-03",
+   "classNo": 22,
+   "cls": "Green Areas",
+   "sub": "Social Green belt",
+   "geom": "Polygon Polygon",
+   "color": "#009e46",
+   "color2": null,
+   "swatch": "swatches/27-03.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "27-04",
    "classNo": 22,
    "cls": "Green Areas",
-   "sub": "belt Polygon Clad Area Polygon",
+   "sub": "Tree Clad Area",
    "geom": "Polygon",
-   "color": "#009e46",
+   "color": "#009f46",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/27-04.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "27-05",
    "classNo": 22,
    "cls": "Green Areas",
-   "sub": "Point",
-   "geom": "Polygon",
-   "color": "#009d48",
+   "sub": "Tree",
+   "geom": "Point",
+   "color": "#009f46",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/27-05.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "28-01",
    "classNo": 23,
    "cls": "Agricultural Land",
-   "sub": "Polygon land Polygon Polygon Polygon Polygon nursery Polygon",
+   "sub": "Cropland",
    "geom": "Polygon",
-   "color": "#a3d251",
+   "color": "#a8d497",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/28-01.png",
+   "page": 32,
+   "solid": true
   },
   {
    "code": "28-02",
    "classNo": 23,
    "cls": "Agricultural Land",
-   "sub": "land Polygon",
+   "sub": "Fallow land",
    "geom": "Polygon",
-   "color": "#009e45",
+   "color": "#009e46",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/28-02.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "28-03",
    "classNo": 23,
    "cls": "Agricultural Land",
-   "sub": "Polygon",
+   "sub": "Plantations",
    "geom": "Polygon",
-   "color": "#a4d352",
+   "color": "#a3d251",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/28-03.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "28-04",
    "classNo": 23,
    "cls": "Agricultural Land",
-   "sub": "Polygon",
+   "sub": "Orchard",
    "geom": "Polygon",
-   "color": "#d8ddd6",
+   "color": "#3eaf43",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/28-04.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "28-05",
    "classNo": 23,
    "cls": "Agricultural Land",
-   "sub": "Polygon",
+   "sub": "Horticulture",
    "geom": "Polygon",
-   "color": "#cfe4a1",
+   "color": "#cee3a0",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/28-05.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "28-06",
    "classNo": 23,
    "cls": "Agricultural Land",
-   "sub": "nursery Polygon",
-   "geom": "yg",
+   "sub": "Plant nursery",
+   "geom": "Polygon",
    "color": "#45b440",
    "color2": "#a3d251",
-   "page": 32
+   "swatch": "swatches/28-06.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "29-01",
    "classNo": 24,
    "cls": "Wetlands",
-   "sub": "Polygon lying area Polygon Polygon Polygon Polygon Polygon",
+   "sub": "Waterlogged",
    "geom": "Polygon",
-   "color": "#005fa4",
+   "color": "#0099d9",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/29-01.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "29-02",
    "classNo": 24,
    "cls": "Wetlands",
-   "sub": "lying area Polygon",
+   "sub": "Low lying area",
    "geom": "Polygon",
    "color": "#0099d9",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/29-02.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "29-03",
    "classNo": 24,
    "cls": "Wetlands",
-   "sub": "Polygon Polygon",
+   "sub": "Marshy",
    "geom": "Polygon",
-   "color": "#767676",
+   "color": "#0199d8",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/29-03.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "29-04",
    "classNo": 24,
    "cls": "Wetlands",
-   "sub": "Polygon Polygon",
+   "sub": "Swampy",
    "geom": "Polygon",
-   "color": "#0199d9",
+   "color": "#0099d8",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/29-04.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "29-05",
+   "classNo": 24,
+   "cls": "Wetlands",
+   "sub": "Mudflat",
+   "geom": "Polygon",
+   "color": "#0099d9",
+   "color2": null,
+   "swatch": "swatches/29-05.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "29-06",
    "classNo": 24,
    "cls": "Wetlands",
-   "sub": "Polygon",
+   "sub": "Creek",
    "geom": "Polygon",
    "color": "#005fa4",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/29-06.png",
+   "page": 32,
+   "solid": true
   },
   {
    "code": "30-01",
    "classNo": 25,
    "cls": "Wastelands",
-   "sub": "Polygon Polygon Polygon area Polygon Polygon",
+   "sub": "Scrubland",
    "geom": "Polygon",
    "color": "#ce497d",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/30-01.png",
+   "page": 32,
+   "solid": true
   },
   {
    "code": "30-02",
    "classNo": 25,
    "cls": "Wastelands",
-   "sub": "Polygon",
+   "sub": "Barren",
    "geom": "Polygon",
    "color": "#ce497d",
    "color2": "#902e6c",
-   "page": 32
+   "swatch": "swatches/30-02.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "30-03",
    "classNo": 25,
    "cls": "Wastelands",
-   "sub": "Polygon",
+   "sub": "Rocky",
    "geom": "Polygon",
    "color": "#ce497d",
-   "color2": null,
-   "page": 32
+   "color2": "#976146",
+   "swatch": "swatches/30-03.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "30-04",
    "classNo": 25,
    "cls": "Wastelands",
-   "sub": "area Polygon Polygon",
+   "sub": "Sandy area",
    "geom": "Polygon",
    "color": "#ce497d",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/30-04.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "30-05",
+   "classNo": 25,
+   "cls": "Wastelands",
+   "sub": "Salt affected",
+   "geom": "Polygon",
+   "color": "#da415d",
+   "color2": null,
+   "swatch": "swatches/30-05.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "30-06",
    "classNo": 25,
    "cls": "Wastelands",
-   "sub": "Polygon Mountain Polygon covered area Polygon Area Polygon land Polygon Polygon Polygon Garden Polygon Polygon",
+   "sub": "Gullied",
    "geom": "Polygon",
-   "color": "#7ac3b4",
+   "color": "#c33969",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/30-06.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "31-01",
+   "classNo": 26,
+   "cls": "Specific Land Use",
+   "sub": "Hill / Mountain",
+   "geom": "Polygon",
+   "color": "#d9c398",
+   "color2": "#953b2c",
+   "swatch": "swatches/31-01.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "31-02",
    "classNo": 26,
    "cls": "Specific Land Use",
-   "sub": "covered area Polygon",
+   "sub": "Snow covered area",
    "geom": "Polygon",
    "color": "#a7bcd2",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/31-02.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "31-03",
    "classNo": 26,
    "cls": "Specific Land Use",
-   "sub": "Area Polygon",
+   "sub": "Mining Area",
    "geom": "Polygon",
    "color": "#7ac3b4",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/31-03.png",
+   "page": 32,
+   "solid": true
   },
   {
    "code": "31-04",
    "classNo": 26,
    "cls": "Specific Land Use",
-   "sub": "land Polygon",
+   "sub": "Grazing land",
    "geom": "Polygon",
    "color": "#2da942",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/31-04.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "31-05",
    "classNo": 26,
    "cls": "Specific Land Use",
-   "sub": "Polygon",
+   "sub": "Pastures",
    "geom": "Polygon",
    "color": "#008046",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/31-05.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "31-06",
    "classNo": 26,
    "cls": "Specific Land Use",
-   "sub": "Polygon Garden Polygon Polygon",
+   "sub": "Meadows",
+   "geom": "Polygon",
+   "color": "#008046",
+   "color2": null,
+   "swatch": "swatches/31-06.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "31-07",
+   "classNo": 26,
+   "cls": "Specific Land Use",
+   "sub": "Tea/Coffee Garden",
+   "geom": "Polygon",
+   "color": "#3eaf43",
+   "color2": null,
+   "swatch": "swatches/31-07.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "31-08",
+   "classNo": 26,
+   "cls": "Specific Land Use",
+   "sub": "Ghats",
    "geom": "Polygon",
    "color": "#0099d9",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/31-08.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "31-09",
    "classNo": 26,
    "cls": "Specific Land Use",
-   "sub": "Reef Polygon Dunes Polygon Sanctuary Polygon Park Polygon Garden Polygon Polygon",
-   "geom": "yg",
-   "color": "#ebeda3",
+   "sub": "Coral Reef",
+   "geom": "Polygon",
+   "color": "#50b79f",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/31-09.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "31-10",
+   "classNo": 26,
+   "cls": "Specific Land Use",
+   "sub": "Sand Dunes",
+   "geom": "Polygon",
+   "color": "#eaeca2",
+   "color2": null,
+   "swatch": "swatches/31-10.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "32-01",
+   "classNo": 27,
+   "cls": "Eco-Sensitive Areas",
+   "sub": "Bird Sanctuary",
+   "geom": "Polygon",
+   "color": "#17458e",
+   "color2": null,
+   "swatch": "swatches/32-01.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "32-02",
    "classNo": 27,
    "cls": "Eco-Sensitive Areas",
-   "sub": "Park Polygon",
+   "sub": "Bio-diversity Park",
    "geom": "Polygon",
    "color": "#dee0e6",
-   "color2": "#17448d",
-   "page": 32
+   "color2": "#17458e",
+   "swatch": "swatches/32-02.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "32-03",
    "classNo": 27,
    "cls": "Eco-Sensitive Areas",
-   "sub": "Garden Polygon",
+   "sub": "Botanical Garden",
    "geom": "Polygon",
    "color": "#b9d294",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/32-03.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "32-04",
    "classNo": 27,
    "cls": "Eco-Sensitive Areas",
-   "sub": "Polygon",
+   "sub": "Zoo",
    "geom": "Polygon",
    "color": "#7ac3b4",
    "color2": null,
-   "page": 32
+   "swatch": "swatches/32-04.png",
+   "page": 32,
+   "solid": false
   },
   {
    "code": "32-05",
    "classNo": 27,
    "cls": "Eco-Sensitive Areas",
-   "sub": "Park Polygon Polygon Lakes Polygon channels Polygon Polygon",
+   "sub": "National Park",
+   "geom": "Polygon",
+   "color": "#007044",
+   "color2": "#44b340",
+   "swatch": "swatches/32-05.png",
+   "page": 33,
+   "solid": false
+  },
+  {
+   "code": "32-06",
+   "classNo": 27,
+   "cls": "Eco-Sensitive Areas",
+   "sub": "Mangrove",
    "geom": "Polygon",
    "color": "#9ccc91",
    "color2": null,
-   "page": 33
+   "swatch": "swatches/32-06.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "32-07",
    "classNo": 27,
    "cls": "Eco-Sensitive Areas",
-   "sub": "Lakes Polygon",
+   "sub": "Oxbow Lakes",
    "geom": "Polygon",
    "color": "#005197",
-   "color2": null,
-   "page": 33
+   "color2": "#67bbd2",
+   "swatch": "swatches/32-07.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "32-08",
    "classNo": 27,
    "cls": "Eco-Sensitive Areas",
-   "sub": "channels Polygon Polygon",
+   "sub": "Paleo channels",
    "geom": "Polygon",
    "color": "#67bbd2",
+   "color2": "#3eaf43",
+   "swatch": "swatches/32-08.png",
+   "page": 33,
+   "solid": false
+  },
+  {
+   "code": "33-01",
+   "classNo": 28,
+   "cls": "Others",
+   "sub": "Salt pan",
+   "geom": "Polygon",
+   "color": "#00ae9d",
    "color2": null,
-   "page": 33
+   "swatch": "swatches/33-01.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "33-02",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Polygon kiln Polygon Polygon Polygon Polygon Polygon Polygon house Polygon farm Polygon farm Polygon Polygon House Polygon Booth Polygon/Point Point Polygon",
+   "sub": "Aquaculture",
    "geom": "Polygon",
-   "color": "#5cbbd9",
+   "color": "#00ad9d",
    "color2": null,
-   "page": 33
+   "swatch": "swatches/33-02.png",
+   "page": 33,
+   "solid": true
   },
   {
-   "code": "33-04",
+   "code": "33-03",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Polygon",
+   "sub": "Brick kiln",
    "geom": "Polygon",
-   "color": "#5ab896",
+   "color": "#00ad9d",
    "color2": null,
-   "page": 33
+   "swatch": "swatches/33-03.png",
+   "page": 33,
+   "solid": true
   },
   {
    "code": "33-05",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Polygon",
+   "sub": "Dam",
    "geom": "Polygon",
    "color": "#0085b0",
    "color2": "#86c0d5",
-   "page": 33
+   "swatch": "swatches/33-05.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "33-06",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Polygon",
+   "sub": "Barrage",
    "geom": "Polygon",
    "color": "#005299",
    "color2": "#86acd5",
-   "page": 33
+   "swatch": "swatches/33-06.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "33-07",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Polygon",
+   "sub": "Aqueduct",
    "geom": "Polygon",
-   "color": "#5cbbd9",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-08",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#0187ab",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-09",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "house Polygon",
-   "geom": "Polygon",
-   "color": "#4b4744",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-10",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "farm Polygon",
-   "geom": "Polygon",
-   "color": "#d9e8f3",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-11",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "farm Polygon",
-   "geom": "Polygon",
-   "color": "#4b4744",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-12",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "Polygon",
-   "geom": "Polygon",
-   "color": "#d8e5d8",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-13",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "House Polygon",
-   "geom": "Polygon",
-   "color": "#f9e8e7",
-   "color2": null,
-   "page": 33
-  },
-  {
-   "code": "33-14",
-   "classNo": 28,
-   "cls": "Others",
-   "sub": "Booth Polygon/Point",
-   "geom": "Polygon",
-   "color": "#629dbd",
-   "color2": null,
-   "page": 33
+   "color": "#005299",
+   "color2": "#86acd5",
+   "swatch": "swatches/33-07.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "33-15",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Point Polygon",
-   "geom": "Polygon",
+   "sub": "Lighthouse",
+   "geom": "Point",
    "color": "#0099d8",
-   "color2": null,
-   "page": 33
+   "color2": "#e9e600",
+   "swatch": "swatches/33-15.png",
+   "page": 33,
+   "solid": false
   },
   {
    "code": "33-16",
    "classNo": 28,
    "cls": "Others",
-   "sub": "Polygon etc. under Railways",
-   "geom": "Polygon",
+   "sub": "Beach Space, Institutions etc. under",
+   "geom": "Polygon Railways",
    "color": "#0099d8",
-   "color2": null,
-   "page": 33
+   "color2": "#e9e600",
+   "swatch": "swatches/33-16.png",
+   "page": 33,
+   "solid": false
   }
  ],
  "mapping": {
@@ -2239,202 +2643,230 @@
    "Residential": {
     "cls": "Residential",
     "code": "06-01",
-    "sub": "Polygon",
-    "hatch": "solid",
+    "sub": "Residential Area/Colony",
     "sure": "sure",
-    "color": "#e6e400"
+    "color": "#e6e400",
+    "swatch": "swatches/06-01.png",
+    "tile": null
    },
    "Rural Abadi": {
     "cls": "Rural",
     "code": "26-01",
-    "sub": "/ Abadi Area Polygon Forest Polygon",
-    "hatch": "solid",
+    "sub": "Village / Abadi Area",
     "sure": "sure",
-    "color": "#ce411b"
+    "color": "#ce411b",
+    "swatch": "swatches/26-01.png",
+    "tile": null
    },
    "Built up Area": {
     "cls": "Residential",
     "code": "06-01",
-    "sub": "Polygon",
-    "hatch": "solid",
+    "sub": "Residential Area/Colony",
     "sure": "check",
-    "color": "#e6e400"
+    "color": "#e6e400",
+    "swatch": "swatches/06-01.png",
+    "tile": null
    },
    "Mixed land use 1": {
     "cls": "Mixed",
     "code": "09-01",
-    "sub": "& Polygon & Polygon Industry & Polygon & Health Polygon & Polygon & Polygon Services & Polygon & Polygon & & Polygon",
-    "hatch": "vertline",
+    "sub": "Residential & Commercial",
     "sure": "check",
-    "color": "#e9ac2e"
+    "color": "#dde300",
+    "swatch": "swatches/09-01.png",
+    "tile": "tiles/09-01.png"
    },
    "Mixed land use 2": {
     "cls": "Mixed",
     "code": "09-09",
-    "sub": "& & Polygon",
-    "hatch": "plus",
+    "sub": "Residential & Commercial & Institutional",
     "sure": "check",
-    "color": "#e9ac2e"
+    "color": "#dde300",
+    "swatch": "swatches/09-09.png",
+    "tile": "tiles/09-09.png"
    },
    "Central Business District": {
     "cls": "Commercial",
     "code": "07-03",
-    "sub": "Business Polygon",
-    "hatch": "solid",
+    "sub": "General Business",
     "sure": "sure",
-    "color": "#ec755d"
+    "color": "#ed765e",
+    "swatch": "swatches/07-03.png",
+    "tile": null
    },
    "City center": {
     "cls": "Commercial",
     "code": "07-03",
-    "sub": "Business Polygon",
-    "hatch": "solid",
+    "sub": "General Business",
     "sure": "sure",
-    "color": "#ec755d"
+    "color": "#ed765e",
+    "swatch": "swatches/07-03.png",
+    "tile": null
    },
    "Suburb City Center": {
     "cls": "Commercial",
     "code": "07-01",
-    "sub": "Polygon Polygon Business Polygon / Lodge / Polygon Centre / Polygon / Cinema Polygon Hall / Polygon Garden Polygon Godown Polygon Polygon Pump / LPG Polygon station Shop Polygon Polygon (Daily & Polygon / Mandi",
-    "hatch": "horline",
+    "sub": "Retail",
     "sure": "check",
-    "color": "#ec755d"
+    "color": "#e44200",
+    "swatch": "swatches/07-01.png",
+    "tile": "tiles/07-01.png"
    },
    "Wholesale Center": {
     "cls": "Commercial",
     "code": "07-02",
-    "sub": "Polygon",
-    "hatch": "vertline",
+    "sub": "Wholesale",
     "sure": "sure",
-    "color": "#ec755d"
+    "color": "#ec755d",
+    "swatch": "swatches/07-02.png",
+    "tile": "tiles/07-02.png"
    },
    "Storage / Godown / Warehousing": {
     "cls": "Commercial",
     "code": "07-08",
-    "sub": "Polygon",
-    "hatch": "plus",
+    "sub": "Warehouse",
     "sure": "sure",
-    "color": "#ec755d"
+    "color": "#cd411b",
+    "swatch": "swatches/07-08.png",
+    "tile": "tiles/07-08.png"
    },
    "Vehicle Sale-Purchase Shop / Workshop / Accessory Center": {
     "cls": "Commercial",
     "code": "07-01",
-    "sub": "Polygon Polygon Business Polygon / Lodge / Polygon Centre / Polygon / Cinema Polygon Hall / Polygon Garden Polygon Godown Polygon Polygon Pump / LPG Polygon station Shop Polygon Polygon (Daily & Polygon / Mandi",
-    "hatch": "horline",
+    "sub": "Retail",
     "sure": "check",
-    "color": "#ec755d"
+    "color": "#e44200",
+    "swatch": "swatches/07-01.png",
+    "tile": "tiles/07-01.png"
    },
    "Large scale industries": {
     "cls": "Industrial",
     "code": "08-01",
-    "sub": "Polygon",
-    "hatch": "solid",
+    "sub": "Manufacturing",
     "sure": "sure",
-    "color": "#7d3079"
+    "color": "#762c78",
+    "swatch": "swatches/08-01.png",
+    "tile": null
    },
    "Small scale industries": {
     "cls": "Industrial",
     "code": "08-10",
-    "sub": "and Polygon",
-    "hatch": "plus",
+    "sub": "Cottage and Household",
     "sure": "sure",
-    "color": "#7d3079"
+    "color": "#832c76",
+    "swatch": "swatches/08-10.png",
+    "tile": "tiles/08-10.png"
    },
    "I.T. park": {
     "cls": "Industrial",
     "code": "08-06",
-    "sub": "Polygon",
-    "hatch": "plus",
+    "sub": "IT Parks",
     "sure": "sure",
-    "color": "#7d3079"
+    "color": "#822c75",
+    "swatch": "swatches/08-06.png",
+    "tile": "tiles/08-06.png"
    },
    "Dairy": {
     "cls": "Others",
     "code": "33-10",
-    "sub": "farm Polygon",
+    "sub": "Dairy farm (symbol not cut out of the PDF)",
     "hatch": "plus",
     "sure": "check",
-    "color": "#d9e8f3"
+    "color": "#d9e8f3",
+    "swatch": null,
+    "tile": null
    },
    "Cattle colony": {
     "cls": "Others",
     "code": "33-10",
-    "sub": "farm Polygon",
+    "sub": "Dairy farm (symbol not cut out of the PDF)",
     "hatch": "plus",
     "sure": "check",
-    "color": "#d9e8f3"
+    "color": "#d9e8f3",
+    "swatch": null,
+    "tile": null
    },
    "Slaughter house": {
     "cls": "Others",
     "code": "33-13",
-    "sub": "House Polygon",
+    "sub": "Slaughter house (symbol not cut out of the PDF)",
     "hatch": "plus",
     "sure": "sure",
-    "color": "#f9e8e7"
+    "color": "#f9e8e7",
+    "swatch": null,
+    "tile": null
    },
    "Offices": {
     "cls": "Public & Semi-public",
     "code": "15-01",
-    "sub": "Office Polygon Polygon Society Polygon Polygon Station Polygon Polygon Polygon Burial Polygon /Grave Yard Polygon hall Polygon Polygon Facility Polygon Polygon Centre Polygon Polygon Library Polygon & Polygon Centre Gas Polygon Office Booking & Polygon Office Exchange Polygon Management Polygon Station Point Ghat Polygon Care Polygon Polygon Welfare Centre Polygon Polygon Home Polygon Shelter Polygon Station Polygon Point",
-    "hatch": "plus",
+    "sub": "Private Office",
     "sure": "check",
-    "color": "#0073b5"
+    "color": "#0073b5",
+    "swatch": "swatches/15-01.png",
+    "tile": "tiles/15-01.png"
    },
    "Hospital": {
     "cls": "Health Services",
     "code": "11-01",
-    "sub": "Hospital Polygon Hospital Polygon Centre Polygon Polygon Home Polygon Polygon Centre",
-    "hatch": "horline",
+    "sub": "Govt. Hospital",
     "sure": "sure",
-    "color": "#004c93"
+    "color": "#004d94",
+    "swatch": "swatches/11-01.png",
+    "tile": "tiles/11-01.png"
    },
    "General educational institutions": {
     "cls": "Educational",
     "code": "10-01",
-    "sub": "Polygon Polygon Polygon Institute Polygon Polygon Institute Polygon",
-    "hatch": "horline",
+    "sub": "School",
     "sure": "sure",
-    "color": "#004d93"
+    "color": "#004d94",
+    "swatch": "swatches/10-01.png",
+    "tile": "tiles/10-01.png"
    },
    "Technical educational institutions": {
     "cls": "Educational",
     "code": "10-04",
-    "sub": "Institute Polygon",
-    "hatch": "backslash",
+    "sub": "Vocational Institute",
     "sure": "sure",
-    "color": "#004d93"
+    "color": "#004d93",
+    "swatch": "swatches/10-04.png",
+    "tile": "tiles/10-04.png"
    },
    "Proposed social/cultural/research institutions and services": {
     "cls": "Public & Semi-public",
     "code": "15-17",
-    "sub": "& Polygon Centre",
-    "hatch": "times",
+    "sub": "Art Gallery & Cultural Centre",
     "sure": "check",
-    "color": "#0073b5"
+    "color": "#0071b4",
+    "swatch": "swatches/15-17.png",
+    "tile": "tiles/15-17.png"
    },
    "Places of historical and cultural importance": {
     "cls": "Heritage",
     "code": "21-01",
-    "sub": "Polygon Polygon Site Polygon",
-    "hatch": "plus",
+    "sub": "Monument",
     "sure": "sure",
-    "color": "#5bb765"
+    "color": "#5bb765",
+    "swatch": "swatches/21-01.png",
+    "tile": "tiles/21-01.png"
    },
    "Temple": {
     "cls": "Religious",
     "code": "16-01",
-    "sub": "Polygon Polygon Polygon Polygon Polygon Polygon Polygon Polygon",
-    "hatch": "horline",
+    "sub": "Temple",
     "sure": "sure",
-    "color": "#e17492"
+    "color": "#e27492",
+    "swatch": "swatches/16-01.png",
+    "tile": "tiles/16-01.png"
    },
    "Cremation grounds / Burial ground": {
     "cls": "Public & Semi-public",
     "code": "15-08",
-    "sub": "Burial Polygon /Grave Yard",
-    "hatch": "dots",
+    "sub": "Crematorium Burial Groun /Grave Yard",
     "sure": "sure",
-    "color": "#0073b5"
+    "color": "#0073b5",
+    "swatch": "swatches/15-08.png",
+    "tile": "tiles/15-08.png"
    },
    "Prohibited area": {
     "cls": null,
@@ -2447,114 +2879,128 @@
    "Park and open spaces": {
     "cls": "Recreational",
     "code": "17-02",
-    "sub": "Polygon",
-    "hatch": "solid",
+    "sub": "Park",
     "sure": "sure",
-    "color": "#61ba4e"
+    "color": "#61ba4e",
+    "swatch": "swatches/17-02.png",
+    "tile": null
    },
    "Botanical garden / Park": {
     "cls": "Eco-Sensitive Areas",
     "code": "32-03",
-    "sub": "Garden Polygon",
-    "hatch": "dots",
+    "sub": "Botanical Garden",
     "sure": "sure",
-    "color": "#dee0e6"
+    "color": "#b9d294",
+    "swatch": "swatches/32-03.png",
+    "tile": "tiles/32-03.png"
    },
    "Regional park and sport complex": {
     "cls": "Recreational",
     "code": "17-05",
-    "sub": "Centre Polygon",
-    "hatch": "times",
+    "sub": "Sports Centre",
     "sure": "sure",
-    "color": "#61ba4e"
+    "color": "#009e45",
+    "swatch": "swatches/17-05.png",
+    "tile": "tiles/17-05.png"
    },
    "Exhibition/Fair and rally ground": {
     "cls": "Recreational",
     "code": "17-14",
-    "sub": "Ground Polygon",
-    "hatch": "dots",
+    "sub": "Exhibition Ground Amusement /Theme",
     "sure": "sure",
-    "color": "#61ba4e"
+    "color": "#004d93",
+    "swatch": "swatches/17-14.png",
+    "tile": "tiles/17-14.png"
    },
    "Zoo/Museum": {
     "cls": "Eco-Sensitive Areas",
     "code": "32-04",
-    "sub": "Polygon",
-    "hatch": "dots",
+    "sub": "Zoo",
     "sure": "sure",
-    "color": "#dee0e6"
+    "color": "#7ac3b4",
+    "swatch": "swatches/32-04.png",
+    "tile": "tiles/32-04.png"
    },
    "Green belt": {
     "cls": "Green Areas",
     "code": "27-03",
-    "sub": null,
-    "hatch": "horline",
+    "sub": "Social Green belt",
     "sure": "check",
-    "color": "#009e46"
+    "color": "#009e46",
+    "swatch": "swatches/27-03.png",
+    "tile": "tiles/27-03.png"
    },
    "Orchard / Garden": {
     "cls": "Agricultural Land",
     "code": "28-04",
-    "sub": "Polygon",
-    "hatch": "dots",
+    "sub": "Orchard",
     "sure": "sure",
-    "color": "#a3d251"
+    "color": "#3eaf43",
+    "swatch": "swatches/28-04.png",
+    "tile": "tiles/28-04.png"
    },
    "Forest": {
     "cls": "Green Areas",
     "code": "27-01",
-    "sub": "Forest Polygon Forest / Polygon Forest Polygon belt Polygon Clad Area Polygon Point",
-    "hatch": "plus",
+    "sub": "Reserved Forest",
     "sure": "sure",
-    "color": "#009e46"
+    "color": "#007e47",
+    "swatch": "swatches/27-01.png",
+    "tile": "tiles/27-01.png"
    },
    "Environmental Park / Forest": {
     "cls": "Green Areas",
     "code": "27-02",
-    "sub": null,
-    "hatch": "plus",
+    "sub": "Protected Forest / Notified Forest",
     "sure": "sure",
-    "color": "#009e46"
+    "color": "#009e46",
+    "swatch": "swatches/27-02.png",
+    "tile": "tiles/27-02.png"
    },
    "Agricultural Area": {
     "cls": "Agricultural Land",
     "code": "28-01",
-    "sub": "Polygon land Polygon Polygon Polygon Polygon nursery Polygon",
-    "hatch": "solid",
+    "sub": "Cropland",
     "sure": "sure",
-    "color": "#a3d251"
+    "color": "#a8d497",
+    "swatch": "swatches/28-01.png",
+    "tile": null
    },
    "Power station": {
     "cls": "Public Utilities",
     "code": "18-04-01",
-    "sub": "Polygon Power Plant",
-    "hatch": "plus",
+    "sub": "Electric Power Plant",
     "sure": "sure",
-    "color": "#da8e5e"
+    "color": "#da8e5e",
+    "swatch": "swatches/18-04-01.png",
+    "tile": "tiles/18-04-01.png"
    },
    "Sewerage / S.T.P.": {
     "cls": "Public Utilities",
     "code": "18-03-01",
-    "sub": "Polygon",
-    "hatch": "plus",
+    "sub": "Plant Sewage Pumping",
     "sure": "sure",
-    "color": "#da8e5e"
+    "color": "#d98d5d",
+    "swatch": "swatches/18-03-01.png",
+    "tile": "tiles/18-03-01.png"
    },
    "Solid Waste Disposal Center": {
     "cls": "Solid Waste Management",
     "code": "19-01",
-    "sub": "Fill Site Polygon Yard Polygon Plant Polygon Collection Point",
-    "hatch": "horline",
+    "sub": "Land Fill Site",
     "sure": "sure",
-    "color": "#959da5"
+    "color": "#969ea6",
+    "swatch": "swatches/19-01.png",
+    "tile": "tiles/19-01.png"
    },
    "Radio station/Doordarshan": {
     "cls": "Communication",
     "code": "20-03",
-    "sub": "Station Polygon",
-    "hatch": "plus",
+    "sub": "Radio/TV Station Satellite &",
     "sure": "sure",
-    "color": "#f09621"
+    "color": "#f09621",
+    "swatch": "swatches/20-03.png",
+    "tile": "tiles/20-03.png"
    },
    "Undefined area": {
     "cls": null,
@@ -2575,26 +3021,29 @@
    "River / Nala / Reservoir": {
     "cls": "Water Bodies",
     "code": "05-01",
-    "sub": null,
-    "hatch": "solid",
+    "sub": "River",
     "sure": "sure",
-    "color": "#34bcec"
+    "color": "#9ee7fe",
+    "swatch": "swatches/05-01.png",
+    "tile": "tiles/05-01.png"
    },
    "Water body": {
     "cls": "Water Bodies",
     "code": "05-06",
-    "sub": null,
-    "hatch": "solid",
+    "sub": "Lake",
     "sure": "sure",
-    "color": "#34bcec"
+    "color": "#34bee9",
+    "swatch": "swatches/05-06.png",
+    "tile": "tiles/05-06.png"
    },
    "Dam": {
     "cls": "Others",
     "code": "33-05",
-    "sub": "Polygon",
-    "hatch": "times",
+    "sub": "Dam",
     "sure": "sure",
-    "color": "#0085b0"
+    "color": "#0085b0",
+    "swatch": "swatches/33-05.png",
+    "tile": "tiles/33-05.png"
    },
    "Road Buffer": {
     "cls": null,
@@ -2607,66 +3056,74 @@
    "RL": {
     "cls": "Railway",
     "code": "14-01",
-    "sub": "Property@ Polygon",
-    "hatch": "plus",
+    "sub": "Railway Property@",
     "sure": "check",
-    "color": "#f5c968"
+    "color": "#f5c968",
+    "swatch": "swatches/14-01.png",
+    "tile": "tiles/14-01.png"
    },
    "Railway station": {
     "cls": "Transportation",
     "code": "24-02",
-    "sub": "Station Polygon",
-    "hatch": "times",
+    "sub": "Railway Station",
     "sure": "sure",
-    "color": "#927846"
+    "color": "#927846",
+    "swatch": "swatches/24-02.png",
+    "tile": "tiles/24-02.png"
    },
    "Transport Nagar": {
     "cls": "Transportation",
     "code": "24-17",
-    "sub": "Nagar Polygon",
-    "hatch": "slash",
+    "sub": "Transport Nagar",
     "sure": "sure",
-    "color": "#927846"
+    "color": "#927845",
+    "swatch": "swatches/24-17.png",
+    "tile": "tiles/24-17.png"
    },
    "Bus terminal": {
     "cls": "Transportation",
     "code": "24-01",
-    "sub": "/Terminus Polygon Station Polygon Yard / Siding Polygon Track Area Polygon / Airstrip Polygon Polygon Polygon Polygon Polygon Terminus Polygon Complex Polygon Stand Polygon Stand Polygon rickshaw/Cycle Polygon stand Polygon Polygon/Point Nagar Polygon",
-    "hatch": "times",
+    "sub": "Bus stand /Terminus",
     "sure": "sure",
-    "color": "#927846"
+    "color": "#8e5530",
+    "swatch": "swatches/24-01.png",
+    "tile": "tiles/24-01.png"
    },
    "Truck terminal": {
     "cls": "Transportation",
     "code": "24-10",
-    "sub": "Terminus Polygon",
-    "hatch": "plus",
+    "sub": "Truck Terminus",
     "sure": "sure",
-    "color": "#927846"
+    "color": "#927846",
+    "swatch": "swatches/24-10.png",
+    "tile": "tiles/24-10.png"
    },
    "Parkings": {
     "cls": "Traffic related",
     "code": "25-03",
-    "sub": "Space / Area Polygon",
-    "hatch": "plus",
+    "sub": "Parking Space / Area",
     "sure": "sure",
-    "color": "#45b440"
+    "color": "#45b440",
+    "swatch": "swatches/25-03.png",
+    "tile": "tiles/25-03.png"
    },
    "Airstrip": {
     "cls": "Transportation",
     "code": "24-05",
-    "sub": "/ Airstrip Polygon Polygon",
-    "hatch": "slash",
+    "sub": "Airport / Airstrip",
     "sure": "sure",
-    "color": "#927846"
+    "color": "#c5c9d1",
+    "swatch": "swatches/24-05.png",
+    "tile": "tiles/24-05.png"
    },
    "Highway Facility Zone": {
     "cls": "Transportation",
     "code": "24-10",
-    "sub": "Terminus Polygon",
-    "hatch": "plus",
+    "sub": "Truck Terminus",
     "sure": "check",
-    "color": "#927846"
+    "color": "#927846",
+    "swatch": "swatches/24-10.png",
+    "tile": "tiles/24-10.png"
    }
   },
   "landuse": {
@@ -2682,22 +3139,22 @@
    },
    "Commercial": {
     "cls": "Commercial",
-    "color": "#ec755d",
+    "color": "#ed765e",
     "sure": "sure"
    },
    "Mixed": {
     "cls": "Mixed",
-    "color": "#e9ac2e",
+    "color": "#e9ad2f",
     "sure": "sure"
    },
    "Educational": {
     "cls": "Educational",
-    "color": "#004d93",
+    "color": "#312f7e",
     "sure": "sure"
    },
    "Health Services": {
     "cls": "Health Services",
-    "color": "#004c93",
+    "color": "#004d94",
     "sure": "sure"
    },
    "Public and Semi-Public": {
@@ -2712,7 +3169,7 @@
    },
    "Religious": {
     "cls": "Religious",
-    "color": "#e17492",
+    "color": "#e27492",
     "sure": "sure"
    },
    "Heritage": {
@@ -2732,7 +3189,7 @@
    },
    "Water Bodies": {
     "cls": "Water Bodies",
-    "color": "#34bcec",
+    "color": "#34bee9",
     "sure": "sure"
    },
    "Public Utilities": {
@@ -2742,7 +3199,7 @@
    },
    "Solid Waste Management": {
     "cls": "Solid Waste Management",
-    "color": "#959da5",
+    "color": "#7b858f",
     "sure": "sure"
    },
    "Traffic Related": {
@@ -2757,7 +3214,7 @@
    },
    "Vacant Land": {
     "cls": "Vacant Land",
-    "color": "#927846",
+    "color": "#7c7d3b",
     "sure": "sure"
    },
    "Encroachment": {

@@ -65,6 +65,7 @@
   border-radius: 2px;
 }
 
+.map-legend__swatch--picture { width: 34px; height: 16px; object-fit: fill; border: 1px solid #555; background: #fff; image-rendering: auto; }
 .map-legend__swatch--ring {
   box-sizing: border-box;
   border-width: 3px;
