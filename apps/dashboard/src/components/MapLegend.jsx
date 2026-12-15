@@ -2,18 +2,33 @@ import { useState } from 'react'
 import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
 import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
 import { NOTIFICATION_TINTS, VILLAGE_COLORS } from '../config/villageColors.js'
-import { DSS_THEMES } from '../config/dssThemes.js'
+import { DSS_THEMES, MISSING_LINE } from '../config/dssThemes.js'
 import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
 import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
+import UseBreakdown from './UseBreakdown.jsx'
+import { areaWithPlots } from '../lib/plotFigures.js'
+import { withOpacity } from '../lib/dssFeatureStyle.js'
+import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
+import { PUBLIC_LAND } from '../lib/layoutChart.js'
+import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import '../style/MapLegend.css'
 
-const Swatch = ({ color, missing }) => (
-  <span className={`map-legend__swatch${missing ? ' map-legend__swatch--missing' : ''}`} style={{ backgroundColor: color }} />
+// opacity: the plots are drawn with the dark outline and a see-through fill (the satellite shows through); a swatch given the opacity is drawn so
+// ring: the status is the plot's OUTLINE on the map (status map 'use'): the swatch is an outline in the status colour, nothing inside
+const Swatch = ({ color, missing, opacity, ring }) => (
+  ring ? (
+    <span className="map-legend__swatch map-legend__swatch--ring" style={{ borderColor: color }} />
+  ) : (
+    <span
+      className={`map-legend__swatch${missing ? ' map-legend__swatch--missing' : ''}${opacity != null ? ' map-legend__swatch--plot' : ''}`}
+      style={{ backgroundColor: opacity != null && !missing ? withOpacity(color, opacity) : color }}
+    />
+  )
 )
 
-const Row = ({ color, missing, label, count }) => (
+const Row = ({ color, missing, label, count, opacity, ring }) => (
   <div className="map-legend__row">
-    <Swatch color={color} missing={missing} />
+    <Swatch color={color} missing={missing} opacity={opacity} ring={ring} />
     <span>{label}</span>
     {count != null && <b>{count.toLocaleString('en-IN')}</b>}
   </div>
@@ -31,14 +46,45 @@ function LineSwatch({ area, color, casing, width, dash }) {
 }
 
 // what the plot colours mean in the style the map is using now
-function PlotLegend({ mode }) {
-  const [title, classes] = mode === 'scheme'
+function PlotLegend({ mode, breakdown, opacity }) {
+  // the status colouring shows, per status, the area and plots and what the plots are used for: the same list as the chart
+  // the chart's names are Alloted / Vacant / Other status / Status not recorded; the legend's keys are below
+  const byStatus = new Map((breakdown ?? []).map((item) => [item.name, item]))
+  const STATUS_CHART_NAME = { vacant: 'Vacant', allotted: 'Alloted', other: 'Other status', unknown: 'Status not recorded' }
+  const [title, themeClasses] = mode === 'scheme'
     ? ['Plots by scheme', [...SCHEME_CLASSES, { ...NO_SCHEME, key: 'none', missing: true }]]
     : [`Plots by ${DSS_THEMES[mode].label.toLowerCase()}`, DSS_THEMES[mode].classes]
+  // the statuses are listed in the order of the chart (largest first), so the two lists read the same; a status the chart does not have
+  // (nothing of it in the chosen schemes) follows, in the colour list's order
+  const chartOrder = (breakdown ?? []).map(({ name }) => name)
+  const rank = (key) => { const at = chartOrder.indexOf(STATUS_CHART_NAME[key]); return at < 0 ? chartOrder.length : at }
+  const classes = mode === 'status' && chartOrder.length ? [...themeClasses].sort((a, b) => rank(a.key) - rank(b.key)) : themeClasses
   return (
     <section className="map-legend__section" aria-label={title}>
       <em>{title}</em>
-      {classes.map(({ key, label, color, missing }) => <Row key={key} label={label} color={color} missing={missing} />)}
+      {classes.map(({ key, label, color, missing }) => {
+        const item = mode === 'status' ? byStatus.get(STATUS_CHART_NAME[key]) : null
+        return (
+          <div key={key} className={item?.uses?.length ? 'map-legend__status' : undefined}>
+            {mode === 'status' && STATUS_MAP_STYLE === 'use'
+              ? <Row label={label} color={missing ? MISSING_LINE : color} ring />
+              : <Row label={label} color={color} missing={missing} opacity={opacity} />}
+            {item && (
+              <div className="map-legend__figures">
+                {areaWithPlots(item.area, item.count, 2)}
+              </div>
+            )}
+            {item?.uses?.length > 0 && <UseBreakdown uses={item.uses} statusColor={missing ? MISSING_LINE : color} fillOpacity={opacity} />}
+          </div>
+        )
+      })}
+      {mode === 'status' && byStatus.get(PUBLIC_LAND) && (
+        <div className="map-legend__status">
+          <Row label="Public land" color={PUBLIC_LAND_COLOR} opacity={opacity} />
+          <div className="map-legend__figures">{areaWithPlots(byStatus.get(PUBLIC_LAND).area, byStatus.get(PUBLIC_LAND).count, 2)}</div>
+          <UseBreakdown uses={byStatus.get(PUBLIC_LAND).uses} fillOpacity={opacity} />
+        </div>
+      )}
     </section>
   )
 }
@@ -119,7 +165,7 @@ function MasterplanLegend() {
 
 // plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
 // config/overlaySymbols.js, other cities' layers use the picture the map server provides.
-function MapLegend({ plots, items, dss, showMasterplan }) {
+function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan) return null
   const showCadastral = items.some(({ id }) => id === 'vrindavan-village-cadastral')
@@ -135,7 +181,7 @@ function MapLegend({ plots, items, dss, showMasterplan }) {
       {open && (
         <>
           {dss && <DssLegend {...dss} />}
-          {plots && <PlotLegend mode={plots} />}
+          {plots && <PlotLegend mode={plots} breakdown={statusBreakdown} opacity={plotOpacity} />}
           {showLanduse && <LanduseLegend />}
           {showCadastral && <CadastralLegend />}
           {showMasterplan && <MasterplanLegend />}

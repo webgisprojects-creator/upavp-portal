@@ -1,28 +1,30 @@
+import { PARK_GREEN, NOT_RECORDED_GREY } from './semanticColors.js'
+// Same colours as config/dssThemes.js (the map): one meaning, one colour.
 export const DSS_COLORS = Object.freeze({
   administrativeStatus: Object.freeze({
-    allotted: '#18ced5',
-    vacant: '#e18a13',
-    other: '#e1c58f',
+    allotted: '#1f6fb2',
+    vacant: '#f26b1d',
+    other: '#8e5bb0',
     unknown: '#aeb6bc',
   }),
   propertyType: Object.freeze({
-    'non residential': '#1376d2',
-    residential: '#d363d5',
+    'non residential': '#2f5fc4',
+    residential: '#f2c200',
     vacant: '#915609',
-    null: '#d7f5ab',
+    null: NOT_RECORDED_GREY,
   }),
   classification: Object.freeze({
-    residential: '#dddb7a',
-    commercial: '#74dadd',
-    'group-housing': '#b38134',
-    institutional: '#7af2bb',
-    'open-space': '#abe570',
-    'public-utility': '#e980aa',
-    'mixed-use': '#c85e26',
-    'non-residential-untyped': '#1376d2',
-    'needs-review': '#e1c58f',
+    residential: '#f2c200',
+    commercial: '#2f5fc4',
+    'group-housing': '#e07b00',
+    institutional: '#d9483b',
+    'open-space': PARK_GREEN,
+    'public-utility': '#8d6b4c',
+    'mixed-use': '#00a7b5',
+    'non-residential-untyped': '#5e35b1',
+    'needs-review': '#f48fb1',
     road: '#9aa5ad',
-    unclassified: '#d7f5ab',
+    unclassified: NOT_RECORDED_GREY,
   }),
 })
 

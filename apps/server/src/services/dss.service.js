@@ -249,13 +249,30 @@ function toPreparedRows(rawRows) {
 // the plots that are counted: public land is left out of every figure about allotment, payment, records and status
 const propertyRows = (rows) => rows.filter(({ classification }) => classification.countsAsProperty)
 
+const ROAD_WIDTH_BANDS = [ // the lower width of a group is included, the upper one is not
+  { value: '<9', label: 'Below 9 m' },
+  { value: '9..12', label: '9 to under 12 m' },
+  { value: '12..18', label: '12 to under 18 m' },
+  { value: '18..24', label: '18 to under 24 m' },
+  { value: '>=24', label: '24 m and above' },
+]
+
+function parseMeasuredRange(value) {
+  let match = /^(>=|<)(\d+(?:\.\d+)?)$/.exec(value)
+  if (match) return match[1] === '>=' ? { min: Number(match[2]), max: null } : { min: null, max: Number(match[2]) }
+  match = /^(\d+(?:\.\d+)?)\.\.(\d+(?:\.\d+)?)$/.exec(value)
+  return match ? { min: Number(match[1]), max: Number(match[2]) } : null
+}
+
 function matchesSourceValue(actual, selected) {
   if (selected == null) return true
   if (selected === SOURCE_VALUE_BLANK) return actual == null || actual === ''
-  // ">=18" / "<9": a measured number at least / under this (road width: "18 m and wider", "narrow lanes")
-  if (typeof selected === 'string' && /^(>=|<)\d/.test(selected)) {
+  // a measured number (road width): ">=24" at least, "<9" under, "9..12" at least 9 and under 12
+  const range = typeof selected === 'string' ? parseMeasuredRange(selected) : null
+  if (range) {
     if (actual == null || String(actual).trim() === '') return false
-    return selected.startsWith('>=') ? Number(actual) >= Number(selected.slice(2)) : Number(actual) < Number(selected.slice(1))
+    const value = Number(actual)
+    return (range.min == null || value >= range.min) && (range.max == null || value < range.max)
   }
   return String(actual ?? '') === selected
 }
@@ -592,19 +609,18 @@ function buildFilterOptions(baseRows, filters) {
       buildColumnOptions(facetRows(filterKey), ({ raw }) => raw[sourceField]),
     ]),
   )
-  // road width reads best as "18 m and wider" (cumulative) followed by each exact width, narrowest first
+  // road width: five groups (below 9 | 9 to under 12 | 12 to under 18 | 18 to under 24 | 24 and above), then "no road within 6 m"
   const widthRows = facetRows('sourceRoadWidth')
-  const exactWidths = (sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value !== SOURCE_VALUE_BLANK)
-    .sort((a, b) => Number(a.value) - Number(b.value))
-    .map((option) => ({ ...option, label: `${option.label} m only` }))
-  const widerThan = [9, 12, 18, 24, 30].map((metres) => ({
-    value: `>=${metres}`,
-    label: `${metres} m and wider`,
-    count: widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) >= metres).length,
-  })).filter(({ count }) => count > 0)
-  const narrow = widthRows.filter(({ raw }) => raw.main_road_width_m != null && raw.main_road_width_m !== '' && Number(raw.main_road_width_m) < 9).length
+  const widthOf = ({ raw }) => (raw.main_road_width_m == null || String(raw.main_road_width_m).trim() === '' ? null : Number(raw.main_road_width_m))
   sourceValues.sourceRoadWidth = [
-    ...widerThan, ...(narrow ? [{ value: '<9', label: 'Narrow lanes (under 9 m)', count: narrow }] : []), ...exactWidths,
+    ...ROAD_WIDTH_BANDS.map(({ value, label }) => {
+      const range = parseMeasuredRange(value)
+      const count = widthRows.filter((row) => {
+        const width = widthOf(row)
+        return width != null && (range.min == null || width >= range.min) && (range.max == null || width < range.max)
+      }).length
+      return { value, label, count }
+    }).filter(({ count }) => count > 0),
     ...(sourceValues.sourceRoadWidth ?? []).filter(({ value }) => value === SOURCE_VALUE_BLANK).map((option) => ({ ...option, label: 'No road within 6 m' })),
   ]
   const paymentCounts = new Map()

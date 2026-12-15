@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js'
+import { aggregateByUse } from '../utils/plotUse.js'
 
 function quoteIdentifier(identifier) {
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(identifier)) {
@@ -104,13 +105,17 @@ export async function getLayoutChartData() {
             nature,
             property_type_inferred,
             main_road_width_m::float AS main_road_width_m, -- width of the road the plot lies on (db/road-access.sql)
+            -- the text the plot's use is read from; clubbed into use_group / sub_use below (utils/plotUse.js). Public land has no use.
+            CASE WHEN counts_as_property IS FALSE THEN NULL ELSE NULLIF(BTRIM(category), '') END AS category,
+            CASE WHEN counts_as_property IS FALSE THEN NULL ELSE NULLIF(BTRIM(landusenam), '') END AS landuse,
+            CASE WHEN counts_as_property IS FALSE THEN NULL ELSE housing_segment END AS housing_segment,
             COUNT(*)::integer AS plot_count,
             COALESCE(SUM(ST_Area(ST_Transform(${geometryColumn}, 4326)::geography)), 0)
               / 10000.0 AS area_ha
      FROM ${layoutTable}
-     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`,
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11`,
   ).then((result) => {
-    const rows = result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) }))
+    const rows = aggregateByUse(result.rows.map((row) => ({ ...row, area_ha: Number(row.area_ha) })))
     chartCache = { at: Date.now(), rows }
     return rows
   }).finally(() => {

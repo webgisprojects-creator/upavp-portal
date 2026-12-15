@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, Table2 } from 'lucide-react'
 import { DSS_COLOR_STYLE } from '../config/dssColors.js'
 import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
+import { roadWidthLabel } from '../lib/vrindavan.js'
 import { DEFAULT_DSS_FILTERS, reconcileDssFilters, updateDssFilter } from '../lib/dssAnalysis.js'
 import '../style/DssAnalysis.css'
 
@@ -334,23 +335,8 @@ export function DssExplorer({
               </select>
             </label>
           )}
-          {availableFilters.has('mainCategory') && (
-            <label>
-              Land use
-              <select
-                value={draft.mainCategory}
-                onChange={(event) => changeFilter('mainCategory', event.target.value)}
-                disabled={controlsDisabled}
-              >
-                <option value="">All land uses</option>
-                {(filterOptions?.mainCategories ?? []).map(({ key, label, count }) => (
-                  <option key={key} value={key}>{filterValueLabel('mainCategory', key) || label} ({formatNumber(count, 0)})</option>
-                ))}
-              </select>
-            </label>
-          )}
           <label>
-            Property type
+            Property type (As per PEMS)
             <select
               value={draft.sourcePropertyT}
               onChange={(event) => changeFilter('sourcePropertyT', event.target.value)}
@@ -778,7 +764,7 @@ function DssCoverage({ coverage }) {
 }
 
 function filterValueLabel(key, value) {
-  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return String(value).startsWith('>=') ? `${String(value).slice(2)} m and wider` : String(value).startsWith('<') ? `under ${String(value).slice(1)} m` : `${value} m only`
+  if (key === 'sourceRoadWidth' && value !== SOURCE_VALUE_BLANK) return roadWidthLabel(value)
   if (value === SOURCE_VALUE_BLANK) return 'Not recorded'
   const theme = key === 'mainCategory' ? 'landUse' : key === 'administrativeStatus' ? 'status' : key === 'paymentStatus' ? 'payment' : null
   return DSS_THEMES[theme]?.classes.find((item) => item.key === value)?.label ?? String(value)

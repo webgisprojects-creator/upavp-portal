@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildCatalog, layoutFilter, roadWidthFilter, matchesRoadWidth, schemeBoundaryFilter, schemeFilter, schemeKey, sectorBoundaryFilter, sectorFilter, sectorNumber,
+  buildCatalog, layoutFilter, roadWidthFilter, roadLayerWidthFilter, roadWidthLabel, ROAD_WIDTH_OPTIONS, matchesRoadWidth, schemeBoundaryFilter, schemeFilter, schemeKey, sectorBoundaryFilter, sectorFilter, sectorNumber,
 } from './vrindavan.js'
 
 // The exact scheme / sector spellings found in lucknow.vrindavan_layout (counts as of 2026-10-29)
@@ -88,17 +88,48 @@ describe('CQL filters', () => {
 })
 
 describe('road width of the plot', () => {
-  it('turns the choice into a CQL filter and joins it with the others', () => {
+  it('offers five groups, the lower width of each included', () => {
+    expect(ROAD_WIDTH_OPTIONS.map(({ value, label }) => [value, label])).toEqual([
+      ['', 'Any road width'], ['<9', 'Below 9 m'], ['9..12', '9 to under 12 m'], ['12..18', '12 to under 18 m'], ['18..24', '18 to under 24 m'], ['>=24', '24 m and above'],
+    ])
+  })
+  it('turns the choice into a CQL filter for the plots and joins it with the others', () => {
     expect(roadWidthFilter('')).toBe('')
-    expect(roadWidthFilter('>=18')).toBe('main_road_width_m >= 18')
     expect(roadWidthFilter('<9')).toBe('main_road_width_m < 9')
+    expect(roadWidthFilter('9..12')).toBe('main_road_width_m >= 9 AND main_road_width_m < 12')
+    expect(roadWidthFilter('>=24')).toBe('main_road_width_m >= 24')
+    expect(roadWidthFilter('>=18')).toBe('main_road_width_m >= 18') // an older single choice is still understood
     expect(roadWidthFilter("x; DROP")).toBe('')
   })
-  it('matches rows the same way: no road, no match', () => {
-    expect(matchesRoadWidth(24, '>=18')).toBe(true)
-    expect(matchesRoadWidth(9, '>=18')).toBe(false)
-    expect(matchesRoadWidth(null, '>=18')).toBe(false)
-    expect(matchesRoadWidth(6, '<9')).toBe(true)
+  it('turns the same choice into a CQL filter for the roads layer, on the road\'s own width', () => {
+    expect(roadLayerWidthFilter('')).toBe('')
+    expect(roadLayerWidthFilter('<9')).toBe('row_width < 9')
+    expect(roadLayerWidthFilter('12..18')).toBe('row_width >= 12 AND row_width < 18')
+    expect(roadLayerWidthFilter('>=24')).toBe('row_width >= 24')
+    expect(roadLayerWidthFilter('__DSS_SOURCE_BLANK__')).toBe('') // "no road within 6 m" shows no road
+  })
+  it('matches rows the same way: lower width in, upper width out, no road no match', () => {
+    expect(matchesRoadWidth(9, '9..12')).toBe(true)
+    expect(matchesRoadWidth(12, '9..12')).toBe(false)
+    expect(matchesRoadWidth(12, '12..18')).toBe(true)
+    expect(matchesRoadWidth(15, '12..18')).toBe(true)
+    expect(matchesRoadWidth(18, '12..18')).toBe(false)
+    expect(matchesRoadWidth(24, '>=24')).toBe(true)
+    expect(matchesRoadWidth(60, '>=24')).toBe(true)
+    expect(matchesRoadWidth(7.5, '<9')).toBe(true)
+    expect(matchesRoadWidth(9, '<9')).toBe(false)
+    expect(matchesRoadWidth(null, '>=24')).toBe(false)
     expect(matchesRoadWidth(null, '')).toBe(true)
+  })
+  it('every plot width falls in exactly one group', () => {
+    const groups = ROAD_WIDTH_OPTIONS.map(({ value }) => value).filter(Boolean)
+    for (const width of [3, 4.5, 6, 7.5, 9, 12, 14, 15, 18, 24, 25.5, 30, 45, 60]) {
+      expect(groups.filter((value) => matchesRoadWidth(width, value)), `${width} m`).toHaveLength(1)
+    }
+  })
+  it('reads a choice as words', () => {
+    expect(roadWidthLabel('9..12')).toBe('9 to under 12 m')
+    expect(roadWidthLabel('>=18')).toBe('18 m and above')
+    expect(roadWidthLabel('<9')).toBe('Below 9 m')
   })
 })

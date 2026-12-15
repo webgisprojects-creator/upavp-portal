@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loadGroupHousingIndex, normalisePlot, openGroupHousing } from '../lib/groupHousing.js'
 import { filterLayoutPopupProperties, plotNote } from '../lib/layoutPopup.js'
 import { streetViewUrl } from '../lib/streetView.js'
 import '../style/MapPopup.css'
@@ -52,6 +53,8 @@ function getPropertyLabel(key) {
 
 function MapPopup({ popup, onClose }) {
   const [informationType, setInformationType] = useState('PEMS')
+  const [plans, setPlans] = useState({}) // plots that have a prepared group housing plan
+  useEffect(() => { loadGroupHousingIndex().then(setPlans) }, [])
 
   return (
     <div
@@ -120,6 +123,9 @@ function MapPopup({ popup, onClose }) {
                         </span>
                         <a href={streetViewUrl(feature.location)} target="_blank" rel="noopener noreferrer">Open Street View</a>
                       </div>
+                    )}
+                    {isLayoutFeature && plans[normalisePlot(feature.properties?.plot_no_)] && (
+                      <button type="button" className="map-popup__3d" onClick={() => openGroupHousing(feature.properties.plot_no_)}>View in 3D</button>
                     )}
                     {isLayoutFeature && plotNote(feature.properties) && (
                       <p className={`map-popup__note map-popup__note--${plotNote(feature.properties).tone}`}>{plotNote(feature.properties).text}</p>

@@ -25,10 +25,14 @@ describe('DSS parcel colours', () => {
     expect(colour(undefined).missing).toBe(true)
   })
 
-  it('adds dots only to small selections seen from far away', () => {
-    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 20 }).dot).toBe(true)
-    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 17, selectedCount: 20 }).dot).toBe(false)
-    expect(dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom: 14, selectedCount: 5000 }).dot).toBe(false)
+  it('adds dots to a part of the plots seen from far away, smaller dots for more plots, none for the whole map', () => {
+    const style = (zoom, selectedCount) => dssFeatureStyle({ theme: 'status', value: 'Vacant', zoom, selectedCount })
+    expect(style(14, 20).dot).toBe(true)
+    expect(style(17, 20).dot).toBe(false)
+    expect(style(14, 7883).dot).toBe(true) // the biggest road width group
+    expect(style(14, 19197).dot).toBe(false)
+    expect(style(14, 20).dotRadius).toBeGreaterThan(style(14, 1358).dotRadius)
+    expect(style(14, 1358).dotRadius).toBeGreaterThan(style(14, 7883).dotRadius)
   })
 
   it('lets the imagery show through when zoomed in', () => {

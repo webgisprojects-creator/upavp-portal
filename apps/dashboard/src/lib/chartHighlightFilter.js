@@ -18,11 +18,13 @@ export function buildChartHighlightFilter(selection, scopeFilter = '') {
     filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND counts_as_property = true`
   } else if (categoryProperty === LAYOUT_FIELDS.propertyType) {
     filter = `${normalizedProperty}='${escapeCqlValue(className.toLowerCase())}'`
-  } else if (
-    categoryProperty === LAYOUT_FIELDS.propertyStatus &&
-    className === 'Other or unspecified'
-  ) {
-    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty} NOT IN ('alloted','vacant'))`
+  } else if (categoryProperty === LAYOUT_FIELDS.propertyStatus && className === 'Status not recorded') {
+    // public land has its own class in the chart, so it is not part of this one
+    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND counts_as_property = true`
+  } else if (categoryProperty === LAYOUT_FIELDS.propertyStatus && className === 'Other status') {
+    filter = `${trimmedProperty}<>'' AND ${normalizedProperty} NOT IN ('alloted','vacant','null') AND counts_as_property = true`
+  } else if (categoryProperty === LAYOUT_FIELDS.propertyStatus && className === 'Public land') {
+    filter = 'counts_as_property = false'
   } else if (categoryProperty === LAYOUT_FIELDS.propertyStatus) {
     filter = `${normalizedProperty}='${escapeCqlValue(className.toLowerCase())}'`
   } else {

@@ -513,6 +513,41 @@ height: 73vh;
   line-height: 1.35;
 }
 
+/* a status that is split by use: its heading is the strongest line of the block (the squares below it carry the use) */
+/* plots with no status: drawn hatched on the map, so hatched here */
+.lulc-chart__swatch--hatch {
+  background-color: #fff !important;
+  background-image: repeating-linear-gradient(135deg, #37474f 0 1.5px, transparent 1.5px 4.5px);
+  border: 1px solid #55606b;
+}
+
+/* what the rows under each status are read from, said once under the donut */
+.lulc-chart__subheading {
+  margin: 6px 0 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #607286;
+  letter-spacing: 0.02em;
+}
+
+.lulc-chart__row--status {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2d3a;
+}
+
+.lulc-chart__row--status .lulc-chart__swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.lulc-chart__row--status .lulc-chart__area {
+  font-weight: 600;
+  color: #324559;
+}
+
 .lulc-chart__row--subclass {
   padding-left: 18px;
 }

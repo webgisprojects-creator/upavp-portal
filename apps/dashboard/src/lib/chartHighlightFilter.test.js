@@ -19,8 +19,11 @@ describe('chart highlight filters', () => {
       { categoryProperty: 'status', className: 'Alloted' },
       "scheme='Scheme A'",
     )).toBe("strToLowerCase(strTrim(status))='alloted' AND (scheme='Scheme A')")
-    expect(buildChartHighlightFilter({ categoryProperty: 'status', className: 'Other or unspecified' }))
-      .toBe("(status IS NULL OR strTrim(status)='' OR strToLowerCase(strTrim(status)) NOT IN ('alloted','vacant'))")
+    expect(buildChartHighlightFilter({ categoryProperty: 'status', className: 'Status not recorded' }))
+      .toBe("(status IS NULL OR strTrim(status)='' OR strToLowerCase(strTrim(status))='null') AND counts_as_property = true")
+    expect(buildChartHighlightFilter({ categoryProperty: 'status', className: 'Other status' }))
+      .toBe("strTrim(status)<>'' AND strToLowerCase(strTrim(status)) NOT IN ('alloted','vacant','null') AND counts_as_property = true")
+    expect(buildChartHighlightFilter({ categoryProperty: 'status', className: 'Public land' })).toBe('counts_as_property = false')
   })
 
   it('escapes quotes and trims subclass values', () => {

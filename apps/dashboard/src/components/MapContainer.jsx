@@ -17,7 +17,8 @@ import Stroke from 'ol/style/Stroke.js'
 import Style from 'ol/style/Style.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, NAMES_Z_INDEX } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
-import { dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
+import { opacityAtZoom } from '../config/zoomOpacity.js'
+import { DOT_BELOW_ZOOM, dotRadius, dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
 import { dssRows, layerRows, masterplanRows } from '../lib/popupFields.js'
 import MapLegend from './MapLegend.jsx'
 import { ORTHOPHOTO, showsOrthophoto } from '../config/orthophoto.js'
@@ -33,7 +34,7 @@ import SelectionChip from './SelectionChip.jsx'
 import MapPopup from './MapPopup.jsx'
 import { SIGN_IN_EXPIRED_EVENT, retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
-import { MATCH, SELECTION, matchWidth } from '../config/highlightStyles.js'
+import { MATCH, ROAD_MATCH, SELECTION, matchWidth, roadMatchWidths, washFor } from '../config/highlightStyles.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverUrl =
@@ -160,6 +161,8 @@ function MapContainer({
   dssTheme = 'landUse',
   onDssThemeChange,
   dssCounts,
+  statusBreakdown,
+  roadPlotsFilter = '',
 }) {
   const targetRef = useRef(null)
   const mapRef = useRef(null)
@@ -168,6 +171,9 @@ function MapContainer({
   const namesLayerRef = useRef(null)
   const highlightSourceRef = useRef(null)
   const categoryHighlightSourceRef = useRef(null)
+  const roadHighlightSourceRef = useRef(null)
+  const roadPlotDotsSourceRef = useRef(null)
+  const roadPlotDotsCountRef = useRef(0)
   const layerConfigRef = useRef({ layers, visibleLayers, dssSelection, dssTheme })
   const identifyRequestRef = useRef(0)
   const dssRequestRef = useRef(null)
@@ -231,9 +237,9 @@ function MapContainer({
     const highlightLayer = new VectorLayer({
       source: highlightSource,
       // what the person clicked: dark casing under a bright cyan line (config/highlightStyles.js)
-      style: [
+      style: (feature) => [
         new Style({ stroke: new Stroke({ color: SELECTION.casing, width: 7 }) }),
-        new Style({ fill: new Fill({ color: SELECTION.fill }), stroke: new Stroke({ color: SELECTION.stroke, width: 3.5 }) }),
+        new Style({ fill: new Fill({ color: washFor(SELECTION.fill, feature.get('nature')) }), stroke: new Stroke({ color: SELECTION.stroke, width: 3.5 }) }),
       ],
     })
     highlightLayer.setZIndex(1000)
@@ -244,16 +250,48 @@ function MapContainer({
       source: categoryHighlightSource,
       className: 'lulc-selected-category-layer',
       // a thin edge when zoomed out (thousands of plots), a firm one close up
-      style: () => {
+      style: (feature) => {
         const zoom = map.getView().getZoom() ?? 0
         return new Style({
-          fill: new Fill({ color: MATCH.fill }),
+          fill: new Fill({ color: washFor(MATCH.fill, feature.get('nature')) }),
           stroke: new Stroke({ color: MATCH.stroke, width: matchWidth(zoom) }),
         })
       },
     })
     categoryHighlightLayer.setZIndex(900)
     map.addLayer(categoryHighlightLayer)
+
+    // the roads of the chosen road width, and (outside the Analysis) the plots on them as dots when seen from far away
+    const roadHighlightSource = new VectorSource()
+    const roadHighlightLayer = new VectorLayer({
+      source: roadHighlightSource,
+      className: 'road-width-highlight-layer',
+      style: () => {
+        const widths = roadMatchWidths(map.getView().getZoom() ?? 0)
+        return [
+          new Style({ stroke: new Stroke({ color: ROAD_MATCH.casing, width: widths.casing }) }),
+          new Style({ fill: new Fill({ color: ROAD_MATCH.fill }), stroke: new Stroke({ color: ROAD_MATCH.stroke, width: widths.edge }) }),
+        ]
+      },
+    })
+    roadHighlightLayer.setZIndex(880)
+    map.addLayer(roadHighlightLayer)
+    const roadPlotDotsSource = new VectorSource()
+    const roadPlotDotsLayer = new VectorLayer({
+      source: roadPlotDotsSource,
+      className: 'road-width-plot-dots-layer',
+      style: (feature) => {
+        if ((map.getView().getZoom() ?? 0) >= DOT_BELOW_ZOOM) return null // close up the map server's plots are readable
+        const geometry = feature.getGeometry()
+        const point = geometry.getType() === 'MultiPolygon' ? geometry.getInteriorPoints() : geometry.getInteriorPoint?.()
+        return new Style({
+          geometry: point,
+          image: new CircleStyle({ radius: dotRadius(roadPlotDotsCountRef.current), fill: new Fill({ color: ROAD_MATCH.dot }), stroke: new Stroke({ color: '#ffffff', width: 1.5 }) }),
+        })
+      },
+    })
+    roadPlotDotsLayer.setZIndex(890)
+    map.addLayer(roadPlotDotsLayer)
 
     const dssSource = new VectorSource()
     const dssLayer = new VectorLayer({
@@ -275,7 +313,7 @@ function MapContainer({
         const point = geometry.getType() === 'MultiPolygon' ? geometry.getInteriorPoints() : geometry.getInteriorPoint?.()
         return [plot, new Style({
           geometry: point,
-          image: new CircleStyle({ radius: 6, fill: new Fill({ color: look.missing ? MISSING_LINE : look.fillColor }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+          image: new CircleStyle({ radius: look.dotRadius, fill: new Fill({ color: look.missing ? MISSING_LINE : look.fillColor }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
         })]
       },
     })
@@ -288,6 +326,8 @@ function MapContainer({
     baseLayersRef.current = baseLayers
     highlightSourceRef.current = highlightSource
     categoryHighlightSourceRef.current = categoryHighlightSource
+    roadHighlightSourceRef.current = roadHighlightSource
+    roadPlotDotsSourceRef.current = roadPlotDotsSource
     dssSourceRef.current = dssSource
     dssLayerRef.current = dssLayer
     const clickKey = map.on('singleclick', async (event) => {
@@ -373,6 +413,8 @@ function MapContainer({
       baseLayersRef.current = null
       highlightSourceRef.current = null
       categoryHighlightSourceRef.current = null
+      roadHighlightSourceRef.current = null
+      roadPlotDotsSourceRef.current = null
       dssSourceRef.current = null
       dssLayerRef.current = null
       dssRequestRef.current?.abort()
@@ -789,6 +831,72 @@ function MapContainer({
     }
   }, [city, layers, layerFilters, mapInstance, selectedLulcCategory, visibleLayers])
 
+  // The roads of the chosen road width: their shapes are drawn over the map server's pale road picture (nothing is moved or zoomed).
+  const roadsCql = layerFilters?.['vrindavan-roads'] ?? ''
+  const roadsVisible = Boolean(visibleLayers['vrindavan-roads'])
+  useEffect(() => {
+    const source = roadHighlightSourceRef.current
+    source?.clear()
+    if (!source || !mapInstance || !roadsCql || !roadsVisible) return undefined
+    const controller = new AbortController()
+    async function loadRoads() {
+      try {
+        const cacheKey = `Planning:vrindavan_roads|${roadsCql}`
+        let data = highlightCacheRef.current.get(cacheKey)
+        if (!data) {
+          data = await fetchCategoryGeometry('Planning:vrindavan_roads', roadsCql, controller.signal)
+          highlightCacheRef.current.set(cacheKey, data)
+        }
+        if (controller.signal.aborted) return
+        source.addFeatures(new GeoJSON().readFeatures(data, {
+          dataProjection: 'EPSG:4326',
+          featureProjection: mapInstance.getView().getProjection(),
+        }).filter((feature) => feature.getGeometry()))
+      } catch {
+        // the map server's own road picture stays: there is just no extra highlight
+      }
+    }
+    loadRoads()
+    return () => {
+      controller.abort()
+      source.clear()
+    }
+  }, [mapInstance, roadsCql, roadsVisible])
+
+  // The plots on the chosen roads, as dots when the map is zoomed out (inside the Analysis the dashboard already draws them: dssFeatureStyle).
+  const layoutLayerName = layers.find(({ id }) => id === 'vrindavan-layout')?.layer
+  useEffect(() => {
+    const source = roadPlotDotsSourceRef.current
+    source?.clear()
+    roadPlotDotsCountRef.current = 0
+    if (!source || !mapInstance || !layoutLayerName || !roadPlotsFilter || roadPlotsFilter === 'EXCLUDE') return undefined
+    const controller = new AbortController()
+    async function loadPlots() {
+      try {
+        const cacheKey = `${layoutLayerName}|${roadPlotsFilter}`
+        let data = highlightCacheRef.current.get(cacheKey)
+        if (!data) {
+          data = await fetchCategoryGeometry(layoutLayerName, roadPlotsFilter, controller.signal)
+          highlightCacheRef.current.set(cacheKey, data)
+        }
+        if (controller.signal.aborted) return
+        const features = new GeoJSON().readFeatures(data, {
+          dataProjection: 'EPSG:4326',
+          featureProjection: mapInstance.getView().getProjection(),
+        }).filter((feature) => feature.getGeometry())
+        roadPlotDotsCountRef.current = features.length
+        source.addFeatures(features)
+      } catch {
+        // without the dots the plots are still drawn by the map server
+      }
+    }
+    loadPlots()
+    return () => {
+      controller.abort()
+      source.clear()
+    }
+  }, [layoutLayerName, mapInstance, roadPlotsFilter])
+
   // Zoom to a scheme / sector selection: try each target in turn (e.g. the sector boundary, then the plots) until one has a shape.
   useEffect(() => {
     if (!mapInstance || !focusRequest) return undefined
@@ -834,6 +942,8 @@ function MapContainer({
     
   const legendZoom = mapInstance?.getView().getZoom() ?? 0
   const plotLayer = layers.find(({ id }) => id === 'vrindavan-layout')
+  // how solid the map draws the plots now (the viewer's slider, else the zoom ramp): the legend swatches are drawn the same
+  const plotFillOpacity = plotLayer && customTransparency[plotLayer.id] !== undefined ? 1 - customTransparency[plotLayer.id] / 100 : opacityAtZoom('plots', legendZoom)
   const showMasterplan = Boolean(visibleLayers['vrindavan-masterplan-2031']) && layers.some(({ id }) => id === 'vrindavan-masterplan-2031')
   const mapLegendItems = topFirst(layers, focusLayers)
     // the masterplan and the DSS selection have their own readable legends; outline plots need none
@@ -882,6 +992,8 @@ function MapContainer({
           : null}
         items={mapLegendItems}
         showMasterplan={showMasterplan}
+        statusBreakdown={statusBreakdown}
+        plotOpacity={plotFillOpacity}
         dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
       />
       <MapInfoControl map={mapInstance} />

@@ -1,0 +1,81 @@
+/* The use breakdown under a status, in the chart and in the legend. Squares, so it is never mistaken for a status circle. */
+.use-breakdown,
+.use-breakdown__subs {
+  margin: 2px 0 4px;
+  padding: 0 0 0 18px;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #46586a;
+}
+
+.use-breakdown > li {
+  display: block;
+}
+
+.use-breakdown__subs > li,
+.use-breakdown summary,
+.use-breakdown__single {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.use-breakdown details {
+  display: block;
+}
+
+.use-breakdown summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.use-breakdown summary::-webkit-details-marker {
+  display: none;
+}
+
+/* the grid hides the browser's own arrow, so one is drawn: closed (right) / open (down) */
+.use-breakdown summary .use-breakdown__name::after {
+  content: ' \25B8';
+  color: #8895a3;
+}
+
+.use-breakdown details[open] > summary .use-breakdown__name::after {
+  content: ' \25BE';
+}
+
+.use-breakdown details > .use-breakdown__subs {
+  margin: 0;
+  padding-left: 15px;
+}
+
+.use-breakdown__swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  justify-self: center; /* the ring is drawn outside the square: the column is wider than the square */
+}
+
+.use-breakdown__swatch--sub {
+  width: 10px;
+  height: 10px;
+}
+
+/* a group is a heading, its sub-headings are lighter */
+.use-breakdown summary .use-breakdown__name,
+.use-breakdown__single .use-breakdown__name {
+  font-weight: 600;
+  color: #1f2d3a;
+}
+
+.use-breakdown__name {
+  overflow-wrap: anywhere;
+}
+
+.use-breakdown__figures {
+  color: #52606d;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

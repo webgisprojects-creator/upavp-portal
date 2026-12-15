@@ -12,6 +12,6 @@ describe('scheme colours', () => {
   it('gives each scheme its own colour and grey to plots without one', () => {
     expect(new Set(SCHEME_CLASSES.map(({ color }) => color)).size).toBe(SCHEME_CLASSES.length)
     expect(schemeColor(schemeKey(null))).toBe(NO_SCHEME.color)
-    expect(schemeColor(schemeKey('vrindavan yojna 3'))).toBe('#e6c378')
+    expect(schemeColor(schemeKey('vrindavan yojna 3'))).toBe('#d9b44a')
   })
 })
