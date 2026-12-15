@@ -212,6 +212,8 @@ function MapContainer({
   const statusFocusSourceRef = useRef(null)
   const amenitiesSourceRef = useRef(null)
   const amenitiesLayerRef = useRef(null)
+  const amenityFocusSourceRef = useRef(null)
+  const [amenityFocus, setAmenityFocus] = useState('') // the kind picked in the legend: all of them are highlighted at once
   const statusFocusCountRef = useRef(0)
   // a click on a status of the chart while the map is coloured by status: only that status is shown, plots filled by property type (lib/statusFocus.js)
   const statusFocus = focusedStatus({ selection: selectedLulcCategory, statusColouring: propertyStatusEnabled, layer: layers.find(({ id }) => id === 'vrindavan-layout')?.layer })
@@ -357,6 +359,21 @@ function MapContainer({
     })
     amenitiesLayer.setZIndex(860)
     map.addLayer(amenitiesLayer)
+    // the kind picked in the legend: a bright ring, a larger icon and the name on every one of them, at any zoom
+    const amenityFocusSource = new VectorSource()
+    const amenityFocusLayer = new VectorLayer({
+      source: amenityFocusSource,
+      style: (feature) => {
+        const size = Math.max(amenityIconSize(map.getView().getZoom() ?? 0), 18) + 8
+        return [
+          new Style({ image: new CircleStyle({ radius: size * 0.85, fill: new Fill({ color: 'rgba(255, 214, 0, 0.35)' }), stroke: new Stroke({ color: '#ff6f00', width: 3 }) }) }),
+          new Style({ image: new Icon({ src: amenityIconUrl(feature.get('category')), width: size, height: size }), text: feature.get('name') ? new Text({ text: String(feature.get('name')), font: '700 12px system-ui, sans-serif', offsetY: -(size + 6), fill: new Fill({ color: '#1c2b36' }), stroke: new Stroke({ color: '#ffffff', width: 3 }) }) : undefined }),
+        ]
+      },
+    })
+    amenityFocusLayer.setZIndex(870)
+    map.addLayer(amenityFocusLayer)
+    amenityFocusSourceRef.current = amenityFocusSource
     amenitiesSourceRef.current = amenitiesSource
     amenitiesLayerRef.current = amenitiesLayer
 
@@ -844,6 +861,22 @@ function MapContainer({
     layer.setVisible(Boolean(amenities?.features?.length))
   }, [amenities, mapInstance])
 
+  // legend click on a kind of amenity: show all of that kind at once and fit the map to them; click again to clear
+  const amenityData = amenitiesLegend ?? amenities
+  useEffect(() => {
+    const source = amenityFocusSourceRef.current
+    if (!source || !mapInstance) return
+    source.clear()
+    const features = amenityFocus ? (amenityData?.features ?? []).filter(({ properties }) => properties.category === amenityFocus) : []
+    if (!features.length) return
+    source.addFeatures(new GeoJSON().readFeatures({ type: 'FeatureCollection', features }, { dataProjection: 'EPSG:4326', featureProjection: mapInstance.getView().getProjection() }))
+    const extent = source.getExtent()
+    if (!isEmpty(extent)) mapInstance.getView().fit(extent, { padding: [90, 90, 90, 90], maxZoom: 17, duration: 400 })
+  }, [amenityFocus, amenityData, mapInstance])
+  useEffect(() => {
+    if (amenityFocus && !(amenityData?.features ?? []).some(({ properties }) => properties.category === amenityFocus)) setAmenityFocus('')
+  }, [amenityData, amenityFocus])
+
   useEffect(() => {
     if (!mapInstance) return undefined
 
@@ -1121,7 +1154,9 @@ function MapContainer({
         statusFocus={statusFocus}
         plotOpacity={plotFillOpacity}
         dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
-        amenities={amenitiesLegend ?? amenities}
+        amenities={amenityData}
+        amenityFocus={amenityFocus}
+        onAmenityFocus={(category) => setAmenityFocus((current) => (current === category ? '' : category))}
       />
       {dssSelection && (
         <LayerOpacityControl
