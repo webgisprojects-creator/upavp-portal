@@ -299,6 +299,7 @@ function App() {
       }
     : null
   const [customTransparency, setCustomTransparency] = useState({}) // only what the viewer moved; the rest is automatic
+  const [layerDimming, setLayerDimming] = useState({}) // layer id -> % dimmed, set on the map while the Analysis is open
   const layers = cityLayers[city]
   const activePlanningLayers = useMemo(() => (city === 'lucknow' ? planningLayers : []), [city])
   // Must keep the same identity between renders: the map re-syncs its WMS layers whenever this array changes,
@@ -424,6 +425,15 @@ function App() {
     setCustomTransparency((current) => ({ ...current, [layerId]: transparency }))
   }
 
+  // the dimming of a layer picked on the map while the Analysis is open (components/LayerOpacityControl.jsx)
+  function handleLayerDimmingChange(layerId, percent) {
+    setLayerDimming((current) => ({ ...current, [layerId]: percent }))
+  }
+
+  function handleLayerDimmingReset(layerId) {
+    setLayerDimming(({ [layerId]: _dropped, ...rest }) => rest)
+  }
+
   function handleLayerTransparencyReset(layerId) {
     setCustomTransparency(({ [layerId]: _dropped, ...rest }) => rest)
   }
@@ -541,6 +551,9 @@ function App() {
             onDssThemeChange={setDssTheme}
             dssCounts={dssMode ? dss.result?.map?.themes : null}
             statusBreakdown={statusBreakdown}
+            layerDimming={layerDimming}
+            onLayerDimming={handleLayerDimmingChange}
+            onLayerDimmingReset={handleLayerDimmingReset}
             roadPlotsFilter={!dssMode && roadWidth && visibleLayers['vrindavan-layout'] ? layerFilters['vrindavan-layout'] ?? '' : ''}
           />
           {dssMode ? (

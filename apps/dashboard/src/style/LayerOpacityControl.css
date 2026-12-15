@@ -1,0 +1,17 @@
+/* the control sits on the map, top right, above the map layers and below the pop-ups */
+.layer-opacity { position: absolute; top: 10px; right: 10px; z-index: 30; font-size: 12px; }
+.layer-opacity__button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #b9c6d3; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96); color: #1f2d3a; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.layer-opacity__button:focus-visible, .layer-opacity select:focus-visible, .layer-opacity input:focus-visible { outline: 2px solid #2274a5; outline-offset: 2px; }
+.layer-opacity__panel {
+  display: grid; gap: 6px; width: 230px; margin-top: 6px; padding: 10px 12px; border: 1px solid #b9c6d3; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.98); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); color: #1f2d3a;
+}
+.layer-opacity__panel label { font-weight: 600; color: #46586a; }
+.layer-opacity__panel select { padding: 5px 6px; border: 1px solid #b9c6d3; border-radius: 6px; background: #fff; font: inherit; }
+.layer-opacity__panel input[type='range'] { width: 100%; }
+.layer-opacity__scale { display: flex; justify-content: space-between; color: #607286; font-size: 11px; }
+.layer-opacity__reset { justify-self: start; padding: 4px 8px; border: 1px solid #b9c6d3; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+.layer-opacity__reset:disabled { opacity: 0.45; cursor: default; }

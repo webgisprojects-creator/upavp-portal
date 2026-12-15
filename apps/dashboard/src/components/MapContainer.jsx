@@ -36,6 +36,8 @@ import { SIGN_IN_EXPIRED_EVENT, retryingImageLoader } from '../lib/imageRetry.js
 import 'ol/ol.css'
 import { MATCH, ROAD_MATCH, SELECTION, matchWidth, washFor } from '../config/highlightStyles.js'
 import { ROADS_LAYER_ID, roadHighlightParams } from '../config/roadHighlight.js'
+import LayerOpacityControl from './LayerOpacityControl.jsx'
+import { DSS_PLOTS_ID, dimmableLayers, opacityFactor } from '../lib/layerDimming.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverUrl =
@@ -164,6 +166,9 @@ function MapContainer({
   dssCounts,
   statusBreakdown,
   roadPlotsFilter = '',
+  layerDimming = {},
+  onLayerDimming,
+  onLayerDimmingReset,
 }) {
   const targetRef = useRef(null)
   const mapRef = useRef(null)
@@ -689,7 +694,8 @@ function MapContainer({
       }
       const supportsTransparency = hasOpacitySlider(item.id)
       const transparency = supportsTransparency ? layerTransparency[item.id] ?? 0 : 0
-      layer.setOpacity(setByViewer ? 1 : 1 - transparency / 100) // set by the viewer: applied to the fill itself, outlines stay solid
+      // set by the viewer: applied to the fill itself, outlines stay solid; the dimming picked on the map (Analysis) comes on top, for the whole layer
+      layer.setOpacity((setByViewer ? 1 : 1 - transparency / 100) * opacityFactor(layerDimming, item.id))
     })
 
     // The names of all visible layers: one picture above every layer's shapes (config/labelStyles.js)
@@ -724,7 +730,7 @@ function MapContainer({
         source.updateParams(next)
       }
     }
-  }, [layers, visibleLayers, layerTransparency, customTransparency, layerFilters, focusLayers, quietNames])
+  }, [layers, visibleLayers, layerTransparency, customTransparency, layerDimming, layerFilters, focusLayers, quietNames])
 
   useEffect(() => {
     if (!mapInstance) return undefined
@@ -816,6 +822,11 @@ function MapContainer({
       source.clear()
     }
   }, [city, layers, layerFilters, mapInstance, selectedLulcCategory, visibleLayers])
+
+  // the Analysis plots (a layer of the dashboard, not of the map server) take the same dimming
+  useEffect(() => {
+    dssLayerRef.current?.setOpacity(opacityFactor(layerDimming, DSS_PLOTS_ID))
+  }, [layerDimming, mapInstance])
 
   // The plots on the chosen roads, as dots when the map is zoomed out (inside the Analysis the dashboard already draws them: dssFeatureStyle).
   const layoutLayerName = layers.find(({ id }) => id === 'vrindavan-layout')?.layer
@@ -950,6 +961,14 @@ function MapContainer({
         plotOpacity={plotFillOpacity}
         dss={dssSelection ? { theme: dssTheme, onThemeChange: onDssThemeChange, counts: dssCounts } : null}
       />
+      {dssSelection && (
+        <LayerOpacityControl
+          options={dimmableLayers({ layers, visibleLayers, dssActive: true })}
+          dimming={layerDimming}
+          onChange={onLayerDimming}
+          onReset={onLayerDimmingReset}
+        />
+      )}
       <MapInfoControl map={mapInstance} />
       <MapPopup popup={popup} onClose={closePopup} />
       {statusMessage && (
