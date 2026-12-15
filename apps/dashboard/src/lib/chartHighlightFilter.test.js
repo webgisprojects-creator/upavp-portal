@@ -2,16 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { buildChartHighlightFilter } from './chartHighlightFilter.js'
 
 describe('chart highlight filters', () => {
-  it('matches trimmed property type values and blank values grouped as Null', () => {
-    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential' }))
-      .toBe("strToLowerCase(strTrim(property_t))='residential'")
-    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Null' }))
-      .toBe("(property_t IS NULL OR strTrim(property_t)='' OR strToLowerCase(strTrim(property_t))='null') AND counts_as_property = true")
-  })
-
-  it('highlights plots whose type was worked out from the category', () => {
-    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (from category)' }))
-      .toContain("property_type_inferred='Residential'")
+  it('matches trimmed property type values, case-insensitively', () => {
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Others' }))
+      .toBe("strToLowerCase(strTrim(property_t))='others'")
   })
 
   it('matches normalized property statuses and adds active layout scope', () => {
@@ -36,11 +29,12 @@ describe('chart highlight filters', () => {
   })
 })
 
-describe('wrong property types', () => {
-  it('highlight the plots whose PEMS type is not a type', () => {
-    const filter = buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Wrong type in PEMS' })
+describe('property type: not recorded', () => {
+  it('Not recorded is an empty type or a type that is not a type, and never uses the category', () => {
+    const filter = buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Null' })
     expect(filter).toContain("IN ('vacant','alloted','allotted')")
     expect(filter).toContain("strMatches(strTrim(property_t), '^[0-9]+$')")
     expect(filter).toContain('counts_as_property = true')
+    expect(filter).not.toContain('property_type_inferred')
   })
 })

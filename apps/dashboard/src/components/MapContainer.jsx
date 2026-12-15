@@ -19,6 +19,18 @@ import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, N
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
 import { opacityAtZoom } from '../config/zoomOpacity.js'
 
+// the inspection remark of a plot the map server found under the click (its gid is in the properties or at the end of the feature id), or null
+async function plotRemarkOf(feature) {
+  const gid = feature.properties?.gid ?? String(feature.id ?? '').split('.').pop()
+  if (!/^[0-9]+$/.test(String(gid))) return null
+  try {
+    const response = await fetch(`${API_BASE}/layout/plot-remark?gid=${gid}`, { signal: AbortSignal.timeout(8000) })
+    return response.ok ? (await response.json()).remark ?? null : null
+  } catch {
+    return null
+  }
+}
+
 // ENV value that sets the plots' fill strength for a zoom, steps of 0.02 so the image is not asked for again at every frame of a zoom
 const plotFillEnv = (zoom) => `fo:${(Math.round(opacityAtZoom('plots', zoom) * 50) / 50).toFixed(2)}`
 import { DOT_BELOW_ZOOM, dotRadius, dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
@@ -410,11 +422,16 @@ function MapContainer({
           throw new Error(`${item.name}: the map server did not return details.`)
         }
         const data = await response.json()
+        // the field team's inspection remark of each clicked plot (one small call; if it fails the plot still shows)
+        const remarks = item.id === 'vrindavan-layout' ? await Promise.all((data.features ?? []).map(plotRemarkOf)) : []
         return {
           item,
-          popupFeatures: (data.features ?? []).map((feature) => {
+          popupFeatures: (data.features ?? []).map((feature, index) => {
             const properties = feature.properties ?? {}
-            if (item.id === 'vrindavan-layout') return { layerName: item.name, properties }
+            if (item.id === 'vrindavan-layout') {
+              const remark = remarks[index]
+              return { layerName: item.name, properties: remark ? { ...properties, field_remark: remark.label, field_remark_text: remark.text, field_remark_points: remark.points } : properties }
+            }
             const rows = item.id === 'vrindavan-masterplan-2031' ? masterplanRows(properties) : layerRows(item.id, properties)
             // only a road gets a Street View position: that is where imagery is taken from
             return { layerName: item.name, rows, location: item.id === 'vrindavan-roads' ? location : undefined }

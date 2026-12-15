@@ -24,11 +24,8 @@ function usesOf(groups) {
   })).sort((a, b) => (place(a.name) >= 0 && place(b.name) >= 0 ? place(a.name) - place(b.name) : byArea(a, b)))
 }
 
-// a plot whose PEMS type is empty but whose category is clear is counted as that type and named so (it is not a PEMS record)
-export const FROM_CATEGORY = ' (from category)'
-// PEMS has typed something that is not a property type in the Property type column ("Vacant", "5425"): shown on its own, never guessed
-export const WRONG_TYPE = 'Wrong type in PEMS'
-// only what is certainly not a type: a number, or a status word. Any other text is kept as the type PEMS wrote.
+// The type chart counts ONLY what PEMS recorded as the type. A plot with no type is "Not recorded": nothing is read from the category, so the gap in the
+// data stays visible. A "type" that is certainly not a type (a number like 5425, or a status word like Vacant) is also "Not recorded". Any other text is kept as PEMS wrote it.
 const isNotAType = (value) => /^[0-9]+$/.test(value) || ['vacant', 'alloted', 'allotted'].includes(value)
 
 export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
@@ -48,8 +45,6 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     if (isPublic && categoryProperty !== LAYOUT_FIELDS.scheme && categoryProperty !== 'status') continue
     let raw = String(row[categoryProperty] ?? '').trim()
     // no recorded type but a clear category: counted as that type, named so that it is not mistaken for a PEMS record
-    const inferred = isPropertyType && (!raw || raw.toLowerCase() === 'null') ? row.property_type_inferred : null
-    if (inferred) raw = inferred
     let name = raw || (isPropertyType ? 'Null' : categoryProperty === 'status' ? STATUS_NOT_RECORDED : 'Unspecified')
     if (isPropertyType) {
       const normalized = raw.toLowerCase()
@@ -59,8 +54,8 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
           ? 'Residential'
           : normalized === 'non residential'
             ? 'Non Residential'
-            : raw && !inferred && isNotAType(normalized)
-              ? WRONG_TYPE
+            : raw && isNotAType(normalized)
+              ? 'Null'
               : name
     }
     if (categoryProperty === 'status') {
@@ -69,7 +64,6 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     }
     const area = Number(row.area_ha)
     if (!Number.isFinite(area) || area < 0) throw new Error('Backend returned an invalid chart area.')
-    if (inferred) name = `${name}${FROM_CATEGORY}`
     const key = isPropertyType ? name.toLowerCase() : name
     names.set(key, names.get(key) ?? name)
     const total = totals.get(key) ?? { area: 0, count: 0, uses: new Map() }

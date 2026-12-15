@@ -34,7 +34,7 @@ export function dssRows(record) {
     ['Paid amount', money(record.paidAmount)],
     ['Recorded area', source.area],
     // the field team's inspection remark of this plot: only what it adds, only when the plot has one
-    ['Field inspection remark', source.field_remark],
+    ['Field inspection remark (unverified)', source.field_remark],
     ['Field note (as typed)', source.field_remark_text && source.field_remark_text !== source.field_remark ? source.field_remark_text : null],
     ['Field points on this plot', Number(source.field_remark_points) > 1 ? source.field_remark_points : null],
     ['About this remark', source.field_remark ? REMARK_NOTE : null],

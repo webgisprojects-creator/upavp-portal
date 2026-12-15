@@ -27,6 +27,7 @@ const SOURCE_FILTER_FIELDS = {
   sourcePropertyCo: 'propertyco',
   sourceHousingSegment: 'housing_group', // housing_segment (EWS / LIG / MIG / HIG) plus "Group Housing", worked out per plot in toPreparedRows
   fieldRemark: 'field_remark', // the field team's inspection remark of the plot (db/field-remarks.sql), "No field remark" when it has none
+  hasFieldRemark: 'has_remark_flag', // Yes / No: the plot has a field remark at all
   disputeReported: 'dispute_flag', // Yes / No
   layoutMismatchReported: 'layout_mismatch_flag', // Yes / No
   categoryGroup: 'category_group', // derived per plot (utils/plotUse.js), not a database column
@@ -50,6 +51,7 @@ const FILTER_OPTION_ORDER = [
   'sourcePropertyCo',
   'sourceHousingSegment',
   'fieldRemark',
+  'hasFieldRemark',
   'disputeReported',
   'layoutMismatchReported',
   'categoryGroup',
@@ -254,7 +256,7 @@ function toPreparedRows(rawRows) {
     // category group / type / finish are worked out here, once per plot, from the category text and land use
     const derived = derivePlotCategory(record)
     // the Housing group list: EWS / LIG / MIG / HIG as recorded, and the Group Housing plots, which have no housing segment (128 plots)
-    const raw = { ...record, ...derived, field_remark: record.field_remark_label || 'No field remark', dispute_flag: record.dispute_reported === 'true' ? 'Yes' : 'No', layout_mismatch_flag: record.layout_mismatch_reported === 'true' ? 'Yes' : 'No', housing_group: record.housing_segment || (derived.category_group === 'Group housing' ? 'Group Housing' : null) }
+    const raw = { ...record, ...derived, field_remark: record.field_remark_label || 'No field remark', has_remark_flag: record.field_remark_label ? 'Yes' : 'No', dispute_flag: record.dispute_reported === 'true' ? 'Yes' : 'No', layout_mismatch_flag: record.layout_mismatch_reported === 'true' ? 'Yes' : 'No', housing_group: record.housing_segment || (derived.category_group === 'Group housing' ? 'Group Housing' : null) }
     const classification = classifyLayoutRecord(raw)
     // lucknow.category_nature decides, per plot, what is public land: drawn and listed, never counted as property
     classification.countsAsProperty = raw.counts_as_property !== 'false'
@@ -511,9 +513,16 @@ function buildCharts(rows, analysis) {
       )),
     },
     fieldRemark: {
-      title: 'Field remark (inspection note)',
+      title: 'Field remark (unverified inspection note)',
       type: 'bar',
       groups: buildSourceValueGroups(rows.filter(({ raw }) => raw.field_remark_code), 'field_remark', 'fieldRemark'), // only plots that have one; hidden when none
+    },
+    fieldRemarkStatus: {
+      title: 'Allotment status of the field-inspected plots',
+      type: 'donut',
+      // the plots that have a remark, by their allotment status: a click keeps the status AND "has a remark"
+      groups: buildSourceValueGroups(rows.filter(({ raw }) => raw.field_remark_code), 'status', 'sourceStatus', ({ classification }) => classification.administrativeStatus.key)
+        .map((group) => ({ ...group, selection: { ...group.selection, hasFieldRemark: 'Yes' } })),
     },
     sector: {
       title: 'Plots by sector',

@@ -37,9 +37,10 @@ const PAYMENT_RANGE_MODES = [
 const SOURCE_COLUMN_FILTERS = [
   ['sourceBlock', 'Block'],
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG / Group Housing)'],
-  ['fieldRemark', 'Field remark (inspection note)'],
-  ['disputeReported', 'Dispute reported (field note)'],
-  ['layoutMismatchReported', 'Layout mismatch reported (field note)'],
+  ['fieldRemark', 'Field remark (unverified inspection note)'],
+  ['hasFieldRemark', 'Plot has a field remark'],
+  ['disputeReported', 'Dispute reported (unverified field note)'],
+  ['layoutMismatchReported', 'Layout mismatch reported (unverified field note)'],
   ['categoryGroup', 'Category group'],
   ['categoryType', 'Category type'],
   ['finish', 'Finish'],
@@ -57,6 +58,7 @@ const FILTER_NAMES = {
   sourceStatus: 'Status',
   sourceAreaSqM: 'Area',
   fieldRemark: 'Field remark',
+  hasFieldRemark: 'Has a field remark',
   disputeReported: 'Dispute reported',
   layoutMismatchReported: 'Layout mismatch reported',
   categoryGroup: 'Category group',
@@ -539,7 +541,6 @@ export function DssSummary({ result, status, error }) {
         : '',
     },
     { label: 'Allotted Properties ', value: status === 'ready' ? formatNumber(kpis.allottedParcelCount, 0) : '—' },
-    ...(status === 'ready' && kpis.fieldRemarkPlotCount > 0 ? [{ label: 'Field-inspected plots', value: formatNumber(kpis.fieldRemarkPlotCount, 0), note: `${formatNumber(kpis.fieldRemarkDisputePlotCount, 0)} with a dispute reported (field note)` }] : []),
     { label: 'Vacant Spaces ', value: status === 'ready' ? formatNumber(kpis.vacantParcelCount, 0) : '—' },
     {
       label: 'Recorded area (m²)',
@@ -548,6 +549,7 @@ export function DssSummary({ result, status, error }) {
         ? `Entered for ${formatNumber(kpis.areaRecordCount, 0)} of ${formatNumber(kpis.propertyParcelCount ?? kpis.spatialFeatureCount, 0)} properties`
         : '',
     },
+    ...(status === 'ready' && kpis.fieldRemarkPlotCount > 0 ? [{ label: 'Field-inspected plots', value: formatNumber(kpis.fieldRemarkPlotCount, 0), note: `${formatNumber(kpis.fieldRemarkDisputePlotCount, 0)} with a dispute reported (unverified field note)` }] : []),
   ]
 
   return (
@@ -566,7 +568,7 @@ export function DssSummary({ result, status, error }) {
 }
 
 function chartColor(chartId, group) {
-  if (chartId === 'administrativeStatus') return themeChartColor('status', group.label === 'Not recorded' ? '' : group.label)
+  if (chartId === 'administrativeStatus' || chartId === 'fieldRemarkStatus') return themeChartColor('status', group.label === 'Not recorded' ? '' : group.label)
   if (chartId === 'mainCategory') return themeChartColor('landUse', group.key)
   if (chartId === 'fieldRemark') return remarkColor(group.label)
   return '#6f9fc4'

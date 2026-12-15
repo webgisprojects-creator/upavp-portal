@@ -10,15 +10,12 @@ export function buildChartHighlightFilter(selection, scopeFilter = '') {
   const normalizedProperty = `strToLowerCase(${trimmedProperty})`
   let filter
 
-  const fromCategory = categoryProperty === LAYOUT_FIELDS.propertyType ? /^(.*) \(from category\)$/.exec(className) : null
-  if (fromCategory) {
-    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND property_type_inferred='${escapeCqlValue(fromCategory[1])}' AND counts_as_property = true`
-  } else if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Wrong type in PEMS') {
-    // PEMS typed something that is not a type: a status word ("Vacant") or a number ("5425")
-    filter = `(${normalizedProperty} IN ('vacant','alloted','allotted') OR strMatches(${trimmedProperty}, '^[0-9]+$')) AND counts_as_property = true`
-  } else if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Null') {
-    // parks, schools, utilities and roads have no property type by nature: they are public land, not "not recorded"
-    filter = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null') AND counts_as_property = true`
+  const typeMissing = `(${categoryProperty} IS NULL OR ${trimmedProperty}='' OR ${normalizedProperty}='null')`
+  // PEMS typed something that is not a type: a status word ("Vacant") or a number ("5425"): counted as not recorded
+  const typeNotAType = `(${normalizedProperty} IN ('vacant','alloted','allotted') OR strMatches(${trimmedProperty}, '^[0-9]+$'))`
+  if (categoryProperty === LAYOUT_FIELDS.propertyType && className === 'Null') {
+    // not recorded: PEMS has no type, or typed something that is not a type. Nothing is read from the category. Parks, schools, utilities and roads are public land, not "not recorded"
+    filter = `((${typeMissing} OR ${typeNotAType}) AND counts_as_property = true)`
   } else if (categoryProperty === LAYOUT_FIELDS.propertyType) {
     filter = `${normalizedProperty}='${escapeCqlValue(className.toLowerCase())}'`
   } else if (categoryProperty === LAYOUT_FIELDS.propertyStatus && className === 'Status not recorded') {

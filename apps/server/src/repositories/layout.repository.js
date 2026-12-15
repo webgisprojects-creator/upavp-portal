@@ -72,6 +72,21 @@ export function buildStatusPlotsQuery({ status = '', schemes = null, unspecified
 
 const statusPlotsCache = new Map()
 const STATUS_PLOTS_CACHE_MS = 60_000
+// The field team's inspection remark of ONE plot (db/field-remarks.sql), for the plot's click popup outside the Analysis. Read only; null when the plot
+// has none or the remark table is not there.
+const remarkSummaryTable = qualifiedTable(process.env.REMARK_SCHEMA || 'lucknow', process.env.REMARK_SUMMARY_TABLE || 'vrindavan_field_summary')
+export async function getPlotRemark(gid) {
+  if (!/^[0-9]{1,9}$/.test(String(gid ?? ''))) throw Object.assign(new Error('gid must be a whole number.'), { status: 400 })
+  try {
+    const { rows } = await pool.query(
+      `SELECT remark_code, remark_label, remark_raw, point_count FROM ${remarkSummaryTable} WHERE plot_gid = $1`, [Number(gid)])
+    const row = rows[0]
+    return row ? { code: row.remark_code, label: row.remark_label, text: row.remark_raw, points: Number(row.point_count) } : null
+  } catch {
+    return null
+  }
+}
+
 export async function getStatusPlots(params) {
   const { text, values } = buildStatusPlotsQuery(params)
   const key = JSON.stringify([text, values])

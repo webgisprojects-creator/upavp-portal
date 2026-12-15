@@ -1,7 +1,8 @@
 import { PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 import { useEffect, useState } from 'react'
 import { loadGroupHousingIndex, normalisePlot, openGroupHousing } from '../lib/groupHousing.js'
-import { filterLayoutPopupProperties, plotNote } from '../lib/layoutPopup.js'
+import { filterLayoutPopupProperties, plotNote, plotRemark } from '../lib/layoutPopup.js'
+import { REMARK_NOTE, remarkColor } from '../config/fieldRemarks.js'
 import { streetViewUrl } from '../lib/streetView.js'
 import '../style/MapPopup.css'
 
@@ -130,6 +131,15 @@ function MapPopup({ popup, onClose }) {
                     )}
                     {isLayoutFeature && plotNote(feature.properties) && (
                       <p className={`map-popup__note map-popup__note--${plotNote(feature.properties).tone}`}>{plotNote(feature.properties).text}</p>
+                    )}
+                    {isLayoutFeature && plotRemark(feature.properties) && (
+                      <div className="map-popup__remark" style={{ borderLeftColor: remarkColor(plotRemark(feature.properties).label) }}>
+                        <strong>Field inspection remark (unverified)</strong>
+                        <span>{plotRemark(feature.properties).label}</span>
+                        {plotRemark(feature.properties).text && <small>As typed: {plotRemark(feature.properties).text}</small>}
+                        {plotRemark(feature.properties).points > 0 && <small>{plotRemark(feature.properties).points} field points on this plot</small>}
+                        <small>{REMARK_NOTE}</small>
+                      </div>
                     )}
                     {properties.length ? (
                       <dl>

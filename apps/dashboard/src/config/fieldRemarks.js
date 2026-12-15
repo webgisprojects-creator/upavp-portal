@@ -1,6 +1,6 @@
 // The field team's inspection remark of a plot (db/field-remarks.sql). It belongs to the PLOT: it is shown in the plot's popup, in the Analysis
 // filters, the chart, the cards and the table. Colours: a remark is never green (green is for parks); the strongest remarks are the reds.
-export const REMARK_NOTE = 'Field inspection note only. It is not a legal status and does not change the allotment status.'
+export const REMARK_NOTE = 'Unverified field inspection note. It is not a legal status and does not change the allotment status.'
 export const REMARK_COLORS = {
   'Dispute reported': '#b71c1c',
   'Layout mismatch and dispute reported': '#ad1457',

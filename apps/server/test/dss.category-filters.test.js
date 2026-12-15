@@ -140,3 +140,20 @@ test('field remarks: a plot carries its remark into the filters, the chart, the 
   assert.deepEqual(cell, { A1: 'Dispute reported', A2: 'Layout mismatch and dispute reported', A3: 'Plot not found on ground', A4: null, P1: 'Other field note' })
   assert.ok(all.analysis.reportColumns.some(({ key }) => key === 'sourceValues.field_remark'))
 })
+
+test('field-inspected plots by allotment status: a chart and a "has a field remark" filter that agree', async () => {
+  const base = { scheme: 'V', sector: 'S1', counts_as_property: 'true', category: 'COMMERCIAL PLOT' }
+  const remark = { field_remark_code: 'dispute', field_remark_label: 'Dispute reported', field_remark_raw: 'x', field_remark_points: '1', dispute_reported: 'true', layout_mismatch_reported: 'false' }
+  const rows = [
+    { ...base, gid: '1', plot_no_: 'A1', status: 'Alloted', ...remark }, { ...base, gid: '2', plot_no_: 'A2', status: 'Alloted', ...remark },
+    { ...base, gid: '3', plot_no_: 'A3', status: null, ...remark }, { ...base, gid: '4', plot_no_: 'A4', status: 'Alloted' }, { ...base, gid: '5', plot_no_: 'A5', status: 'Vacant' },
+  ]
+  const service = createService(rows)
+  const result = await service.query({ analysisId: 'layout-parcels', filters: {} })
+  const chart = result.charts.find(({ id }) => id === 'fieldRemarkStatus')
+  assert.equal(chart.groups.reduce((t, g) => t + g.count, 0), 3)
+  const allotted = chart.groups.find(({ label }) => label === 'Alloted')
+  assert.deepEqual(allotted.selection, { sourceStatus: 'Alloted', hasFieldRemark: 'Yes' })
+  const clicked = await service.query({ analysisId: 'layout-parcels', filters: allotted.selection })
+  assert.equal(clicked.counts.spatialFeatureCount, allotted.count)   // the click shows exactly the plots the slice counts
+})

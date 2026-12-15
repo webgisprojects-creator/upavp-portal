@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { squareMetersToHectares } from '../lib/areaUnits.js'
-import { buildLayoutChartClasses, buildPublicLand, FROM_CATEGORY, PUBLIC_LAND, STATUS_NOT_RECORDED, WRONG_TYPE } from '../lib/layoutChart.js'
+import { buildLayoutChartClasses, buildPublicLand, PUBLIC_LAND, STATUS_NOT_RECORDED } from '../lib/layoutChart.js'
 import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import { ROAD_WIDTH_OPTIONS } from '../lib/vrindavan.js'
 import { themeChartColor, MISSING_LINE } from '../config/dssThemes.js'
@@ -43,7 +43,6 @@ const fallbackColors = LULC_FALLBACK_COLORS
 const shownName = (name) => (name === 'Null' || name === 'Unspecified' ? 'Not recorded' : name)
 
 const NOT_RECORDED_HATCH = 'url(#status-not-recorded)'
-const WRONG_TYPE_COLOR = '#00838f' // teal: not a green, not the purple of "Others"
 
 function getClassColor(name, index, categoryProperty) {
   const normalizedName = name.trim().toLowerCase()
@@ -51,7 +50,7 @@ function getClassColor(name, index, categoryProperty) {
     if (name === STATUS_NOT_RECORDED) return NOT_RECORDED_HATCH // the map draws these plots hatched: so does the chart
     return name === PUBLIC_LAND ? PUBLIC_LAND_COLOR : themeChartColor('status', name === 'Other status' ? 'other' : name)
   }
-  if (categoryProperty === LAYOUT_FIELDS.propertyType) return name === WRONG_TYPE ? WRONG_TYPE_COLOR : themeChartColor('propertyType', name.replace(FROM_CATEGORY, ''))
+  if (categoryProperty === LAYOUT_FIELDS.propertyType) return themeChartColor('propertyType', name)
   if (categoryProperty === LAYOUT_FIELDS.scheme) return schemeColor(schemeKey(normalizedName === 'unspecified' ? '' : name))
   if (classColors[normalizedName]) return classColors[normalizedName]
   if (normalizedName.includes('canal')) return classColors.canal
@@ -509,7 +508,7 @@ function LulcChart({
                   onMouseLeave={() => setHovered(null)}
                 >
                   <span
-                    className={`lulc-chart__swatch${name.endsWith(FROM_CATEGORY) ? ' lulc-chart__swatch--inferred' : ''}${name === STATUS_NOT_RECORDED ? ' lulc-chart__swatch--hatch' : ''}`}
+                    className={`lulc-chart__swatch${name === STATUS_NOT_RECORDED ? ' lulc-chart__swatch--hatch' : ''}`}
                     style={{
                       backgroundColor: getClassColor(name, index, categoryProperty),
                     }}
@@ -566,16 +565,6 @@ function LulcChart({
           {categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.some(({ uses }) => uses?.length > 0) && (
             <p className="lulc-chart__note">
               <strong>Small squares:</strong> the fill is the property type (As per PEMS: Residential, Non-residential), the ring is the status (Alloted, Vacant, Other).
-            </p>
-          )}
-          {classes.some(({ name }) => name.endsWith(FROM_CATEGORY)) && (
-            <p className="lulc-chart__note">
-              <strong>"{FROM_CATEGORY.trim().slice(1, -1)}" (dashed outline)</strong> PEMS has no type for these plots, so we read the type from the plot's category, for example an E.W.S. house is Residential. It is our reading, not a PEMS record.
-            </p>
-          )}
-          {classes.some(({ name }) => name === WRONG_TYPE) && (
-            <p className="lulc-chart__note">
-              <strong>{WRONG_TYPE}</strong> In the PEMS Property type column something that is not a type was typed (for example "Vacant" or a number like "5425"). We show these plots on their own and do not guess. They need correcting in PEMS.
             </p>
           )}
           {chartState.publicLand?.length > 0 && (

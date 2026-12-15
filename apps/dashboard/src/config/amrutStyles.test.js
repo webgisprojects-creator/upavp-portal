@@ -51,7 +51,7 @@ describe('field remarks in the plot details and the map', () => {
     const { dssRows } = await import('../lib/popupFields.js')
     const withRemark = dssRows({ plotNumber: 'A1', sourceValues: { field_remark: 'Dispute reported', field_remark_text: 'Disputed Plots as per superviser', field_remark_points: '2' } })
     const names = withRemark.map(([name]) => name)
-    expect(names).toEqual(expect.arrayContaining(['Field inspection remark', 'Field note (as typed)', 'Field points on this plot', 'About this remark']))
+    expect(names).toEqual(expect.arrayContaining(['Field inspection remark (unverified)', 'Field note (as typed)', 'Field points on this plot', 'About this remark']))
     const without = dssRows({ plotNumber: 'A2', sourceValues: {} }).map(([name]) => name)
     expect(without.some((name) => name.startsWith('Field'))).toBe(false)
     expect(without).not.toContain('About this remark')

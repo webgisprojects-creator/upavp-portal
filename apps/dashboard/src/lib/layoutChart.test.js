@@ -20,7 +20,7 @@ describe('layout chart totals', () => {
       { property_t: 'Vacant', area_ha: 0.01, plot_count: 1 },
       { property_t: ' vacant ', area_ha: 0.02, plot_count: 2 },
       { property_t: 'VACANT', area_ha: 0.03, plot_count: 3 },
-    ], 'property_t')).toEqual([{ name: 'Wrong type in PEMS', area: 0.06, count: 6, subclasses: [] }]) // "Vacant" is a status, typed in the type column
+    ], 'property_t')).toEqual([{ name: 'Null', area: 0.06, count: 6, subclasses: [] }]) // "Vacant" is a status typed in the type column: not recorded
   })
   it('matches checked schemes and exact sector values', () => {
     expect(buildLayoutChartClasses(rows, 'property_t', {
@@ -90,20 +90,21 @@ describe('layout chart totals', () => {
 
 describe('property type chart: wrong types and the kinds of public land', () => {
   const base = { scheme: 'A', sector: 'S1', status: 'Alloted', counts_as_property: true, nature: null, property_type_inferred: null, plot_count: 1, area_ha: 1 }
-  it('puts a type that is not a type ("Vacant", "5425") on its own row, and names a type read from the category plainly', async () => {
+  it('counts only what PEMS recorded: an empty type, a status word ("Vacant") or a number ("5425") is Not recorded, nothing is read from the category', async () => {
     const { buildLayoutChartClasses } = await import('./layoutChart.js')
     const out = buildLayoutChartClasses([
       { ...base, property_t: 'Residential' },
       { ...base, property_t: 'Vacant', plot_count: 18 },
       { ...base, property_t: '5425' },
-      { ...base, property_t: null, property_type_inferred: 'Residential', plot_count: 4 },
+      { ...base, property_t: null, property_type_inferred: 'Residential', plot_count: 4 },   // the database could read it from the category: this chart does not
       { ...base, property_t: 'Others' },
     ], 'property_t')
     const count = (name) => out.find((c) => c.name === name)?.count
-    expect(count('Wrong type in PEMS')).toBe(19)
-    expect(count('Residential (from category)')).toBe(4)
+    expect(count('Residential')).toBe(1)
+    expect(count('Null')).toBe(23)                 // 18 + 1 + 4: the gaps stay visible
     expect(count('Vacant')).toBeUndefined()
     expect(count('Others')).toBe(1)
+    expect(out.every((c) => !('fromCategoryCount' in c))).toBe(true)
     expect(out.reduce((t, c) => t + c.count, 0)).toBe(25)
   })
   it('lists institutional public land by its kind, and the total stays the same', async () => {

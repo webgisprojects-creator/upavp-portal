@@ -24,7 +24,15 @@ const pemsFields = new Set([
   'status',
 ])
 
-const hiddenLayoutFields = new Set(['geometry', 'geom', 'gid', 'id', 'nature', 'counts_as_property', 'property_type_inferred'])
+const hiddenLayoutFields = new Set(['geometry', 'geom', 'gid', 'id', 'nature', 'counts_as_property', 'property_type_inferred', 'field_remark', 'field_remark_text', 'field_remark_points'])
+
+// the field team's inspection remark of the clicked plot (added to the properties by the map from /api/layout/plot-remark), or null
+export function plotRemark(properties) {
+  const label = properties?.field_remark
+  if (!label) return null
+  const text = properties.field_remark_text
+  return { label, text: text && text !== label ? text : null, points: Number(properties.field_remark_points) > 1 ? Number(properties.field_remark_points) : 0 }
+}
 
 const NATURE_WORDS = {
   park: 'a park or open space', 'green-belt': 'green belt', institutional: 'a school, hospital or community building', utility: 'a utility (tank, substation, toilet, parking)',

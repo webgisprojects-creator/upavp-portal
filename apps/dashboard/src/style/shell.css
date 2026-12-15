@@ -331,6 +331,11 @@
 .map-popup__note { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-control); font-size: var(--text-sm); line-height: 1.45; }
 .map-popup__note--public { background: #e8f3ea; color: #1b4d2b; }
 .map-popup__note--inferred { background: #fff4dc; color: #6b4600; }
+/* the field team's inspection remark of the clicked plot: one block, the colour of the remark on its left edge */
+.map-popup__remark { display: grid; gap: 2px; margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-left: 4px solid #7e57c2; border-radius: var(--r-control); background: var(--surface-sunk); color: var(--ink-900); font-size: var(--text-sm); line-height: 1.45; }
+.map-popup__remark strong { font-size: var(--text-xs); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-500); }
+.map-popup__remark span { font-weight: 700; }
+.map-popup__remark small { font-size: var(--text-xs); color: var(--ink-500); }
 
 /* Land use chart: one bar per class, same colours as the map */
 .landuse-total { margin: 0 0 var(--space-3, 12px); font-size: 0.875rem; color: var(--text-muted, #5b6573); }
