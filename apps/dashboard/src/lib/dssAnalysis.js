@@ -121,14 +121,13 @@ export function buildDssRequest(filters, page = 1, pageSize = 25) {
   }
 }
 
+// The options of every filter are counted with all the OTHER choices applied, the payment group included: choosing "Paid 0% to 25%"
+// narrows the schemes, sectors, statuses... like any other choice. Only a CUSTOM payment range is left out: it is typed into boxes, and
+// counting the options again at every keystroke (and on half-typed numbers) would be wasteful and confusing.
 export function buildDssFilterOptionsRequest(filters) {
-  const requestFilters = {
-    ...filters,
-    paymentStatus: '',
-    paymentRangeBy: '',
-    paymentRangeMin: '',
-    paymentRangeMax: '',
-  }
+  const requestFilters = filters.paymentStatus === 'custom'
+    ? { ...filters, paymentStatus: '', paymentRangeBy: '', paymentRangeMin: '', paymentRangeMax: '' }
+    : filters
   const { analysisId, filters: normalizedFilters } = buildDssRequest(requestFilters, 1, 25)
   return { analysisId, filters: normalizedFilters }
 }

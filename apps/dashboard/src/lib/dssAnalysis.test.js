@@ -77,7 +77,18 @@ describe('DSS selection helpers', () => {
     })
   })
 
-  it('excludes payment choices and ranges from filter-option requests', () => {
+  it('lets a payment group narrow the other filter options like any other choice', () => {
+    expect(buildDssFilterOptionsRequest({
+      analysisId: 'layout-parcels',
+      scheme: 'Vrindavan',
+      paymentStatus: 'above-0-up-to-25',
+    })).toEqual({
+      analysisId: 'layout-parcels',
+      filters: { scheme: 'Vrindavan', paymentStatus: 'above-0-up-to-25' },
+    })
+  })
+
+  it('leaves a custom payment range out of filter-option requests (it is typed, not chosen)', () => {
     expect(buildDssFilterOptionsRequest({
       analysisId: 'layout-parcels',
       scheme: 'Vrindavan',
