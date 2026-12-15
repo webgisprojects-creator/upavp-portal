@@ -34,7 +34,8 @@ import SelectionChip from './SelectionChip.jsx'
 import MapPopup from './MapPopup.jsx'
 import { SIGN_IN_EXPIRED_EVENT, retryingImageLoader } from '../lib/imageRetry.js'
 import 'ol/ol.css'
-import { MATCH, ROAD_MATCH, SELECTION, matchWidth, roadMatchWidths, washFor } from '../config/highlightStyles.js'
+import { MATCH, ROAD_MATCH, SELECTION, matchWidth, washFor } from '../config/highlightStyles.js'
+import { ROADS_LAYER_ID, roadHighlightParams } from '../config/roadHighlight.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 
 const geoserverUrl =
@@ -171,7 +172,6 @@ function MapContainer({
   const namesLayerRef = useRef(null)
   const highlightSourceRef = useRef(null)
   const categoryHighlightSourceRef = useRef(null)
-  const roadHighlightSourceRef = useRef(null)
   const roadPlotDotsSourceRef = useRef(null)
   const roadPlotDotsCountRef = useRef(0)
   const layerConfigRef = useRef({ layers, visibleLayers, dssSelection, dssTheme })
@@ -261,21 +261,7 @@ function MapContainer({
     categoryHighlightLayer.setZIndex(900)
     map.addLayer(categoryHighlightLayer)
 
-    // the roads of the chosen road width, and (outside the Analysis) the plots on them as dots when seen from far away
-    const roadHighlightSource = new VectorSource()
-    const roadHighlightLayer = new VectorLayer({
-      source: roadHighlightSource,
-      className: 'road-width-highlight-layer',
-      style: () => {
-        const widths = roadMatchWidths(map.getView().getZoom() ?? 0)
-        return [
-          new Style({ stroke: new Stroke({ color: ROAD_MATCH.casing, width: widths.casing }) }),
-          new Style({ fill: new Fill({ color: ROAD_MATCH.fill }), stroke: new Stroke({ color: ROAD_MATCH.stroke, width: widths.edge }) }),
-        ]
-      },
-    })
-    roadHighlightLayer.setZIndex(880)
-    map.addLayer(roadHighlightLayer)
+    // (outside the Analysis) the plots on the chosen roads as dots when seen from far away
     const roadPlotDotsSource = new VectorSource()
     const roadPlotDotsLayer = new VectorLayer({
       source: roadPlotDotsSource,
@@ -326,7 +312,6 @@ function MapContainer({
     baseLayersRef.current = baseLayers
     highlightSourceRef.current = highlightSource
     categoryHighlightSourceRef.current = categoryHighlightSource
-    roadHighlightSourceRef.current = roadHighlightSource
     roadPlotDotsSourceRef.current = roadPlotDotsSource
     dssSourceRef.current = dssSource
     dssLayerRef.current = dssLayer
@@ -413,7 +398,6 @@ function MapContainer({
       baseLayersRef.current = null
       highlightSourceRef.current = null
       categoryHighlightSourceRef.current = null
-      roadHighlightSourceRef.current = null
       roadPlotDotsSourceRef.current = null
       dssSourceRef.current = null
       dssLayerRef.current = null
@@ -695,6 +679,8 @@ function MapContainer({
       const setByViewer = hasOpacitySlider(item.id) && customTransparency[item.id] !== undefined
       wanted.ENV = setByViewer ? `fo:${(1 - customTransparency[item.id] / 100).toFixed(2)}` : ''
       if (!item.zoomStyle) wanted.STYLES = geometryStyle(item.id, item.style ?? '') // zoom-styled layers get STYLES from the effect below
+      // the Roads layer, while a road width is chosen, is drawn stronger in place (config/roadHighlight.js): the same layer, not another one
+      if (item.id === ROADS_LAYER_ID) Object.assign(wanted, roadHighlightParams({ cqlFilter: wanted.CQL_FILTER, setByViewer }))
       if (Object.entries(wanted).some(([key, value]) => (current[key] ?? '') !== value)) {
         const params = { ...current, ...wanted }
         for (const key of ['CQL_FILTER', 'SLD_BODY', 'ENV']) if (!params[key]) delete params[key]
@@ -830,38 +816,6 @@ function MapContainer({
       source.clear()
     }
   }, [city, layers, layerFilters, mapInstance, selectedLulcCategory, visibleLayers])
-
-  // The roads of the chosen road width: their shapes are drawn over the map server's pale road picture (nothing is moved or zoomed).
-  const roadsCql = layerFilters?.['vrindavan-roads'] ?? ''
-  const roadsVisible = Boolean(visibleLayers['vrindavan-roads'])
-  useEffect(() => {
-    const source = roadHighlightSourceRef.current
-    source?.clear()
-    if (!source || !mapInstance || !roadsCql || !roadsVisible) return undefined
-    const controller = new AbortController()
-    async function loadRoads() {
-      try {
-        const cacheKey = `Planning:vrindavan_roads|${roadsCql}`
-        let data = highlightCacheRef.current.get(cacheKey)
-        if (!data) {
-          data = await fetchCategoryGeometry('Planning:vrindavan_roads', roadsCql, controller.signal)
-          highlightCacheRef.current.set(cacheKey, data)
-        }
-        if (controller.signal.aborted) return
-        source.addFeatures(new GeoJSON().readFeatures(data, {
-          dataProjection: 'EPSG:4326',
-          featureProjection: mapInstance.getView().getProjection(),
-        }).filter((feature) => feature.getGeometry()))
-      } catch {
-        // the map server's own road picture stays: there is just no extra highlight
-      }
-    }
-    loadRoads()
-    return () => {
-      controller.abort()
-      source.clear()
-    }
-  }, [mapInstance, roadsCql, roadsVisible])
 
   // The plots on the chosen roads, as dots when the map is zoomed out (inside the Analysis the dashboard already draws them: dssFeatureStyle).
   const layoutLayerName = layers.find(({ id }) => id === 'vrindavan-layout')?.layer

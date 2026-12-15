@@ -225,22 +225,24 @@ function App() {
     return { ...Object.fromEntries(Object.entries(filters).filter(([, cql]) => cql)), ...roads }
   }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector, roadWidth, roadsFilter])
 
-  // Choosing a road width switches the Roads layer on by itself. When the choice is cleared, the layer goes back to how it was: off again
-  // only if it was this choice that switched it on (a layer the viewer switched on stays on).
+  // The Roads layer is on in the background while the Analysis is open (not highlighted), and a chosen road width switches it on too
+  // (then it shows only the roads of that width, stronger). When neither applies any more, the layer goes back to how it was: off again
+  // only if it was switched on this way (a layer the viewer switched on himself stays on).
+  const roadsWanted = city === 'lucknow' && (dssMode || Boolean(roadsFilter))
   const visibleLayersRef = useRef(visibleLayers)
   visibleLayersRef.current = visibleLayers
-  const roadsSwitchedOnByWidth = useRef(false)
+  const roadsSwitchedOnByApp = useRef(false)
   useEffect(() => {
-    if (roadsFilter) {
+    if (roadsWanted) {
       if (!visibleLayersRef.current['vrindavan-roads']) {
-        roadsSwitchedOnByWidth.current = true
+        roadsSwitchedOnByApp.current = true
         setVisibleLayers((current) => ({ ...current, 'vrindavan-roads': true }))
       }
-    } else if (roadsSwitchedOnByWidth.current) {
-      roadsSwitchedOnByWidth.current = false
+    } else if (roadsSwitchedOnByApp.current) {
+      roadsSwitchedOnByApp.current = false
       setVisibleLayers((current) => ({ ...current, 'vrindavan-roads': false }))
     }
-  }, [roadsFilter])
+  }, [roadsWanted])
   // Zoom to what was just selected: the sector's boundary, else the checked schemes' boundaries, else (nothing has a boundary) the
   // plots themselves. Everything checked again = back to the city view.
   function focusOnScope(keys, sector) {

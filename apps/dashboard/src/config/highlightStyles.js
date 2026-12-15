@@ -11,7 +11,7 @@ export const washFor = (fill, nature) => (nature === 'park' || nature === 'green
 
 export const matchWidth = (zoom) => (zoom < 15 ? 0.5 : zoom < 17 ? 0.9 : 1.4)
 
-// The roads of the chosen road width, drawn over the map server's road picture (a pale grey that is hard to see on the imagery):
-// a white casing under a strong pink edge and fill. The dot is the same pink: the plots on those roads, seen from far away.
-export const ROAD_MATCH = { fill: 'rgba(233, 30, 99, 0.5)', stroke: '#8a0038', casing: 'rgba(255, 255, 255, 0.95)', dot: '#e91e63' }
-export const roadMatchWidths = (zoom) => ({ casing: zoom < 15 ? 5 : 7, edge: zoom < 15 ? 3 : 2.5 })
+// The roads of the chosen road width are drawn by the Roads layer itself, in these colours (a style of the map server, made by
+// geoserver/tools/make_road_match_style.mjs from this pair). The dot is the same pink: the plots on those roads, seen from far away.
+export const ROAD_MATCH_HEX = { fill: '#e91e63', stroke: '#8a0038' }
+export const ROAD_MATCH = { dot: ROAD_MATCH_HEX.fill }

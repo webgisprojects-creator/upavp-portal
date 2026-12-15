@@ -75,6 +75,35 @@ function selectRawColumns() {
           ${columns.sourceArea}::double precision AS source_area_sq_m`
 }
 
+// The road width of a plot (the widest road within 6 m, db/road-access.sql) was only measured for property plots: a school site, a park or a
+// utility had none, so every road width choice left them out (not counted, not coloured). Until the database measures them too
+// (db/road-access.sql and refresh_derived() now do), they are measured here, the same way, from the roads layer. Read only.
+const roadsTable = qualifiedTable(process.env.ROADS_SCHEMA || 'lucknow', process.env.ROADS_TABLE || 'vrindavan_roads')
+async function fillPublicLandRoadWidths(rows) {
+  const unmeasured = rows.filter((row) => row.counts_as_property === 'false' && (row.main_road_width_m == null || row.main_road_width_m === ''))
+  if (!unmeasured.length) return
+  try {
+    const { rows: widths } = await pool.query(
+      `SELECT p.${columns.id}::bigint AS id, x.w
+       FROM ${table} p
+       JOIN LATERAL (
+         SELECT MAX((regexp_match(r.row_label, '^([0-9.]+)M'))[1]::numeric) AS w
+         FROM ${roadsTable} r
+         WHERE r.row_label ~ '^[0-9.]+M' AND r.geom && ST_Expand(p.${columns.geometry}, 0.0003)
+           AND ST_DWithin(ST_Transform(r.geom, 32644), ST_Transform(p.${columns.geometry}, 32644), 6)
+       ) x ON x.w IS NOT NULL
+       WHERE p.counts_as_property IS FALSE AND p.main_road_width_m IS NULL`,
+    )
+    const byId = new Map(widths.map(({ id, w }) => [Number(id), String(w)]))
+    for (const row of unmeasured) {
+      const width = byId.get(Number(row.gid))
+      if (width != null) row.main_road_width_m = width
+    }
+  } catch {
+    // without it the public land simply has no road width, as before
+  }
+}
+
 export async function getDssLayoutRecords() {
   if (recordsCache.rows && Date.now() - recordsCache.at < RECORD_CACHE_MS) return recordsCache.rows
   if (recordsRequest) return recordsRequest
@@ -82,7 +111,8 @@ export async function getDssLayoutRecords() {
     `SELECT ${selectRawColumns()}
      FROM ${table}
      ORDER BY ${table}.${columns.id}`, // the table column (a number), not the text copy of the same name
-  ).then((result) => {
+  ).then(async (result) => {
+    await fillPublicLandRoadWidths(result.rows)
     recordsCache = { at: Date.now(), rows: result.rows }
     return result.rows
   }).finally(() => {

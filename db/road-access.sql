@@ -2,14 +2,14 @@
 --   plot_area_m2        the plot's own area from its shape, on the spheroid (geography), so it agrees with the layout charts
 --                       (the area typed into PEMS is empty for most plots)
 -- The shapes are stored in 4326 (degrees): every distance and buffer below is made in UTM 44N (metres), never in degrees.
---   main_road_width_m   width of the widest road within 6 m of the plot, from the roads layer (labels like "18M Wide Road").
+--   main_road_width_m   width of the widest road within 6 m of the plot (property plots and public land alike), from the roads layer (labels like "18M Wide Road").
 --                       It stands in for the main access road: the layout has no main-access-road value for almost every plot.
 ALTER TABLE lucknow.vrindavan_layout ADD COLUMN IF NOT EXISTS plot_area_m2 numeric;
 ALTER TABLE lucknow.vrindavan_layout ADD COLUMN IF NOT EXISTS main_road_width_m numeric;
 
 UPDATE lucknow.vrindavan_layout SET plot_area_m2 = round(ST_Area(geom::geography)::numeric, 1);
 
-CREATE TEMP TABLE plot_geom AS SELECT gid, ST_Transform(geom, 32644) g FROM lucknow.vrindavan_layout WHERE counts_as_property;
+CREATE TEMP TABLE plot_geom AS SELECT gid, ST_Transform(geom, 32644) g FROM lucknow.vrindavan_layout; -- every plot: a school site or a park on a road has a road width too
 CREATE INDEX ON plot_geom USING gist (g);
 CREATE TEMP TABLE road_geom AS
   SELECT (regexp_match(row_label, '^([0-9.]+)M'))[1]::numeric w, ST_Transform(geom, 32644) g
