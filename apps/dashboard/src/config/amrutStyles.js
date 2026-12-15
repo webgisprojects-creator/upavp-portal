@@ -12,6 +12,10 @@ const TABLES = { masterplan: AMRUT_MASTERPLAN, landuse: AMRUT_LANDUSE }
 export function amrutColor(kind, value, usual, enabled = AMRUT_STYLES) {
   return (enabled && TABLES[kind]?.[value]) || usual
 }
+// the picture of a symbol of the standard by its code (06-01, 27-03b ...), or null
+export function amrutPicture(code) {
+  return (code && PICTURES[`../assets/amrut/${code}.png`]) || null
+}
 // the picture of the standard's symbol for a Masterplan type, or null (no symbol in the standard, or the AMRUT styles are off)
 export function amrutSymbol(value, enabled = AMRUT_STYLES) {
   const code = enabled ? AMRUT_MASTERPLAN_SYMBOL[value] : null

@@ -10,7 +10,8 @@ import UseBreakdown from './UseBreakdown.jsx'
 import { areaWithPlots } from '../lib/plotFigures.js'
 import { withOpacity } from '../lib/dssFeatureStyle.js'
 import { STATUS_MAP_STYLE } from '../config/statusMapStyle.js'
-import { amrutColor, amrutSymbol } from '../config/amrutStyles.js'
+import { amrutColor, amrutSymbol, amrutPicture, AMRUT_STYLES } from '../config/amrutStyles.js'
+import { AMRUT_LANDUSE_LEGEND } from '../config/amrutColors.js'
 import { PUBLIC_LAND } from '../lib/layoutChart.js'
 import { PUBLIC_LAND_COLOR } from '../config/plotUseColors.js'
 import '../style/MapLegend.css'
@@ -118,7 +119,28 @@ function DssLegend({ theme, onThemeChange, counts }) {
   )
 }
 
+// the sector land use drawn with the AMRUT symbols: the symbols in use, by class (config/amrutColors.js, from landuse-resolution.json)
+function AmrutLanduseLegend() {
+  return (
+    <section className="map-legend__section" aria-label="Land use of the sectors">
+      <em>{LAND_USE_LABEL} of the sectors</em>
+      <p className="map-legend__focus">Symbols as in the AMRUT standard. The pattern is drawn on the map when you zoom in.</p>
+      {AMRUT_LANDUSE_LEGEND.map(({ cls, color, rows }) => (
+        <details key={cls} className="map-legend__group">
+          <summary>
+            <Swatch color={color} />
+            <span>{cls}</span>
+          </summary>
+          {rows.map(({ label, code, color: rowColor }) => <Row key={label + code} label={label} color={rowColor} image={amrutPicture(code)} />)}
+        </details>
+      ))}
+      <Row label={LANDUSE_NOT_RECORDED.label} color={LANDUSE_NOT_RECORDED.color} missing />
+    </section>
+  )
+}
+
 function LanduseLegend() {
+  if (AMRUT_STYLES) return <AmrutLanduseLegend />
   const groups = [...new Set(LANDUSE_CLASSES.map(({ group }) => group))]
   return (
     <section className="map-legend__section" aria-label="Land use of the sectors">

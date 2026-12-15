@@ -2077,11 +2077,23 @@
    "code": "27-03",
    "classNo": 22,
    "cls": "Green Areas",
-   "sub": "Social Green belt",
+   "sub": "Social (forest)",
    "geom": "Polygon Polygon",
    "color": "#009e46",
    "color2": null,
    "swatch": "swatches/27-03.png",
+   "page": 32,
+   "solid": false
+  },
+  {
+   "code": "27-03b",
+   "classNo": 22,
+   "cls": "Green Areas",
+   "sub": "Green belt (no code printed in the PDF)",
+   "geom": "Polygon",
+   "color": "#009e47",
+   "color2": null,
+   "swatch": "swatches/27-03b.png",
    "page": 32,
    "solid": false
   },
@@ -2923,12 +2935,12 @@
    },
    "Green belt": {
     "cls": "Green Areas",
-    "code": "27-03",
-    "sub": "Social Green belt",
-    "sure": "check",
-    "color": "#009e46",
-    "swatch": "swatches/27-03.png",
-    "tile": "tiles/27-03.png"
+    "code": "27-03b",
+    "sub": "Green belt (no code printed in the PDF)",
+    "sure": "sure",
+    "color": "#009e47",
+    "swatch": "swatches/27-03b.png",
+    "tile": "tiles/27-03b.png"
    },
    "Orchard / Garden": {
     "cls": "Agricultural Land",

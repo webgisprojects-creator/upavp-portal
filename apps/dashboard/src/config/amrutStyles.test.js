@@ -32,3 +32,16 @@ describe('AMRUT colours', () => {
     for (const { value } of LANDUSE_CLASSES) expect(value in AMRUT_LANDUSE, value).toBe(true)
   })
 })
+
+describe('sector land use legend', () => {
+  it('has a picture of the standard for every coded symbol, and a colour for the others', async () => {
+    const { amrutPicture } = await import('./amrutStyles.js')
+    const { AMRUT_LANDUSE_LEGEND } = await import('./amrutColors.js')
+    const rows = AMRUT_LANDUSE_LEGEND.flatMap(({ rows: list }) => list)
+    expect(rows.length).toBeGreaterThan(30)
+    for (const { code, color, label } of rows) {
+      if (code) expect(typeof amrutPicture(code), label).toBe('string')
+      else expect(color, label).toMatch(/^#[0-9a-f]{6}$/i)
+    }
+  })
+})

@@ -65,5 +65,22 @@ for pn in list(range(26, 34)):
         main, second = colours(crop)
         rows[code] = dict(code=code, classNo=int(code[:2]) - 5 if code[:2] != '05' else 0, cls=CLASSES.get(code[:2], '?'), sub=re.sub(r'\s+', ' ', sub).strip(),
                           geom=geom.strip() or 'Polygon', color=main, color2=second, swatch=f'swatches/{code}.png', page=pn)
+# rows the PDF prints WITHOUT a code: Green belt (Table 10, class 22 Green Areas, between 27-03 and 27-04). We give them <code of the row above>b.
+for pn, first, second, above, cls_name, sub_name in ((32, 'Green', 'belt', '27-03', 'Green Areas', 'Green belt'),):
+    page = doc[pn - 1]; image = Image.open(io.BytesIO(page.get_pixmap(dpi=DPI).tobytes('png'))).convert('RGB'); words = page.get_text('words')
+    hit = next((w for i, w in enumerate(words[:-1]) if w[4] == first and words[i + 1][4] == second and 240 < w[0] < 400), None)
+    if hit and above + 'b' not in rows:
+        yc = (hit[1] + hit[3]) / 2
+        near = [dr['rect'] for dr in page.get_drawings() if 440 <= dr['rect'].x0 and dr['rect'].x1 <= 545 and 18 <= dr['rect'].x1 - dr['rect'].x0 <= 64 and 7 <= dr['rect'].y1 - dr['rect'].y0 <= 32 and abs((dr['rect'].y0 + dr['rect'].y1) / 2 - yc) < 8]
+        if near:
+            r = max(near, key=lambda x: (x.x1 - x.x0) * (x.y1 - x.y0)); code = above + 'b'
+            crop = image.crop((int((r.x0 + 0.9) * SC), int((r.y0 + 0.9) * SC), int((r.x1 - 0.9) * SC), int((r.y1 - 0.9) * SC))); crop.save(SW / f'{code}.png', optimize=True)
+            rgba = crop.crop((2, 2, crop.width - 2, crop.height - 2)).convert('RGBA'); px = rgba.load()
+            for x in range(rgba.width):
+                for y in range(rgba.height):
+                    if min(px[x, y][:3]) > 235: px[x, y] = (255, 255, 255, 0)
+            rgba.save(TL / f'{code}.png', optimize=True); main, second_c = colours(crop)
+            rows[code] = dict(code=code, classNo=int(above[:2]) - 5, cls=cls_name, sub=sub_name + ' (no code printed in the PDF)', geom='Polygon', color=main, color2=second_c, swatch=f'swatches/{code}.png', page=pn)
+if '27-03b' in rows and rows.get('27-03', {}).get('sub', '').startswith('Social'): rows['27-03']['sub'] = 'Social (forest)'   # the printed cell is two lines: Social / Green belt, each with its own symbol
 json.dump(sorted(rows.values(), key=lambda o: o['code']), open(OUT / 'amrut-codes.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print(len(rows), 'sub-classes;', sum(1 for r in rows.values() if r['sub']), 'with a name')

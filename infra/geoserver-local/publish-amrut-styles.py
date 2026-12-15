@@ -32,7 +32,7 @@ def picture(layer, style, bbox):
 
 # the pattern pictures: the symbols of the standard, one file per sub-class that has a pattern (resource folder of the workspace's styles)
 import re
-used = sorted(set(re.findall(r'amrut/([0-9-]+)\.png', open(os.path.join(HERE, 'masterplan2031_lucknow_amrut_geom.sld'), encoding='utf-8').read())))
+used = sorted(set(re.findall(r'amrut/([0-9a-z-]+)\.png', ''.join(open(os.path.join(HERE, f + '.sld'), encoding='utf-8').read() for f in ('masterplan2031_lucknow_amrut_geom', 'vr_landuse_amrut_geom')))))
 for code in used:
     png = open(os.path.join(HERE, 'tiles', code + '.png'), 'rb').read()
     status = call('PUT', '/rest/resource/workspaces/Planning/styles/amrut/%s.png' % code, png, 'image/png')[0]

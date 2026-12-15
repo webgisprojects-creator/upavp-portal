@@ -32,7 +32,7 @@ export const AMRUT_MASTERPLAN = {
   "Regional park and sport complex": "#009e45",
   "Exhibition/Fair and rally ground": "#004d93",
   "Zoo/Museum": "#7ac3b4",
-  "Green belt": "#009e46",
+  "Green belt": "#009e47",
   "Orchard / Garden": "#3eaf43",
   "Forest": "#007e47",
   "Environmental Park / Forest": "#009e46",
@@ -80,6 +80,519 @@ export const AMRUT_LANDUSE = {
   "Others": "#d0d0d0"
 }
 // Value of the table column -> code of its AMRUT symbol (the picture is apps/dashboard/src/assets/amrut/<code>.png), shown in the legend
+// The sector land use legend: the symbols in use, by class (generated from landuse-resolution.json). code = picture in assets/amrut, null = flat class colour.
+export const AMRUT_LANDUSE_LEGEND = [
+ {
+  "cls": "Central Govt. Property",
+  "color": "#e1b366",
+  "rows": [
+   {
+    "label": "Office",
+    "code": "12-01",
+    "color": "#e1b366",
+    "polygons": 1,
+    "ha": 0.5
+   }
+  ]
+ },
+ {
+  "cls": "Commercial",
+  "color": "#ed765e",
+  "rows": [
+   {
+    "label": "Hotel / Lodge / Restaurant",
+    "code": "07-04",
+    "color": "#e34200",
+    "polygons": 9,
+    "ha": 14.6
+   },
+   {
+    "label": "Shopping Centre / Mall",
+    "code": "07-05",
+    "color": "#e34200",
+    "polygons": 2,
+    "ha": 1.8
+   },
+   {
+    "label": "Multiplex / Cinema",
+    "code": "07-06",
+    "color": "#dd4515",
+    "polygons": 1,
+    "ha": 2.9
+   },
+   {
+    "label": "Informal Shop",
+    "code": "07-12",
+    "color": "#e34200",
+    "polygons": 1,
+    "ha": 0.1
+   },
+   {
+    "label": "Commercial",
+    "code": null,
+    "color": "#ed765e",
+    "polygons": 119,
+    "ha": 59.2
+   }
+  ]
+ },
+ {
+  "cls": "Communication",
+  "color": "#f09621",
+  "rows": [
+   {
+    "label": "Post/Telegraph Office",
+    "code": "20-02",
+    "color": "#f09621",
+    "polygons": 1,
+    "ha": 0.1
+   }
+  ]
+ },
+ {
+  "cls": "Educational",
+  "color": "#312f7e",
+  "rows": [
+   {
+    "label": "School",
+    "code": "10-01",
+    "color": "#004d94",
+    "polygons": 53,
+    "ha": 16.2
+   },
+   {
+    "label": "College",
+    "code": "10-02",
+    "color": "#004d93",
+    "polygons": 9,
+    "ha": 6.8
+   },
+   {
+    "label": "Vocational Institute",
+    "code": "10-04",
+    "color": "#004d93",
+    "polygons": 11,
+    "ha": 11.1
+   },
+   {
+    "label": "Anganwari",
+    "code": "10-05",
+    "color": "#004d93",
+    "polygons": 1,
+    "ha": 0.1
+   },
+   {
+    "label": "Educational",
+    "code": null,
+    "color": "#312f7e",
+    "polygons": 20,
+    "ha": 13.2
+   }
+  ]
+ },
+ {
+  "cls": "Green Areas",
+  "color": "#009e46",
+  "rows": [
+   {
+    "label": "Green belt (no code printed in the PDF)",
+    "code": "27-03b",
+    "color": "#009e47",
+    "polygons": 80,
+    "ha": 38.3
+   },
+   {
+    "label": "Green Areas",
+    "code": null,
+    "color": "#009e46",
+    "polygons": 10,
+    "ha": 19.6
+   }
+  ]
+ },
+ {
+  "cls": "Health Services",
+  "color": "#004d94",
+  "rows": [
+   {
+    "label": "Clinic/Dispensary",
+    "code": "11-04",
+    "color": "#00a2db",
+    "polygons": 3,
+    "ha": 1.4
+   },
+   {
+    "label": "Nursing Home",
+    "code": "11-05",
+    "color": "#83b3d2",
+    "polygons": 8,
+    "ha": 2.8
+   },
+   {
+    "label": "Health Services",
+    "code": null,
+    "color": "#004d94",
+    "polygons": 4,
+    "ha": 1.9
+   }
+  ]
+ },
+ {
+  "cls": "Heritage",
+  "color": "#5bb765",
+  "rows": [
+   {
+    "label": "Heritage",
+    "code": null,
+    "color": "#5bb765",
+    "polygons": 1,
+    "ha": 0.3
+   }
+  ]
+ },
+ {
+  "cls": "Mixed",
+  "color": "#e9ad2f",
+  "rows": [
+   {
+    "label": "Residential & Commercial",
+    "code": "09-01",
+    "color": "#dde300",
+    "polygons": 2,
+    "ha": 0.2
+   },
+   {
+    "label": "Mixed",
+    "code": null,
+    "color": "#e9ad2f",
+    "polygons": 2,
+    "ha": 1.2
+   }
+  ]
+ },
+ {
+  "cls": "Others",
+  "color": "#d0d0d0",
+  "rows": [
+   {
+    "label": "Others",
+    "code": null,
+    "color": "#d0d0d0",
+    "polygons": 2,
+    "ha": 0.2
+   }
+  ]
+ },
+ {
+  "cls": "Public & Semi-public",
+  "color": "#0073b5",
+  "rows": [
+   {
+    "label": "Police Station",
+    "code": "15-05",
+    "color": "#0072b4",
+    "polygons": 2,
+    "ha": 0.5
+   },
+   {
+    "label": "Crematorium Burial Groun /Grave Yard",
+    "code": "15-08",
+    "color": "#0073b5",
+    "polygons": 2,
+    "ha": 0.6
+   },
+   {
+    "label": "Community hall",
+    "code": "15-10",
+    "color": "#0070b3",
+    "polygons": 22,
+    "ha": 8.4
+   },
+   {
+    "label": "Convention Centre",
+    "code": "15-14",
+    "color": "#0071b4",
+    "polygons": 2,
+    "ha": 15.3
+   },
+   {
+    "label": "Public/Community Toilet",
+    "code": "15-25",
+    "color": "#17458d",
+    "polygons": 4,
+    "ha": 0.4
+   },
+   {
+    "label": "Fire Station",
+    "code": "15-30",
+    "color": "#00a2db",
+    "polygons": 2,
+    "ha": 4.3
+   },
+   {
+    "label": "Public & Semi-public",
+    "code": null,
+    "color": "#0073b5",
+    "polygons": 17,
+    "ha": 24.4
+   }
+  ]
+ },
+ {
+  "cls": "Public Utilities",
+  "color": "#da8e5e",
+  "rows": [
+   {
+    "label": "Station",
+    "code": "18-01-02",
+    "color": "#d98d5d",
+    "polygons": 1,
+    "ha": 0.0
+   },
+   {
+    "label": "Plant Sewage Pumping",
+    "code": "18-03-01",
+    "color": "#d98d5d",
+    "polygons": 1,
+    "ha": 3.1
+   },
+   {
+    "label": "Station",
+    "code": "18-03-02",
+    "color": "#953b2c",
+    "polygons": 1,
+    "ha": 0.4
+   },
+   {
+    "label": "Electric Power Plant",
+    "code": "18-04-01",
+    "color": "#da8e5e",
+    "polygons": 1,
+    "ha": 0.4
+   },
+   {
+    "label": "Electric Sub-Station",
+    "code": "18-04-02",
+    "color": "#da8e5e",
+    "polygons": 4,
+    "ha": 3.7
+   },
+   {
+    "label": "Public Utilities",
+    "code": null,
+    "color": "#da8e5e",
+    "polygons": 47,
+    "ha": 5.4
+   }
+  ]
+ },
+ {
+  "cls": "Railway",
+  "color": "#f5c968",
+  "rows": [
+   {
+    "label": "Railway Property@",
+    "code": "14-01",
+    "color": "#f5c968",
+    "polygons": 3,
+    "ha": 10.1
+   },
+   {
+    "label": "Railway",
+    "code": null,
+    "color": "#f5c968",
+    "polygons": 2,
+    "ha": 3.1
+   }
+  ]
+ },
+ {
+  "cls": "Recreational",
+  "color": "#61ba4e",
+  "rows": [
+   {
+    "label": "Garden",
+    "code": "17-01",
+    "color": "#a4d352",
+    "polygons": 1,
+    "ha": 0.5
+   },
+   {
+    "label": "Park",
+    "code": "17-02",
+    "color": "#61ba4e",
+    "polygons": 317,
+    "ha": 68.9
+   },
+   {
+    "label": "Play Ground",
+    "code": "17-03",
+    "color": "#c6cd0c",
+    "polygons": 1,
+    "ha": 1.6
+   },
+   {
+    "label": "Recreational",
+    "code": null,
+    "color": "#61ba4e",
+    "polygons": 5,
+    "ha": 0.5
+   }
+  ]
+ },
+ {
+  "cls": "Religious",
+  "color": "#e27492",
+  "rows": [
+   {
+    "label": "Mosque",
+    "code": "16-02",
+    "color": "#e27492",
+    "polygons": 1,
+    "ha": 0.2
+   }
+  ]
+ },
+ {
+  "cls": "Residential",
+  "color": "#e6e400",
+  "rows": [
+   {
+    "label": "Residential Area/Colony",
+    "code": "06-01",
+    "color": "#e6e400",
+    "polygons": 862,
+    "ha": 286.6
+   },
+   {
+    "label": "Township",
+    "code": "06-02",
+    "color": "#ffffff",
+    "polygons": 37,
+    "ha": 8.4
+   },
+   {
+    "label": "Housing scheme",
+    "code": "06-03",
+    "color": "#d4db00",
+    "polygons": 22,
+    "ha": 28.2
+   },
+   {
+    "label": "Residential",
+    "code": null,
+    "color": "#e6e400",
+    "polygons": 3,
+    "ha": 5.5
+   }
+  ]
+ },
+ {
+  "cls": "Rural",
+  "color": "#ce411b",
+  "rows": [
+   {
+    "label": "Village / Abadi Area",
+    "code": "26-01",
+    "color": "#ce411b",
+    "polygons": 7,
+    "ha": 12.2
+   }
+  ]
+ },
+ {
+  "cls": "Solid Waste Management",
+  "color": "#7b858f",
+  "rows": [
+   {
+    "label": "Dumping Yard",
+    "code": "19-02",
+    "color": "#959da5",
+    "polygons": 3,
+    "ha": 0.0
+   },
+   {
+    "label": "Solid Waste Management",
+    "code": null,
+    "color": "#7b858f",
+    "polygons": 1,
+    "ha": 0.0
+   }
+  ]
+ },
+ {
+  "cls": "State Govt. Property",
+  "color": "#e0b265",
+  "rows": [
+   {
+    "label": "State Govt. Property",
+    "code": null,
+    "color": "#e0b265",
+    "polygons": 1,
+    "ha": 0.8
+   }
+  ]
+ },
+ {
+  "cls": "Traffic related",
+  "color": "#45b440",
+  "rows": [
+   {
+    "label": "Parking Space / Area",
+    "code": "25-03",
+    "color": "#45b440",
+    "polygons": 33,
+    "ha": 11.7
+   }
+  ]
+ },
+ {
+  "cls": "Transportation",
+  "color": "#927846",
+  "rows": [
+   {
+    "label": "Transportation",
+    "code": null,
+    "color": "#927846",
+    "polygons": 1,
+    "ha": 3.1
+   }
+  ]
+ },
+ {
+  "cls": "Vacant Land",
+  "color": "#7c7d3b",
+  "rows": [
+   {
+    "label": "Vacant Land",
+    "code": null,
+    "color": "#7c7d3b",
+    "polygons": 4,
+    "ha": 1.4
+   }
+  ]
+ },
+ {
+  "cls": "Water Bodies",
+  "color": "#34bee9",
+  "rows": [
+   {
+    "label": "Canal",
+    "code": "05-03",
+    "color": "#0000fd",
+    "polygons": 6,
+    "ha": 9.2
+   },
+   {
+    "label": "Ponds",
+    "code": "05-05",
+    "color": "#66abe8",
+    "polygons": 11,
+    "ha": 6.0
+   }
+  ]
+ }
+]
 export const AMRUT_MASTERPLAN_SYMBOL = {
   "Residential": "06-01",
   "Rural Abadi": "26-01",
@@ -108,7 +621,7 @@ export const AMRUT_MASTERPLAN_SYMBOL = {
   "Regional park and sport complex": "17-05",
   "Exhibition/Fair and rally ground": "17-14",
   "Zoo/Museum": "32-04",
-  "Green belt": "27-03",
+  "Green belt": "27-03b",
   "Orchard / Garden": "28-04",
   "Forest": "27-01",
   "Environmental Park / Forest": "27-02",
