@@ -344,8 +344,11 @@
 .landuse-bars__track b { display: block; height: 100%; border-radius: 3px; }
 .landuse-bars__blocks { grid-column: 1 / -1; color: var(--text-muted, #5b6573); font-size: 0.75rem; }
 
-/* a type worked out from the plot number or category, not recorded in PEMS: lighter, dashed swatch */
-.lulc-chart__swatch--inferred { opacity: 0.6; outline: 1.5px dashed rgba(0, 0, 0, 0.45); outline-offset: -1.5px; }
+/* a type read from the plot's category, not recorded in PEMS: dashed outline */
+/* the colour stays as strong as a PEMS-recorded one: only the dashed outline says it is read from the category */
+.lulc-chart__swatch--inferred { outline: 1.5px dashed rgba(0, 0, 0, 0.75); outline-offset: 1px; }
+.lulc-chart__publicland { list-style: none; margin: 4px 0 0; padding: 0; }
+.lulc-chart__publicland li { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; }
 
 /* transparency slider: a readable value, and a small 'auto' tag until the person moves it */
 .layer-panel__transparency output { min-width: 56px; color: var(--ink-900); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }

@@ -123,6 +123,20 @@ export function publicLandKind({ nature, category } = {}) {
   return 'Other public land'
 }
 
+// Institutional public land (nature 'institutional', 150 plots) is one bucket in the database. Its category text says what it is:
+// school, nursing home, police line, community centre... Read in this order (a nursing home is not a school).
+const INSTITUTIONAL_KINDS = [
+  [/nursing|health|trauma|hospital|dispensary/, 'Health (nursing homes, health centres)'],
+  [/school|nurs(a)?(e)?ry|nur\b|college|university|institute|ibnstitute|management/, 'Schools and colleges'],
+  [/police|fire|home guard|seema|chauki|inspection|post office|office|walmi|parishad/, 'Police, fire and offices'],
+  [/community|facilit|hall|convention|shauch|heritage|housing society|club/, 'Community centres and convention'],
+]
+export function institutionalKind({ category, landuse } = {}) {
+  const c = `${text(category)} ${text(landuse)}`
+  for (const [pattern, kind] of INSTITUTIONAL_KINDS) if (pattern.test(c)) return kind
+  return 'Institutional (kind not stated)'
+}
+
 // Semi-finished (SFS) or Premium house, read from the category text. Both written: semi-finished is reported.
 export function plotFinish(category) {
   const c = text(category)
@@ -158,11 +172,13 @@ export function aggregateByUse(rows) {
   const merged = new Map()
   for (const row of rows) {
     const { category, landuse, housing_segment: segment, plot_count: plots, area_ha: area, ...rest } = row
+    // the kind of institutional public land (school, health, police...): public land otherwise shows by nature
+    const publicKind = rest.counts_as_property === false && String(rest.nature ?? '').toLowerCase() === 'institutional' ? institutionalKind({ category, landuse }) : null
     const use = rest.counts_as_property === false
       ? { group: null, sub: null }
       : classifyPlotUse({ category, landuse, propertyType: rest.property_t, inferred: rest.property_type_inferred, segment })
-    const key = JSON.stringify([...KEY_FIELDS.map((field) => rest[field] ?? null), use.group, use.sub])
-    const total = merged.get(key) ?? { ...rest, use_group: use.group, sub_use: use.sub, plot_count: 0, area_ha: 0 }
+    const key = JSON.stringify([...KEY_FIELDS.map((field) => rest[field] ?? null), use.group, use.sub, publicKind])
+    const total = merged.get(key) ?? { ...rest, use_group: use.group, sub_use: use.sub, public_kind: publicKind, plot_count: 0, area_ha: 0 }
     total.plot_count += Number(plots ?? 0)
     total.area_ha += Number(area ?? 0)
     merged.set(key, total)

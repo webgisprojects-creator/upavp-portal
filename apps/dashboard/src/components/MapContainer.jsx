@@ -18,6 +18,9 @@ import Style from 'ol/style/Style.js'
 import { BASEMAP_Z_INDEX, drawOrder, hasMapLegend, hasOpacitySlider, topFirst, NAMES_Z_INDEX } from '../config/layerOrder.js'
 import { buildChartHighlightFilter } from '../lib/chartHighlightFilter.js'
 import { opacityAtZoom } from '../config/zoomOpacity.js'
+
+// ENV value that sets the plots' fill strength for a zoom, steps of 0.02 so the image is not asked for again at every frame of a zoom
+const plotFillEnv = (zoom) => `fo:${(Math.round(opacityAtZoom('plots', zoom) * 50) / 50).toFixed(2)}`
 import { DOT_BELOW_ZOOM, dotRadius, dssFeatureStyle, dssThemeProperty, withOpacity } from '../lib/dssFeatureStyle.js'
 import { dssRows, layerRows, masterplanRows } from '../lib/popupFields.js'
 import MapLegend from './MapLegend.jsx'
@@ -724,7 +727,7 @@ function MapContainer({
       const wanted = { CQL_FILTER: layerFilters?.[item.id] ?? '', SLD_BODY: item.sldBody ?? '' } // '' = not used
       // a transparency the person set replaces the zoom ramp of the fill (ENV fo: 1 = solid); automatic keeps the ramp
       const setByViewer = hasOpacitySlider(item.id) && customTransparency[item.id] !== undefined
-      wanted.ENV = setByViewer ? `fo:${(1 - customTransparency[item.id] / 100).toFixed(2)}` : ''
+      wanted.ENV = setByViewer ? `fo:${(1 - customTransparency[item.id] / 100).toFixed(2)}` : item.id === 'vrindavan-layout' ? plotFillEnv(mapRef.current?.getView().getZoom() ?? 16) : ''
       if (!item.zoomStyle) wanted.STYLES = geometryStyle(item.id, item.style ?? '') // zoom-styled layers get STYLES from the effect below
       // the Roads layer, while a road width is chosen, is drawn stronger in place (config/roadHighlight.js): the same layer, not another one
       if (item.id === ROADS_LAYER_ID) Object.assign(wanted, roadHighlightParams({ cqlFilter: wanted.CQL_FILTER, setByViewer }))
@@ -793,13 +796,15 @@ function MapContainer({
         const source = layer.getSource()
         // Fired for every animation frame of a zoom: reload the image only when the style really changes.
         if ((source.getParams().STYLES ?? '') !== style) source.updateParams({ STYLES: style })
+        // the plots' fill strength follows the browser's ramp (config/zoomOpacity.js), unless the viewer moved the slider
+        if (item.id === 'vrindavan-layout' && customTransparency['vrindavan-layout'] === undefined && (source.getParams().ENV ?? '') !== plotFillEnv(zoom)) source.updateParams({ ENV: plotFillEnv(zoom) })
       })
     }
 
     updateZoomStyles()
     const resolutionKey = mapInstance.getView().on('change:resolution', updateZoomStyles)
     return () => unByKey(resolutionKey)
-  }, [layers, mapInstance, onZoomChange, propertyStatusEnabled])
+  }, [layers, mapInstance, onZoomChange, propertyStatusEnabled, customTransparency])
 
   useEffect(() => {
     const source = categoryHighlightSourceRef.current

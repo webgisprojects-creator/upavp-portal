@@ -9,7 +9,9 @@
 // Each ramp: [closest value, then pairs of (scale denominator, value from that scale outwards)].
 //   scale 1:2,133 = web zoom 18, 1:4,300 = 17, 1:8,600 = 16, 1:17,000 = 15, 1:34,000 = 14, 1:68,000 = 13
 export const ZOOM_OPACITY = {
-  plots: [0.4, [2133, 0.52], [4300, 0.68], [8600, 0.82], [34000, 0.92]],
+  // plots: stronger than before (0.4 / 0.52 / 0.68 / 0.82 / 0.92): at 0.4 a yellow plot over green trees turned olive and the colours looked grey.
+  // The browser sends this ramp to the map server as ENV=fo:<value> (components/MapContainer.jsx), so the published styles need no change.
+  plots: [0.62, [2133, 0.7], [4300, 0.78], [8600, 0.86], [34000, 0.94]],
   landuse: [0.35, [2133, 0.45], [4300, 0.6], [8600, 0.75], [34000, 0.85]],
   masterplan: [0.35, [4300, 0.5], [17000, 0.65], [68000, 0.78]],
   roads: [0.55, [2133, 0.75], [8600, 0.9]],

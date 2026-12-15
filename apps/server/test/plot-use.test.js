@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { aggregateByUse, classifyPlotUse, derivePlotCategory, plotFinish } from '../src/utils/plotUse.js'
+import { aggregateByUse, classifyPlotUse, derivePlotCategory, institutionalKind, plotFinish } from '../src/utils/plotUse.js'
 
 const use = (input) => { const { group, sub } = classifyPlotUse(input); return `${group} > ${sub}` }
 
@@ -62,7 +62,7 @@ test('adds rows that share every value, keeps plot counts and areas, and gives p
   ])
   assert.equal(rows.length, 3)
   assert.deepEqual(rows.find((row) => row.sub_use === 'Commercial plots (general)'),
-    { ...base, use_group: 'Commercial', sub_use: 'Commercial plots (general)', plot_count: 5, area_ha: 2 })
+    { ...base, use_group: 'Commercial', sub_use: 'Commercial plots (general)', public_kind: null, plot_count: 5, area_ha: 2 })
   assert.equal(rows.find((row) => row.nature === 'park').use_group, null)
   assert.equal(rows.reduce((total, row) => total + row.plot_count, 0), 10)
 })
@@ -122,4 +122,29 @@ test('public land is its own group, told apart by nature, then by words', () => 
   assert.equal(d({ nature: 'institutional' }).category_type, 'Schools and institutions')
   assert.equal(d({ category: 'PARK' }).category_type, 'Parks')
   assert.equal(d({}).category_type, 'Other public land')
+})
+
+test('institutional public land is told apart by its category text', () => {
+  const kind = (category, landuse) => institutionalKind({ category, landuse })
+  assert.equal(kind('SCHOOL'), 'Schools and colleges')
+  assert.equal(kind('NURSARY SCHOOL'), 'Schools and colleges')
+  assert.equal(kind('NURSING HOME'), 'Health (nursing homes, health centres)')   // a nursing home is not a nursery
+  assert.equal(kind('HEALTH CENTRE /NURSING HOMES'), 'Health (nursing homes, health centres)')
+  assert.equal(kind('SEEMA SURAKSHA BAL/POLICE LINE'), 'Police, fire and offices')
+  assert.equal(kind('POLICE FIRE STATION'), 'Police, fire and offices')
+  assert.equal(kind('COMMUNITY CENTRE'), 'Community centres and convention')
+  assert.equal(kind('CONVENTION CENTER'), 'Community centres and convention')
+  assert.equal(kind('INSTITUTIONAL'), 'Institutional (kind not stated)')
+  assert.equal(kind(null, 'NURSING INSTITUTE (HEALTH FACILITY)'), 'Health (nursing homes, health centres)')
+})
+test('the chart rows keep the kinds of institutional land apart and add up', () => {
+  const rows = [
+    { counts_as_property: false, nature: 'institutional', category: 'SCHOOL', plot_count: 2, area_ha: 1 },
+    { counts_as_property: false, nature: 'institutional', category: 'NURSING HOME', plot_count: 3, area_ha: 2 },
+    { counts_as_property: false, nature: 'park', category: null, plot_count: 5, area_ha: 4 },
+  ]
+  const out = aggregateByUse(rows)
+  assert.equal(out.length, 3)
+  assert.equal(out.reduce((t, r) => t + r.plot_count, 0), 10)
+  assert.deepEqual(out.map((r) => r.public_kind), ['Schools and colleges', 'Health (nursing homes, health centres)', null])
 })

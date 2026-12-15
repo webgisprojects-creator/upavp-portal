@@ -20,7 +20,7 @@ describe('layout chart totals', () => {
       { property_t: 'Vacant', area_ha: 0.01, plot_count: 1 },
       { property_t: ' vacant ', area_ha: 0.02, plot_count: 2 },
       { property_t: 'VACANT', area_ha: 0.03, plot_count: 3 },
-    ], 'property_t')).toEqual([{ name: 'Vacant', area: 0.06, count: 6, subclasses: [] }])
+    ], 'property_t')).toEqual([{ name: 'Wrong type in PEMS', area: 0.06, count: 6, subclasses: [] }]) // "Vacant" is a status, typed in the type column
   })
   it('matches checked schemes and exact sector values', () => {
     expect(buildLayoutChartClasses(rows, 'property_t', {
@@ -50,7 +50,7 @@ describe('layout chart totals', () => {
     ]
     expect(buildLayoutChartClasses(withPublic, 'status').find(({ name }) => name === 'Status not recorded'))
       .toMatchObject({ area: 4, count: 40 })
-    expect(buildPublicLand(withPublic)).toEqual([{ name: 'Parks', area: 6, count: 9 }])
+    expect(buildPublicLand(withPublic)).toEqual([{ name: 'Parks', area: 6, count: 9 }])
     const classes = buildLayoutChartClasses(withPublic, 'status')
     expect(classes.at(-1)).toMatchObject({ name: 'Public land', area: 6, count: 9, uses: [{ name: 'Parks', area: 6, count: 9, subs: [{ name: 'Parks', area: 6, count: 9 }] }] })
     // the type chart still leaves public land out
@@ -85,5 +85,36 @@ describe('layout chart totals', () => {
   })
   it('rejects invalid areas', () => {
     expect(() => buildLayoutChartClasses([{ area_ha: 'invalid' }], 'scheme')).toThrow(/invalid chart area/)
+  })
+})
+
+describe('property type chart: wrong types and the kinds of public land', () => {
+  const base = { scheme: 'A', sector: 'S1', status: 'Alloted', counts_as_property: true, nature: null, property_type_inferred: null, plot_count: 1, area_ha: 1 }
+  it('puts a type that is not a type ("Vacant", "5425") on its own row, and names a type read from the category plainly', async () => {
+    const { buildLayoutChartClasses } = await import('./layoutChart.js')
+    const out = buildLayoutChartClasses([
+      { ...base, property_t: 'Residential' },
+      { ...base, property_t: 'Vacant', plot_count: 18 },
+      { ...base, property_t: '5425' },
+      { ...base, property_t: null, property_type_inferred: 'Residential', plot_count: 4 },
+      { ...base, property_t: 'Others' },
+    ], 'property_t')
+    const count = (name) => out.find((c) => c.name === name)?.count
+    expect(count('Wrong type in PEMS')).toBe(19)
+    expect(count('Residential (from category)')).toBe(4)
+    expect(count('Vacant')).toBeUndefined()
+    expect(count('Others')).toBe(1)
+    expect(out.reduce((t, c) => t + c.count, 0)).toBe(25)
+  })
+  it('lists institutional public land by its kind, and the total stays the same', async () => {
+    const { buildPublicLand } = await import('./layoutChart.js')
+    const rows = [
+      { counts_as_property: false, nature: 'institutional', public_kind: 'Schools and colleges', plot_count: 50, area_ha: 19.4 },
+      { counts_as_property: false, nature: 'institutional', public_kind: 'Health (nursing homes, health centres)', plot_count: 22, area_ha: 7.4 },
+      { counts_as_property: false, nature: 'park', plot_count: 353, area_ha: 102.1 },
+    ]
+    const land = buildPublicLand(rows)
+    expect(land.map((l) => l.name)).toEqual(['Parks', 'Schools and colleges', 'Health (nursing homes, health centres)'])
+    expect(land.reduce((t, l) => t + l.count, 0)).toBe(425)
   })
 })

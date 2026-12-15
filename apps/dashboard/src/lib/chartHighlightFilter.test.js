@@ -10,7 +10,7 @@ describe('chart highlight filters', () => {
   })
 
   it('highlights plots whose type was worked out from the category', () => {
-    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (inferred)' }))
+    expect(buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Residential (from category)' }))
       .toContain("property_type_inferred='Residential'")
   })
 
@@ -33,5 +33,14 @@ describe('chart highlight filters', () => {
       subClassName: 'Type A',
       subClassProperty: 'subclass',
     })).toBe("strTrim(category)='Owner''s' AND strTrim(subclass)='Type A'")
+  })
+})
+
+describe('wrong property types', () => {
+  it('highlight the plots whose PEMS type is not a type', () => {
+    const filter = buildChartHighlightFilter({ categoryProperty: 'property_t', className: 'Wrong type in PEMS' })
+    expect(filter).toContain("IN ('vacant','alloted','allotted')")
+    expect(filter).toContain("strMatches(strTrim(property_t), '^[0-9]+$')")
+    expect(filter).toContain('counts_as_property = true')
   })
 })

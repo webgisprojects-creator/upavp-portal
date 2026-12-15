@@ -10,7 +10,7 @@ export const LABELLED = {
   'vrindavan-layout': { base: 'Planning:vrindavan_layout_default', labels: 'Planning:vrindavan_layout_labels' },
   'vrindavan-roads': { base: 'Planning:vr_roads', labels: 'Planning:vr_roads_labels' },
   'vrindavan-sector-boundary': { base: 'Planning:vr_sector_boundary', labels: 'Planning:vr_sector_boundary_labels' },
-  'vrindavan-village-boundary': { base: 'Planning:vr_village_boundary', labels: 'Planning:vr_village_boundary_labels' },
+  'vrindavan-village-boundary': { base: 'Planning:vr_village_boundary', labels: 'Planning:vr_village_boundary_labels2' }, // v2: names stay on screen while panning and zooming
   'vrindavan-scheme-boundary': { base: 'Planning:vr_scheme_boundary', labels: 'Planning:vr_scheme_boundary_labels' },
   'vrindavan-village-cadastral': { base: 'Planning:vr_cadastral_village', labels: 'Planning:vr_cadastral_village_labels' },
   'vrindavan-landuse': { base: amrutStyle('Planning:vr_landuse'), labels: 'Planning:vr_landuse_labels' },

@@ -24,6 +24,13 @@ function usesOf(groups) {
   })).sort((a, b) => (place(a.name) >= 0 && place(b.name) >= 0 ? place(a.name) - place(b.name) : byArea(a, b)))
 }
 
+// a plot whose PEMS type is empty but whose category is clear is counted as that type and named so (it is not a PEMS record)
+export const FROM_CATEGORY = ' (from category)'
+// PEMS has typed something that is not a property type in the Property type column ("Vacant", "5425"): shown on its own, never guessed
+export const WRONG_TYPE = 'Wrong type in PEMS'
+// only what is certainly not a type: a number, or a status word. Any other text is kept as the type PEMS wrote.
+const isNotAType = (value) => /^[0-9]+$/.test(value) || ['vacant', 'alloted', 'allotted'].includes(value)
+
 export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
   const totals = new Map()
   const names = new Map()
@@ -52,8 +59,8 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
           ? 'Residential'
           : normalized === 'non residential'
             ? 'Non Residential'
-            : normalized === 'vacant'
-              ? 'Vacant'
+            : raw && !inferred && isNotAType(normalized)
+              ? WRONG_TYPE
               : name
     }
     if (categoryProperty === 'status') {
@@ -62,7 +69,7 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     }
     const area = Number(row.area_ha)
     if (!Number.isFinite(area) || area < 0) throw new Error('Backend returned an invalid chart area.')
-    if (inferred) name = `${name} (inferred)`
+    if (inferred) name = `${name}${FROM_CATEGORY}`
     const key = isPropertyType ? name.toLowerCase() : name
     names.set(key, names.get(key) ?? name)
     const total = totals.get(key) ?? { area: 0, count: 0, uses: new Map() }
@@ -70,7 +77,7 @@ export function buildLayoutChartClasses(rows, categoryProperty, scope = null) {
     total.area += area
     total.count += count
     // a property has a use group and a sub-heading; public land has a kind (parks, roads...) and nothing inside it
-    const useGroup = isPublic ? (NATURE_NAMES[row.nature] ?? 'Other public land') : statusRowOf(row.property_t)
+    const useGroup = isPublic ? (row.public_kind ?? NATURE_NAMES[row.nature] ?? 'Other public land') : statusRowOf(row.property_t)
     const subUse = useGroup
     if (categoryProperty === 'status' && useGroup) {
       const group = total.uses.get(useGroup) ?? { area: 0, count: 0, subs: new Map() }
@@ -105,7 +112,7 @@ export const STATUS_OTHER = 'Other status'
 // the order of the status chart and legend: Alloted, Vacant, Status not recorded, Other status, then Public land
 const STATUS_ORDER = ['Alloted', 'Vacant', STATUS_NOT_RECORDED, STATUS_OTHER, PUBLIC_LAND]
 const statusPlace = (name) => { const at = STATUS_ORDER.indexOf(name); return at < 0 ? STATUS_ORDER.length : at }
-const NATURE_NAMES = { park: 'Parks', 'green-belt': 'Green belt', institutional: 'Schools, hospitals and community', utility: 'Utilities', road: 'Roads', 'railway-land': 'Railway land', water: 'Canal and water', village: 'Existing village and encroachment', reserved: 'Land not yet planned' }
+const NATURE_NAMES = { park: 'Parks', 'green-belt': 'Green belt', institutional: 'Institutional (kind not stated)', utility: 'Utilities', road: 'Roads', 'railway-land': 'Railway land', water: 'Canal and water', village: 'Existing village and encroachment', reserved: 'Land not yet planned' }
 
 // the public land the type and status charts leave out: [{ name, area, count }] largest first, same scope as the chart
 export function buildPublicLand(rows, scope = null) {
@@ -118,7 +125,7 @@ export function buildPublicLand(rows, scope = null) {
     }
     if (scope?.sectorValues != null && !scope.sectorValues.includes(row.sector)) continue
     if (!matchesRoadWidth(row.main_road_width_m, scope?.roadWidth)) continue
-    const name = NATURE_NAMES[row.nature] ?? 'Other public land'
+    const name = row.public_kind ?? NATURE_NAMES[row.nature] ?? 'Other public land'
     const total = totals.get(name) ?? { area: 0, count: 0 }
     total.area += Number(row.area_ha || 0)
     total.count += plotCount(row)

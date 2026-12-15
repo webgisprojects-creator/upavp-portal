@@ -170,8 +170,9 @@ export async function getLayoutChartData() {
             property_type_inferred,
             main_road_width_m::float AS main_road_width_m, -- width of the road the plot lies on (db/road-access.sql)
             -- the text the plot's use is read from; clubbed into use_group / sub_use below (utils/plotUse.js). Public land has no use.
-            CASE WHEN counts_as_property IS FALSE THEN NULL ELSE NULLIF(BTRIM(category), '') END AS category,
-            CASE WHEN counts_as_property IS FALSE THEN NULL ELSE NULLIF(BTRIM(landusenam), '') END AS landuse,
+            -- institutional public land keeps its text: it says whether the plot is a school, a nursing home, a police line...
+            CASE WHEN counts_as_property IS FALSE AND nature IS DISTINCT FROM 'institutional' THEN NULL ELSE NULLIF(BTRIM(category), '') END AS category,
+            CASE WHEN counts_as_property IS FALSE AND nature IS DISTINCT FROM 'institutional' THEN NULL ELSE NULLIF(BTRIM(landusenam), '') END AS landuse,
             CASE WHEN counts_as_property IS FALSE THEN NULL ELSE housing_segment END AS housing_segment,
             COUNT(*)::integer AS plot_count,
             COALESCE(SUM(ST_Area(ST_Transform(${geometryColumn}, 4326)::geography)), 0)
