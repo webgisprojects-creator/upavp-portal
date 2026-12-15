@@ -8,6 +8,7 @@ export const VILLAGE_COLORS = [
   { village: 'Kharika', color: '#d98a1c' },
   { village: 'Uthrethiya', color: '#c2548f' },
   { village: 'Birura', color: '#5d6d7e' },
+  { village: 'Shakurpur', color: '#00acc1' },
 ]
 
 // how the land stands in the acquisition: the tint of the cadastral fill (same colours as the Dhara lines)
