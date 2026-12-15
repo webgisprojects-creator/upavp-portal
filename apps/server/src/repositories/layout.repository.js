@@ -87,6 +87,32 @@ export async function getPlotRemark(gid) {
   }
 }
 
+// The amenities of the Yojana (db/amenities.sql): a small list (about a hundred points), read once and kept for ten minutes. Read only; if the table is
+// not there the map simply has no amenities.
+const amenitiesTable = qualifiedTable(process.env.AMENITIES_SCHEMA || 'lucknow', process.env.AMENITIES_TABLE || 'vrindavan_amenities')
+let amenitiesCache = { at: 0, body: null }
+export async function getAmenities() {
+  if (amenitiesCache.body && Date.now() - amenitiesCache.at < 10 * 60_000) return amenitiesCache.body
+  let rows = []
+  try {
+    ;({ rows } = await pool.query(
+      `SELECT gid, category, name, address, phone, source, ST_X(geom) AS lon, ST_Y(geom) AS lat FROM ${amenitiesTable} ORDER BY category, name, gid`))
+  } catch {
+    rows = []
+  }
+  const body = {
+    type: 'FeatureCollection',
+    features: rows.map((row) => ({
+      type: 'Feature',
+      id: row.gid,
+      geometry: { type: 'Point', coordinates: [Number(row.lon), Number(row.lat)] },
+      properties: { category: row.category, name: row.name, address: row.address, phone: row.phone, source: row.source },
+    })),
+  }
+  amenitiesCache = { at: Date.now(), body }
+  return body
+}
+
 export async function getStatusPlots(params) {
   const { text, values } = buildStatusPlotsQuery(params)
   const key = JSON.stringify([text, values])

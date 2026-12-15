@@ -1,3 +1,4 @@
+import { amenityIconUrl } from '../config/amenities.js'
 import { ROAD_WIDTH_OPTIONS } from '../lib/vrindavan.js'
 import { opacityAtZoom } from '../config/zoomOpacity.js'
 import { useEffect, useRef, useState } from 'react'
@@ -192,6 +193,7 @@ function CityLayerPanel({
   onLayerTransparencyChange,
   onLayerTransparencyReset,
   layoutScope,
+  amenities = null,
 }) {
   // the layers of the city in groups an officer thinks in; a city without descriptions gets one plain group
   const all = [...planningLayers, ...layers].sort((a, b) => drawOrder(b.id) - drawOrder(a.id))
@@ -252,6 +254,32 @@ function CityLayerPanel({
           </section>
         )
       })}
+      {amenities && (
+        <section className="layer-group" aria-label="Amenities">
+          <header className="layer-group__head">
+            <h2>Amenities</h2>
+            <span className="layer-group__count">{amenities.total}</span>
+            <button type="button" className="layer-group__all" aria-label={`${amenities.visible ? 'Hide' : 'Show'} all amenities`} onClick={amenities.onToggle}>
+              {amenities.visible ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+            </button>
+          </header>
+          <div className="amenity-kinds" aria-label="Kinds of amenity">
+            <p className="amenity-kinds__help">Small icons that appear when you zoom in. Tick the kinds you want.</p>
+            <div className="amenity-kinds__links">
+              <button type="button" onClick={amenities.onAll}>All</button>
+              <button type="button" onClick={amenities.onNone}>None</button>
+            </div>
+            {amenities.kinds.map(({ category, count }) => (
+              <label className="amenity-kinds__row" key={category}>
+                <input type="checkbox" checked={amenities.visible && !amenities.off.has(category)} disabled={!amenities.visible} onChange={() => amenities.onKindToggle(category)} />
+                <img src={amenityIconUrl(category)} alt="" width="20" height="20" />
+                <span>{category}</span>
+                <b>{count}</b>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
     </aside>
   )
 }

@@ -2,6 +2,8 @@ import { ChevronLeft, ChevronRight, Layers, LayoutDashboard, Map as MapIcon, Sli
 import { STATUS_STYLE_NAME } from './config/statusMapStyle.js'
 import { PROPERTY_TYPE_LABEL } from './config/fieldNames.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { API_BASE } from './lib/paths.js'
+import { AMENITIES_FROM_GEOSERVER, AMENITY_LAYER, amenityCounts, amenityCql } from './config/amenities.js'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
 import { DEFAULT_VIEW, viewFocus, viewQuietNames, viewVisibility } from './config/mapViews.js'
@@ -167,6 +169,23 @@ function App() {
   const [visibleLayers, setVisibleLayers] = useState(() => (city === 'lucknow' ? viewVisibility(DEFAULT_VIEW, Object.keys(defaultVisibility(city))) : defaultVisibility(city)))
   const [activeView, setActiveView] = useState(city === 'lucknow' ? DEFAULT_VIEW : 'custom')
   const [lastSwitchedOn, setLastSwitchedOn] = useState(null)
+  // the amenities of the Yojana (schools, banks, hospitals...): one switch, on by default; small markers that only show when zoomed in
+  const [amenities, setAmenities] = useState(null)
+  const [amenitiesVisible, setAmenitiesVisible] = useState(true)
+  const [amenityOff, setAmenityOff] = useState(() => new Set()) // the kinds switched off (all are on at first)
+  const amenityKinds = useMemo(() => amenityCounts(amenities), [amenities])
+  const amenitiesShown = amenitiesVisible && amenityKinds.some(({ category }) => !amenityOff.has(category))
+  const shownAmenities = useMemo(() => (amenities ? { ...amenities, features: amenities.features.filter(({ properties }) => !amenityOff.has(properties.category)) } : null), [amenities, amenityOff])
+  const amenityFilter = useMemo(() => amenityCql(amenityKinds.map(({ category }) => category), amenityOff), [amenityKinds, amenityOff])
+  useEffect(() => {
+    if (city !== 'lucknow') return undefined
+    const controller = new AbortController()
+    fetch(`${API_BASE}/layout/amenities`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((collection) => { if (collection?.features) setAmenities(collection) })
+      .catch(() => {}) // without them the map is as before
+    return () => controller.abort()
+  }, [city])
   const quietNames = useMemo(() => viewQuietNames(activeView), [activeView])
   // the layer(s) that matter now are drawn in front of the others of their kind (config/layerOrder.js)
   const focusLayers = useMemo(() => (activeView === 'custom' ? (lastSwitchedOn ? [lastSwitchedOn] : []) : viewFocus(activeView)), [activeView, lastSwitchedOn])
@@ -216,7 +235,7 @@ function App() {
   // CQL filters per map layer: the plots of the checked schemes / the chosen sector, and ONLY their boundaries.
   const layerFilters = useMemo(() => {
     // the roads layer shows only the roads of the chosen width (nothing is chosen: all roads)
-    const roads = roadsFilter ? { 'vrindavan-roads': roadsFilter } : {}
+    const roads = { ...(roadsFilter ? { 'vrindavan-roads': roadsFilter } : {}), ...(AMENITIES_FROM_GEOSERVER && amenityFilter ? { [AMENITY_LAYER.id]: amenityFilter } : {}) }
     if (!hasLayoutScope || !catalog) return roads
     const filters = {
       'vrindavan-layout': layoutFilter(activeSchemeKeys, selectedSector, catalog, roadWidth),
@@ -224,7 +243,7 @@ function App() {
       'vrindavan-sector-boundary': sectorBoundaryFilter(selectedSector),
     }
     return { ...Object.fromEntries(Object.entries(filters).filter(([, cql]) => cql)), ...roads }
-  }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector, roadWidth, roadsFilter])
+  }, [hasLayoutScope, catalog, activeSchemeKeys, selectedSector, roadWidth, roadsFilter, amenityFilter])
 
   // The Roads layer is on in the background while the Analysis is open (not highlighted), and a chosen road width switches it on too
   // (then it shows only the roads of that width, stronger). When neither applies any more, the layer goes back to how it was: off again
@@ -311,7 +330,7 @@ function App() {
   const [customTransparency, setCustomTransparency] = useState({}) // only what the viewer moved; the rest is automatic
   const [layerDimming, setLayerDimming] = useState({}) // layer id -> % dimmed, set on the map while the Analysis is open
   const layers = cityLayers[city]
-  const activePlanningLayers = useMemo(() => (city === 'lucknow' ? planningLayers : []), [city])
+  const activePlanningLayers = useMemo(() => (city === 'lucknow' ? (AMENITIES_FROM_GEOSERVER ? [...planningLayers, AMENITY_LAYER] : planningLayers) : []), [city])
   // Must keep the same identity between renders: the map re-syncs its WMS layers whenever this array changes,
   // and the zoom state below changes many times a second while the user zooms.
   // one filled layer at a time (config/layoutOutline.js): under the Masterplan or a DSS analysis the plots become outlines
@@ -330,7 +349,7 @@ function App() {
   // the panel lists layers in the same order they are drawn on the map, topmost first
   const panelLayers = useMemo(() => topFirst(layers), [layers])
   const panelPlanningLayers = useMemo(() => {
-    const ordered = topFirst(activePlanningLayers)
+    const ordered = topFirst(activePlanningLayers).filter(({ id }) => id !== AMENITY_LAYER.id) // the amenities have their own card in the panel
     return [
       ...ordered.filter(({ id }) => id === 'vrindavan-masterplan-2031'),
       ...ordered.filter(({ id }) => id !== 'vrindavan-masterplan-2031'),
@@ -498,6 +517,16 @@ function App() {
             />
           ) : (
             <CityLayerPanel
+              amenities={city === 'lucknow' && amenities ? {
+                kinds: amenityKinds,
+                total: amenities.features.length,
+                visible: amenitiesVisible,
+                off: amenityOff,
+                onToggle: () => setAmenitiesVisible((on) => !on),
+                onKindToggle: (category) => setAmenityOff((current) => { const next = new Set(current); if (next.has(category)) next.delete(category); else next.add(category); return next }),
+                onAll: () => setAmenityOff(new Set()),
+                onNone: () => setAmenityOff(new Set(amenityKinds.map(({ category }) => category))),
+              } : null}
               city={city}
               layers={panelLayers}
               planningLayers={panelPlanningLayers}
@@ -538,11 +567,13 @@ function App() {
             {rightOpen ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}
           </button>
           <MapContainer
+            amenities={city === 'lucknow' && amenitiesShown && !AMENITIES_FROM_GEOSERVER ? shownAmenities : null}
+            amenitiesLegend={city === 'lucknow' && amenitiesShown ? shownAmenities : null}
             basemap={basemap}
             placeNames={placeNames}
             city={city}
             layers={mapLayers}
-            visibleLayers={visibleLayers}
+            visibleLayers={AMENITIES_FROM_GEOSERVER ? { ...visibleLayers, [AMENITY_LAYER.id]: amenitiesShown } : visibleLayers}
             layerTransparency={layerTransparency}
             customTransparency={customTransparency}
             focusLayers={focusLayers}
