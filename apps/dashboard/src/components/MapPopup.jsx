@@ -1,3 +1,4 @@
+import { PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 import { useEffect, useState } from 'react'
 import { loadGroupHousingIndex, normalisePlot, openGroupHousing } from '../lib/groupHousing.js'
 import { filterLayoutPopupProperties, plotNote } from '../lib/layoutPopup.js'
@@ -31,9 +32,9 @@ const propertyLabels = {
   categoryna: 'Category Name',
   category_1: 'Category Name',
   schemename: 'Scheme Name',
-  propertyty: 'Property Type',
-  property_t: 'Property Type',
-  propertyt: 'Property Type',
+  propertyty: PROPERTY_TYPE_LABEL,
+  property_t: PROPERTY_TYPE_LABEL,
+  propertyt: PROPERTY_TYPE_LABEL,
   propertyst: 'Property Status',
   layout_n: 'Layout Number',
   propertyno: 'Property Number',

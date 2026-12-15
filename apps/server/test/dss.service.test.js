@@ -112,7 +112,7 @@ test('default DSS results show every selected plot in a land use chart', async (
   })
 
   const landUse = result.charts.find(({ id }) => id === 'mainCategory')
-  assert.equal(landUse.title, 'Land use')
+  assert.equal(landUse.title, 'Land use (As per Layout)')
   assert.equal(landUse.groups.reduce((sum, { count }) => sum + count, 0), result.counts.spatialFeatureCount)
 })
 

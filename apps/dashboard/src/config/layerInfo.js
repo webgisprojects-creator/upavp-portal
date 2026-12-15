@@ -13,7 +13,7 @@ export const LAYER_GROUPS = [
 export const LAYER_INFO = {
   'vrindavan-layout': {
     group: 'plots',
-    summary: 'Every plot of the scheme, coloured by scheme, then by property type when you zoom in.',
+    summary: 'Every plot of the scheme, coloured by scheme, then by property type (As per PEMS) when you zoom in.',
     source: 'Layout records from the architect-planners; allotment and payment from PEMS (estate offices).',
     writes: 'Plot type from zoom 17, plot numbers from zoom 18',
     clickable: 'Plot record: category, area, status, payment',
@@ -23,7 +23,7 @@ export const LAYER_INFO = {
     summary: 'What each block of the 20 sectors is used for (residential, commercial, parks, institutions, utilities), and whether it is built.',
     source: 'Land-use file of the GIS team (all sectors), classes cleaned.',
     writes: 'Land-use names from zoom 16',
-    clickable: 'Land use, sub-class, sector, built or not built',
+    clickable: 'Land use (As per Layout), sub-class, sector, built or not built',
   },
   'vrindavan-masterplan-2031': {
     group: 'plots',

@@ -471,7 +471,7 @@ function buildSourceValueGroups(rows, sourceField, filterKey, getColorKey = () =
 function buildCharts(rows, analysis) {
   const chartDefinitions = {
     mainCategory: {
-      title: 'Land use',
+      title: 'Land use (As per Layout)',
       type: 'bar',
       groups: countBy(
         rows,

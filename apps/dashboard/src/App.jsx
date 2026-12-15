@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Layers, LayoutDashboard, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
 import { STATUS_STYLE_NAME } from './config/statusMapStyle.js'
+import { PROPERTY_TYPE_LABEL } from './config/fieldNames.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LAYOUT_FIELDS } from './config/layoutFields.js'
 import { autoTransparency, hasOpacitySlider, topFirst } from './config/layerOrder.js'
@@ -119,7 +120,7 @@ const planningLayers = [
   },
   {
     id: 'vrindavan-landuse',
-    name: 'Land use (all sectors)',
+    name: 'Land use (As per Layout, all sectors)',
     layer: 'Planning:vrindavan_landuse',
     defaultVisible: false,
   },
@@ -582,7 +583,7 @@ function App() {
                   ? propertyStatusEnabled
                     ? 'Layout by Property Status'
                     : zoomLevel >= 16
-                      ? 'Area by Property Type'
+                      ? `Area by ${PROPERTY_TYPE_LABEL}`
                       : 'Area by Scheme Name'
                   : 'LULC by class'
               }

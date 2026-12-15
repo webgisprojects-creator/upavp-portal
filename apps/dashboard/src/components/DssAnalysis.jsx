@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, Table2 } from 'lucide-react'
 import { DSS_COLOR_STYLE } from '../config/dssColors.js'
 import { DSS_THEMES, themeChartColor } from '../config/dssThemes.js'
+import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 import { roadWidthLabel } from '../lib/vrindavan.js'
 import { DEFAULT_DSS_FILTERS, reconcileDssFilters, updateDssFilter } from '../lib/dssAnalysis.js'
 import '../style/DssAnalysis.css'
@@ -37,12 +38,12 @@ const SOURCE_COLUMN_FILTERS = [
   ['sourceHousingSegment', 'Housing group (EWS / LIG / MIG / HIG)'],
   ['sourceCategory', 'Category'],
   ['sourceCategory1', 'Sub-category'],
-  ['sourceLandUse', 'Land use'],
+  ['sourceLandUse', LAND_USE_LABEL],
   ['sourcePropertyCo', 'Property cost'],
 ]
 
 const FILTER_NAMES = {
-  sourcePropertyT: 'Property type',
+  sourcePropertyT: PROPERTY_TYPE_LABEL,
   scheme: 'Scheme',
   sector: 'Sector',
   administrativeStatus: 'Status',
@@ -55,7 +56,7 @@ const FILTER_NAMES = {
   sourceHousingSegment: 'Housing group',
   sourceRoadWidth: 'Road width',
   sourceBlock: 'Block',
-  mainCategory: 'Land use',
+  mainCategory: LAND_USE_LABEL,
   propertyForm: 'Property form',
   classificationStatus: 'Classification',
   paymentStatus: 'Payment',
@@ -66,7 +67,7 @@ const COLUMN_LABELS = {
   'sourceValues.gid': 'Record', 'sourceValues.plot_no_': 'Plot number', 'sourceValues.scheme': 'Scheme', 'sourceValues.sector': 'Sector',
   'sourceValues.property_n': 'Property number', 'sourceValues.uniqueprop': 'Property ID', 'sourceValues.enclavena': 'Enclave',
   'sourceValues.enclavenam': 'Enclave name', 'sourceValues.category': 'Category', 'sourceValues.category_1': 'Sub-category',
-  'sourceValues.landusenam': 'Land use', 'sourceValues.property_t': 'Property type', 'sourceValues.propertyt': 'Registered type',
+  'sourceValues.landusenam': LAND_USE_LABEL, 'sourceValues.property_t': PROPERTY_TYPE_LABEL, 'sourceValues.propertyt': 'Registered type',
   'sourceValues.propertyco': 'Property cost', 'sourceValues.paidamount': 'Paid amount', paidPercentage: 'Paid %',
   remainingAmount: 'Remaining amount', remainingPercentage: 'Remaining %', 'sourceValues.status': 'Status',
   'sourceValues.area': 'Recorded area', 'sourceValues.area_sq_m': 'Area (sq. m)', 'sourceValues.plot_area_m2': 'Measured plot area (sq. m)', 'sourceValues.main_road_width_m': 'Main road width (m)',
@@ -336,7 +337,7 @@ export function DssExplorer({
             </label>
           )}
           <label>
-            Property type (As per PEMS)
+            {PROPERTY_TYPE_LABEL}
             <select
               value={draft.sourcePropertyT}
               onChange={(event) => changeFilter('sourcePropertyT', event.target.value)}

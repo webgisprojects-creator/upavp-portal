@@ -1,10 +1,11 @@
+import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from './fieldNames.js'
 import { PARK_GREEN, GREEN_BELT, greenOfNature } from './semanticColors.js'
 // How the selected plots are coloured on the DSS map. The map and its legend both read this list.
 // One strong colour per meaning; grey always means "not recorded". Green belongs to parks and green belt only (semanticColors.js),
 // so the payment scale runs red to blue, not red to green.
 export const DSS_THEMES = {
   landUse: {
-    label: 'Land use',
+    label: LAND_USE_LABEL,
     property: 'landUse',
     classes: [
       { key: 'residential', label: 'Residential', color: '#f2c200' },
@@ -33,7 +34,7 @@ export const DSS_THEMES = {
     ],
   },
   propertyType: {
-    label: 'Property type',
+    label: PROPERTY_TYPE_LABEL,
     property: 'property_t',
     classes: [
       { key: 'residential', label: 'Residential', color: '#f2c200' },

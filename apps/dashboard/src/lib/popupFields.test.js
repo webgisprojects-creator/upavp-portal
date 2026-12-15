@@ -9,7 +9,7 @@ describe('popup rows', () => {
 
   it('shows a plot record without empty or internal fields', () => {
     const rows = dssRows({ plotNumber: '10A/1', scheme: '', sector: 'Sector-10', propertyCost: 125000, paidAmount: null, sourceValues: { status: '' } })
-    expect(rows).toEqual([['Plot number', '10A/1'], ['Sector', 'Sector-10'], ['Land use', 'Not recorded'], ['Allotment status', 'Not recorded'], ['Unique property ID', 'Not recorded'], ['Property cost', '₹ 1,25,000']])
+    expect(rows).toEqual([['Plot number', '10A/1'], ['Sector', 'Sector-10'], ['Land use (As per Layout)', 'Not recorded'], ['Allotment status', 'Not recorded'], ['Unique property ID', 'Not recorded'], ['Property cost', '₹ 1,25,000']])
   })
 
   it('hides internal columns of other layers', () => {

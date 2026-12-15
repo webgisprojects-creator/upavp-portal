@@ -3,6 +3,7 @@ import { MASTERPLAN_GROUPS } from '../config/masterplanClasses.js'
 import { LANDUSE_CLASSES, LANDUSE_NOT_RECORDED } from '../config/landuseClasses.js'
 import { NOTIFICATION_TINTS, VILLAGE_COLORS } from '../config/villageColors.js'
 import { DSS_THEMES, MISSING_LINE } from '../config/dssThemes.js'
+import { LAND_USE_LABEL } from '../config/fieldNames.js'
 import { OVERLAY_SYMBOLS } from '../config/overlaySymbols.js'
 import { NO_SCHEME, SCHEME_CLASSES } from '../config/schemeColors.js'
 import UseBreakdown from './UseBreakdown.jsx'
@@ -53,7 +54,7 @@ function PlotLegend({ mode, breakdown, opacity }) {
   const STATUS_CHART_NAME = { vacant: 'Vacant', allotted: 'Alloted', other: 'Other status', unknown: 'Status not recorded' }
   const [title, themeClasses] = mode === 'scheme'
     ? ['Plots by scheme', [...SCHEME_CLASSES, { ...NO_SCHEME, key: 'none', missing: true }]]
-    : [`Plots by ${DSS_THEMES[mode].label.toLowerCase()}`, DSS_THEMES[mode].classes]
+    : [`Plots by ${DSS_THEMES[mode].label.charAt(0).toLowerCase()}${DSS_THEMES[mode].label.slice(1)}`, DSS_THEMES[mode].classes]
   // the statuses are listed in the order of the chart (largest first), so the two lists read the same; a status the chart does not have
   // (nothing of it in the chosen schemes) follows, in the colour list's order
   const chartOrder = (breakdown ?? []).map(({ name }) => name)
@@ -110,7 +111,7 @@ function LanduseLegend() {
   const groups = [...new Set(LANDUSE_CLASSES.map(({ group }) => group))]
   return (
     <section className="map-legend__section" aria-label="Land use of the sectors">
-      <em>Land use of the sectors</em>
+      <em>{LAND_USE_LABEL} of the sectors</em>
       {groups.map((group) => (
         <details key={group} className="map-legend__group">
           <summary>

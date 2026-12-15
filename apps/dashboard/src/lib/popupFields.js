@@ -1,3 +1,4 @@
+import { LAND_USE_LABEL, PROPERTY_TYPE_LABEL } from '../config/fieldNames.js'
 // What the click popup shows for each layer: readable names, no internal columns, no empty rows.
 import { masterplanClass } from '../config/masterplanClasses.js'
 
@@ -17,13 +18,13 @@ export function masterplanRows(properties) {
 // the record returned by the DSS API for a selected plot
 export function dssRows(record) {
   const source = record.sourceValues ?? record
-  const always = new Set(['Plot number', 'Land use', 'Allotment status', 'Unique property ID'])
+  const always = new Set(['Plot number', LAND_USE_LABEL, 'Allotment status', 'Unique property ID'])
   return [
     ['Plot number', record.plotNumber ?? source.plot_no_],
     ['Scheme', record.scheme],
     ['Sector', record.sector],
-    ['Land use', record.mainCategory],
-    ['Property type', source.property_t],
+    [LAND_USE_LABEL, record.mainCategory],
+    [PROPERTY_TYPE_LABEL, source.property_t],
     ['Category', source.category || source.category_1],
     ['Allotment status', source.status],
     ['Unique property ID', source.uniqueprop],

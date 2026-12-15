@@ -25,7 +25,7 @@ function LanduseChart() {
     <aside className="lulc-chart" aria-label="Land use chart">
       <div className="lulc-chart__header">
         <div>
-          <h2>Area by Land Use</h2>
+          <h2>Area by Land Use (As per Layout)</h2>
           <p>Vrindavan Land Use · all sectors</p>
         </div>
       </div>

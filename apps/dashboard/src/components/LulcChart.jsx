@@ -549,7 +549,7 @@ function LulcChart({
           </div>
           {categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.some(({ uses }) => uses?.length > 0) && (
             <p className="lulc-chart__note">
-              <strong>Small squares:</strong> the fill is the property type (Residential, Non-residential), the ring is the status (Alloted, Vacant, Other).
+              <strong>Small squares:</strong> the fill is the property type (As per PEMS: Residential, Non-residential), the ring is the status (Alloted, Vacant, Other).
             </p>
           )}
           {classes.some(({ name }) => name.endsWith('(inferred)')) && (
