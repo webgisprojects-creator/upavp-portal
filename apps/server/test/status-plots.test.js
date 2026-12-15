@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { STATUS_PLOT_FILTERS, buildStatusPlotsQuery, parseRoadWidth } from '../src/repositories/layout.repository.js'
+
+// the repository needs database settings to be loaded (a pool is only made, nothing connects): harmless values, as in the other tests
+for (const [key, value] of Object.entries({ DB_HOST: '127.0.0.1', DB_NAME: 'upavp_test', DB_USER: 'upavp_test', DB_PASSWORD: 'upavp_test' })) {
+  if (!process.env[key]) process.env[key] = value
+}
+const { STATUS_PLOT_FILTERS, buildStatusPlotsQuery, parseRoadWidth } = await import('../src/repositories/layout.repository.js')
 
 test('the four statuses of the chart each have a filter, the same words as the map filter', () => {
   assert.deepEqual(Object.keys(STATUS_PLOT_FILTERS), ['Alloted', 'Vacant', 'Status not recorded', 'Other status'])
