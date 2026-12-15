@@ -43,7 +43,7 @@ for name in ('vr_amenities', 'vr_amenities_geom', 'vr_amenities_labels'):
 # 3 the layer: in the same data store as the plot layer
 plot = json.loads(call('GET', '/rest/layers/Planning:vrindavan_layout.json')[1])['layer']
 feature_type = json.loads(call('GET', urllib.parse.urlparse(plot['resource']['href']).path.replace('/geoserver', '') )[1])['featureType']
-store = feature_type['store']['name']
+store = feature_type['store']['name'].split(':')[-1]   # the name comes with the workspace in front
 print('data store of the plot layer:', store)
 if call('GET', '/rest/workspaces/Planning/datastores/%s/featuretypes/%s.json' % (store, LAYER))[0] != 200:
     body = {'featureType': {'name': LAYER, 'nativeName': LAYER, 'title': 'Amenities of the Vrindavan Yojana', 'srs': 'EPSG:4326', 'enabled': True, 'projectionPolicy': 'FORCE_DECLARED'}}

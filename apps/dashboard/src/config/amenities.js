@@ -5,7 +5,7 @@ import { AMENITY_ICON_FILE, AMENITY_DEFAULT_ICON } from './amenityIcons.js'
 
 // false: the markers come from our API (the first version); true: the map server draws them as the layer Planning:vrindavan_amenities with the icons and styles
 // published by infra/geoserver-local/publish-amenities-layer.py. Switch it on only after that script has run.
-export const AMENITIES_FROM_GEOSERVER = false
+export const AMENITIES_FROM_GEOSERVER = true
 export const AMENITY_LAYER = { id: 'vrindavan-amenities', name: 'Amenities', layer: 'Planning:vrindavan_amenities' }
 export const AMENITY_MIN_ZOOM = 16        // markers appear from here
 export const AMENITY_LABEL_ZOOM = 18.5    // the name is written beside the marker from here
