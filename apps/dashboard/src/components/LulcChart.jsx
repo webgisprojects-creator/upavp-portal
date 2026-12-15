@@ -10,6 +10,7 @@ import { schemeKey } from '../lib/vrindavan.js'
 import GeoJSON from 'ol/format/GeoJSON.js'
 import { getArea } from 'ol/sphere.js'
 import { LAYOUT_FIELDS, findSchemeField, normalizeFieldName } from '../config/layoutFields.js'
+import { focusedStatus } from '../lib/statusFocus.js'
 import { API_BASE, WMS_URL } from '../lib/paths.js'
 import { areaWithPlots, plotsLabel } from '../lib/plotFigures.js'
 import UseBreakdown from './UseBreakdown.jsx'
@@ -366,6 +367,8 @@ function LulcChart({
     hovered ?? (selectedCategory && isSelected(selectedCategory.className) ? selectedCategory.className : null)
   const focused = slices.find(({ name }) => name === activeName)
   const hasSelection = classes.some(({ name }) => isSelected(name))
+  // a click on a status of this chart shows only its plots on the map, by property type (lib/statusFocus.js); this is the button that turns it off
+  const focusName = focusedStatus({ selection: selectedCategory, statusColouring: categoryProperty === LAYOUT_FIELDS.propertyStatus, layer })
   // the map legend shows the same status and use list as this chart
   const breakdown = !loading && !error && categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.length > 0 ? classes : null
   useEffect(() => {
@@ -475,6 +478,17 @@ function LulcChart({
 
           {categoryProperty === LAYOUT_FIELDS.propertyStatus && classes.some(({ uses }) => uses?.length > 0) && (
             <p className="lulc-chart__subheading">As per PEMS (property_type)</p>
+          )}
+          {focusName && (
+            <button
+              type="button"
+              className="lulc-chart__active-filter"
+              aria-label={`Turn off the filter: only ${focusName} plots are shown on the map`}
+              onClick={() => selectClass(focusName)}
+            >
+              <span>Showing only {focusName} plots on the map</span>
+              <strong>Turn off ✕</strong>
+            </button>
           )}
           <div className="lulc-chart__list">
             {classes.map(({ name, area, count, uses, subclasses }, index) => (

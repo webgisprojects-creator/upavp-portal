@@ -47,7 +47,7 @@ function LineSwatch({ area, color, casing, width, dash }) {
 }
 
 // what the plot colours mean in the style the map is using now
-function PlotLegend({ mode, breakdown, opacity }) {
+function PlotLegend({ mode, breakdown, opacity, focus = '' }) {
   // the status colouring shows, per status, the area and plots and what the plots are used for: the same list as the chart
   // the chart's names are Alloted / Vacant / Other status / Status not recorded; the legend's keys are below
   const byStatus = new Map((breakdown ?? []).map((item) => [item.name, item]))
@@ -59,10 +59,13 @@ function PlotLegend({ mode, breakdown, opacity }) {
   // (nothing of it in the chosen schemes) follows, in the colour list's order
   const chartOrder = (breakdown ?? []).map(({ name }) => name)
   const rank = (key) => { const at = chartOrder.indexOf(STATUS_CHART_NAME[key]); return at < 0 ? chartOrder.length : at }
-  const classes = mode === 'status' && chartOrder.length ? [...themeClasses].sort((a, b) => rank(a.key) - rank(b.key)) : themeClasses
+  const ordered = mode === 'status' && chartOrder.length ? [...themeClasses].sort((a, b) => rank(a.key) - rank(b.key)) : themeClasses
+  // a status in focus (a click on it in the chart): the legend explains only that status and its property types
+  const classes = mode === 'status' && focus ? ordered.filter(({ key }) => STATUS_CHART_NAME[key] === focus) : ordered
   return (
     <section className="map-legend__section" aria-label={title}>
       <em>{title}</em>
+      {mode === 'status' && focus && <p className="map-legend__focus">Only {focus} plots, filled by property type (As per PEMS)</p>}
       {classes.map(({ key, label, color, missing }) => {
         const item = mode === 'status' ? byStatus.get(STATUS_CHART_NAME[key]) : null
         return (
@@ -75,11 +78,11 @@ function PlotLegend({ mode, breakdown, opacity }) {
                 {areaWithPlots(item.area, item.count, 2)}
               </div>
             )}
-            {item?.uses?.length > 0 && <UseBreakdown uses={item.uses} statusColor={missing ? MISSING_LINE : color} fillOpacity={opacity} />}
+            {item?.uses?.length > 0 && <UseBreakdown uses={item.uses} statusColor={focus ? null : missing ? MISSING_LINE : color} fillOpacity={opacity} />}
           </div>
         )
       })}
-      {mode === 'status' && byStatus.get(PUBLIC_LAND) && (
+      {mode === 'status' && !focus && byStatus.get(PUBLIC_LAND) && (
         <div className="map-legend__status">
           <Row label="Public land" color={PUBLIC_LAND_COLOR} opacity={opacity} />
           <div className="map-legend__figures">{areaWithPlots(byStatus.get(PUBLIC_LAND).area, byStatus.get(PUBLIC_LAND).count, 2)}</div>
@@ -166,7 +169,7 @@ function MasterplanLegend() {
 
 // plots: which plot colouring is showing (null = none). items: the visible layers; Vrindavan lines are drawn here from
 // config/overlaySymbols.js, other cities' layers use the picture the map server provides.
-function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity }) {
+function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpacity, statusFocus = '' }) {
   const [open, setOpen] = useState(() => window.innerWidth > 1280)
   if (!plots && !items.length && !dss && !showMasterplan) return null
   const showCadastral = items.some(({ id }) => id === 'vrindavan-village-cadastral')
@@ -182,7 +185,7 @@ function MapLegend({ plots, items, dss, showMasterplan, statusBreakdown, plotOpa
       {open && (
         <>
           {dss && <DssLegend {...dss} />}
-          {plots && <PlotLegend mode={plots} breakdown={statusBreakdown} opacity={plotOpacity} />}
+          {plots && <PlotLegend mode={plots} breakdown={statusBreakdown} opacity={plotOpacity} focus={statusFocus} />}
           {showLanduse && <LanduseLegend />}
           {showCadastral && <CadastralLegend />}
           {showMasterplan && <MasterplanLegend />}

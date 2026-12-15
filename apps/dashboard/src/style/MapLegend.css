@@ -102,3 +102,11 @@
   font-size: 13px;
   color: #1f2d3a;
 }
+
+/* said once under the title: this legend explains one status only */
+.map-legend__focus {
+  margin: 2px 0 6px;
+  font-size: 11px;
+  color: #12456f;
+  font-weight: 600;
+}
